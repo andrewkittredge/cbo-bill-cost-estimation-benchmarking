@@ -1,0 +1,23 @@
+[project]
+name = "formula-harness-agent"
+version = "0.1.0"
+description = "The deep agent that builds a model for a question and researches its variables."
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=2.13",
+    "boto3>=1.44.10",
+    "deepagents>=0.7.46",
+    "langchain>=1.5.2",
+    "langchain-anthropic>=1.9.0",
+    "langchain-community>=0.4.2",
+    "langchain-core",
+    "langgraph>=1.2.25",
+    "markitdown[pdf]>=0.1.10",
+    "pydantic",
+    "requests>=2.34.2",
+]
+
+[tool.uv]
+# Not built or installed: the code is imported as `agent` from the repo root.
+# Only the dependencies above are installed.
+package = false
