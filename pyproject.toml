@@ -1,0 +1,41 @@
+[project]
+name = "cbo-budget-estimation-replication"
+version = "0.1.0"
+description = "Replicate CBO cost estimates with a deep agent, and evaluate the results."
+requires-python = ">=3.13"
+dependencies = [
+    "formula-harness-agent",
+    "langchain>=1.5.2",
+    "langsmith>=0.16.2",
+    "tabulate>=0.10.0",
+]
+
+# agent/ has its own pyproject.toml, with the dependencies of the deep agent.
+[tool.uv.workspace]
+members = ["agent"]
+
+[tool.uv.sources]
+formula-harness-agent = { workspace = true }
+
+[tool.ruff.lint]
+# D101, D102, D103: public classes, methods and functions need a docstring.
+extend-select = ["D101", "D102", "D103"]
+
+[dependency-groups]
+dev = [
+    "boto3-stubs[sts]==1.44.13",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pyright]
+# Strict mode: every rule it turns on is an error, so any violation fails.
+include = ["agent", "evals"]
+typeCheckingMode = "strict"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The repo root, so tests import `agent`, `evals` and the helpers in `tests`.
+pythonpath = ["."]
+addopts = "--import-mode=importlib"

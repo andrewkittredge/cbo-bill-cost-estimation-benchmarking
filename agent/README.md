@@ -41,7 +41,7 @@ the `task` tool, which hands work to a subagent.
 
 | File | What it holds |
 |---|---|
-| `agent.py` | `agent(blocked_domains)`, which builds the deep agent |
+| `agent.py` | `build_deep_agent(blocked_domains)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the three steps above |
 | `models/reply.py` | `Reply`, the form of the agent's final answer |
 | `models/record.py` | `Record`, the form of a research record |

@@ -50,7 +50,7 @@ cache = SQLiteCache(str(CACHE_PATH))
 set_llm_cache(cache)
 
 
-def agent(
+def build_deep_agent(
     blocked_domains: Sequence[str] = (), fetch_tool: BaseTool | None = None
 ) -> Runnable[Any, Any]:
     """The agent that answers a question with a model whose variables have values.

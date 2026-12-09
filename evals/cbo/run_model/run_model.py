@@ -3,13 +3,6 @@ from typing import Any
 
 from langsmith import get_current_run_tree
 from pydantic import TypeAdapter
-
-from agent.fetch.fetch_tool import fetch_tool
-from agent.models.formula_model import FormulaModel
-from agent.models.proposal import FORMULA
-from evals.cbo.run_model.answer import Answer
-from evals.cbo.run_model.blocked import BLOCKED
-from evals.cbo.run_model.in_millions import in_millions
 from server.formula.evaluate_tree import evaluate_tree
 from server.llm.model_question import model_question
 from server.mcp_tools.result_of import result_of
@@ -17,6 +10,13 @@ from server.model.apply_modeled import apply_modeled
 from server.model.formula_text import formula_text
 from server.routes.checked_modeled import checked_modeled
 from server.routes.state_in import StateIn
+
+from agent.fetch.fetch_tool import fetch_tool
+from agent.models.formula_model import FormulaModel
+from agent.models.proposal import FORMULA
+from evals.cbo.run_model.answer import Answer
+from evals.cbo.run_model.blocked import BLOCKED
+from evals.cbo.run_model.in_millions import in_millions
 
 log = logging.getLogger(__name__)
 
@@ -65,7 +65,9 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     checked = checked_modeled(events)
     modeled = result_of(checked)
     proposal = modeled["proposal"]
-    state = StateIn(question="", category="", dialogue=[], root="", context=[], nodes={})
+    state = StateIn(
+        question="", category="", dialogue=[], root="", context=[], nodes={}
+    )
     answer = Answer(
         question_type=proposal["question_type"],
         reply=modeled["reply"],

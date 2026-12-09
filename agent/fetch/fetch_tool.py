@@ -33,7 +33,7 @@ def fetch_tool(question: str, blocked_domains: Sequence[str]) -> BaseTool:
         blocked_domains: The sites it may not fetch (see `may_fetch`).
 
     Returns:
-        The tool, to pass to `agent` as its `fetch_tool`. It takes a `url`.
+        The tool, to pass to `build_deep_agent` as its `fetch_tool`. It takes a `url`.
     """
     fetch = FetchPage(question, blocked_domains)
     return StructuredTool.from_function(
