@@ -1,9 +1,10 @@
 # agent
 
 The deep agent. Given a bill ("Prepare a cost estimate of H.R. 3168, as
-ordered reported by ..."), one run prepares a cost estimate of it in the form
-the Congressional Budget Office uses: At a Glance, a summary of the bill, the
-basis of the estimate, and a table of budgetary effects by fiscal year.
+ordered reported by ..."), one run prepares a cost estimate of it with the
+parts the Congressional Budget Office's have: At a Glance, a summary of the
+bill, the basis of the estimate, and each component's budgetary effects by
+fiscal year. It is data (pydantic models), not a laid-out page.
 
 It is built with [`deepagents`](https://docs.langchain.com/oss/python/deepagents/overview)
 (`create_deep_agent`) and runs inside the caller's own process. Nothing here
@@ -51,10 +52,8 @@ the `task` tool, which hands work to a subagent.
 | `subagents/researcher/` | The researcher subagent and its system prompt |
 | `models/outline.py` | `Outline`, the form of the modeler's answer, with its `Component`s (`component.py`) |
 | `models/line_item.py` | `LineItem`, the form of the researcher's answer: a `YearFigure` per fiscal year and its `EstimateInput`s |
-| `models/cost_estimate.py` | `CostEstimate`: an outline and its line items |
+| `models/cost_estimate.py` | `CostEstimate`: an outline, its line items, and `at_a_glance`, a computed field (a `Glance` of `Windows`) added up from them |
 | `models/reply.py` | `Reply`, the form of the agent's final answer |
-| `estimate/at_a_glance.py` | `at_a_glance(estimate)`, which adds the line items up into the `Glance` |
-| `estimate/estimate_markdown.py` | `estimate_markdown(estimate, glance)`, the estimate laid out as CBO's are; the other files in `estimate/` write its parts |
 | `subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
 | `chat_model.py` | `chat_model()`, the Claude model (`model.py` names it) |
 | `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
@@ -98,15 +97,14 @@ out.
 
 ```python
 prepared = prepare_estimate("Prepare a cost estimate of H.R. 3168, ...")
-glance = at_a_glance(prepared.estimate)
-print(estimate_markdown(prepared.estimate, glance))
+print(prepared.estimate.at_a_glance)
+print(prepared.estimate.model_dump_json(indent=2))
 ```
 
 At a Glance is added up in code from the line items: each part of the
 budget over the first year, the first five and the first ten, with the
 deficit as direct spending less revenues. The ten-year amount of spending
-subject to appropriation is "not estimated", and an amount under half a
-million dollars prints as an asterisk, as in CBO's estimates.
+subject to appropriation is None, for CBO's "not estimated".
 
 ## Limits and safety
 

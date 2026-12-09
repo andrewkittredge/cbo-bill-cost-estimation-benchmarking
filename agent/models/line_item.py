@@ -32,3 +32,17 @@ class LineItem(BaseModel):
 
     confidence: Confidence
     """How sure you are of the amounts."""
+
+    def total(self, first_year: int, last_year: int) -> float:
+        """Add up the amounts of a period of fiscal years.
+
+        Args:
+            first_year: The period's first fiscal year.
+            last_year: Its last.
+
+        Returns:
+            The outlays (or revenues) over the period, in millions of
+            dollars. A year with no entry counts as zero.
+        """
+        amounts = [year.amount for year in self.years if first_year <= year.fiscal_year <= last_year]
+        return sum(amounts)

@@ -76,4 +76,4 @@ def sample_estimate() -> CostEstimate:
     survey = sample_item("geological_survey", SURVEY_AUTHORITY, SURVEY_OUTLAYS)
     benefits = sample_item("survivor_benefits", [10.0] * 10, [10.0] * 10)
     fees = sample_item("permit_fees", [0.0] * 10, [0.2] * 10)
-    return CostEstimate(outline, [survey, benefits, fees])
+    return CostEstimate(outline=outline, line_items=[survey, benefits, fees])

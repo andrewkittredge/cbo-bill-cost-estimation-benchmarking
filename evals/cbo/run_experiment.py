@@ -5,11 +5,11 @@ from typing import Any
 from langsmith import Client
 
 from agent.model import MODEL
-from evals.cbo.compare_models.compare_models import compare_models
 from evals.cbo.dataset.example_of import NAMESPACE
 from evals.cbo.dataset.load_cases import load_cases
 from evals.cbo.dataset.sync_dataset import DATASET, sync_dataset
-from evals.cbo.judge_method.judge_method import judge_method
+from evals.cbo.judges.compare_models.compare_models import compare_models
+from evals.cbo.judges.judge_method.judge_method import judge_method
 from evals.cbo.run_model.blocked import BLOCKED
 from evals.cbo.run_model.run_model import run_model
 

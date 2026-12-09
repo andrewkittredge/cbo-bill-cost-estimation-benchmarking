@@ -4,8 +4,6 @@ from typing import Any
 from langsmith import get_current_run_tree
 from pydantic import TypeAdapter
 
-from agent.estimate.at_a_glance import at_a_glance
-from agent.estimate.estimate_markdown import estimate_markdown
 from agent.fetch.fetch_page import FetchPage
 from agent.fetch.fetch_tool import fetch_tool
 from agent.prepare_estimate import prepare_estimate
@@ -22,8 +20,8 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     """Prepare a cost estimate for one case's bill: the eval's target.
 
     One run of the agent (`prepare_estimate`): its modeler subagent outlines
-    the estimate, a researcher subagent per component works out the figures,
-    then the At a Glance figures are added up here. CBO's pages are blocked
+    the estimate and a researcher subagent per component works out the
+    figures. CBO's pages are blocked
     for every subagent (see blocked.py), and the subagents fetch with the
     eval's own tool, which withholds any other page that reports CBO's
     estimate of the bill (see `FetchPage`).
@@ -54,14 +52,6 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     fetch = FetchPage(question, BLOCKED)
     tool = fetch_tool(fetch)
     prepared = prepare_estimate(question, blocked_domains=BLOCKED, fetch_tool=tool)
-    glance = at_a_glance(prepared.estimate)
-    markdown = estimate_markdown(prepared.estimate, glance)
-    answer = Answer(
-        reply=prepared.reply,
-        estimate=prepared.estimate,
-        glance=glance,
-        markdown=markdown,
-        pages=fetch.pages,
-    )
+    answer = Answer(reply=prepared.reply, estimate=prepared.estimate, pages=fetch.pages)
     log.info("%s: ended: %s", case_id, prepared.reply)
     return ANSWER_ADAPTER.dump_python(answer)

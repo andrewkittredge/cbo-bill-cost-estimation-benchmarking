@@ -40,15 +40,14 @@ the formula tree is gone and the agent's answer is a CBO-form estimate.
   last outline built and, for each of its components, the line item that
   names it). `subagent_answers` reads what a subagent answered its `task`
   calls with from the run's messages, so the agent does not retype them.
-  `estimate/` turns a `CostEstimate` into CBO's page: `at_a_glance` adds the
-  line items up into the `Glance` (each category over the first year, the
-  first five and the first ten; the deficit is direct spending less
-  revenues; the ten-year amount of spending subject to appropriation is
-  None, "not estimated"), and `estimate_markdown` writes At a Glance, the
-  summary, the assumptions, Table 1 (per component, authority and outlays or
-  revenues by fiscal year with five- and ten-year totals) and each
-  component's basis and inputs. `amount_text` prints an amount under half a
-  million dollars as `*`, as CBO does.
+  `CostEstimate` (`models/cost_estimate.py`) is a pydantic model, and its
+  At a Glance figures are a computed field, `at_a_glance` (a `Glance` of
+  four `Windows`): each category added up from the line items over the
+  first year, the first five and the first ten; the deficit is direct
+  spending less revenues; the ten-year amount of spending subject to
+  appropriation is None, "not estimated". Written out (`model_dump`), an
+  estimate has those figures too, and they are worked out again when it is
+  read back. Nothing lays the estimate out as a page: it is read as JSON.
 
   Also here: the model (`chat_model`), its sign-in (`credentials/`: `client`), the web tools (`search_tools`),
   `ResumePausedTurn` and `LLMError`, and `fetch/` (the fetch tool the CBO eval
@@ -83,7 +82,7 @@ the formula tree is gone and the agent's answer is a CBO-form estimate.
   read CBO's figures from the estimate itself.
   `sync_dataset` makes the LangSmith dataset `cbo-estimate-replication` match the
   file (not `formula-harness-cbo`, which is formula-harness's). `run_model`, the target, is one run of the agent (`prepare_estimate`),
-  then `at_a_glance` and `estimate_markdown`, with the pages that publish CBO's estimates blocked for
+  with the pages that publish CBO's estimates blocked for
   every subagent (`run_model/blocked.py`). The subagents fetch with the
   eval's own `web_fetch` tool (`fetch_tool`, in `agent/fetch/`), which makes the
   request from this machine (`requests`), turns the page or PDF into
@@ -92,13 +91,13 @@ the formula tree is gone and the agent's answer is a CBO-form estimate.
   of the bill (`page_leak`, one call per page fetched): an article that
   quotes it, say. A page refused either way is listed in the run's `pages`,
   with the kind `blocked` or `withheld`, beside the ones read (`fetched`). Search is still the API's, so a search result's excerpt is
-  not checked, and search results are not in `pages`. Its output (`Answer`) is the reply, the estimate, its
-  `glance`, the estimate as `markdown`, and the pages the subagents asked to fetch.
+  not checked, and search results are not in `pages`. Its output (`Answer`) is the reply, the estimate (with its
+  `at_a_glance`) and the pages the subagents asked to fetch.
   `judge_method`, an evaluator,
   marks how the figures were reached: Claude fetches CBO's estimate from
   the example's `cbo_url` (its one tool is a web fetch allowed on cbo.gov
   only; the block list is the agent's, not the judge's), reads the
-  agent's estimate beside it and answers with a `Verdict`: the score `method_match`
+  agent's estimate (as JSON) beside it and answers with a `Verdict`: the score `method_match`
   from 1 (a different method) to 5 (CBO's method) with a comment on where the
   two part. When it could not read the estimate there is no mark, and the
   comment says why. `compare_models`, the second evaluator,
@@ -109,19 +108,21 @@ the formula tree is gone and the agent's answer is a CBO-form estimate.
   years it covers and the name of the agent's component that stands for the
   same effect, if any. The score `lines_matched` is the share of CBO's
   components the agent's estimate has, and its comment is the comparison as
-  markdown (`comparison_markdown`): At a Glance with CBO's amount beside the
+  markdown (`comparison_markdown`, which fills the Jinja template
+  `comparison.md.jinja` beside it): At a Glance with CBO's amount beside the
   agent's, then one row per component, the agent's amounts taken from the
-  estimate (`line_total`), not from Claude. `glance_errors` adds one score
+  estimate (`component_total`), not from Claude. `amount_text` prints an
+  amount under half a million dollars as `*`, as CBO does. `glance_errors` adds one score
   per row of At a Glance (`error_direct_spending`, `error_revenues`,
   `error_deficit`, `error_spending_subject_to_appropriation`): the agent's
   amount less CBO's, in millions of dollars, over the longest period both
   give. When Claude could not read the estimate there are
-  no scores, and the comment says why. The eval's files are in four
+  no scores, and the comment says why. The eval's files are in three
   folders: `dataset/` (the cases, the example each becomes, with its
   `Reference`, the page of CBO's estimate, and `sync_dataset`), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
-  the outputs of a run that failed) and one per evaluator, named after it
-  (`judge_method/`, `compare_models/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
+  the outputs of a run that failed) and `judges/`, with one folder per evaluator, named after it
+  (`judges/judge_method/`, `judges/compare_models/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
   on each one builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evals/cbo/`, laid out the same way.
 

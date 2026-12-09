@@ -76,5 +76,5 @@ def prepare_estimate(
     said: Reply = ended["structured_response"]
     estimated = ", ".join(by_name)
     log.info("prepare_estimate: %s: estimated %s: %s", outline.bill, estimated, said.reply)
-    estimate = CostEstimate(outline, line_items)
+    estimate = CostEstimate(outline=outline, line_items=line_items)
     return Prepared(said.reply, estimate)

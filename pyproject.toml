@@ -5,9 +5,9 @@ description = "Replicate CBO cost estimates with a deep agent, and evaluate the 
 requires-python = ">=3.13"
 dependencies = [
     "formula-harness-agent",
+    "jinja2>=3.1.6",
     "langchain>=1.5.2",
     "langsmith>=0.16.2",
-    "tabulate>=0.10.0",
 ]
 
 # agent/ has its own pyproject.toml, with the dependencies of the deep agent.
