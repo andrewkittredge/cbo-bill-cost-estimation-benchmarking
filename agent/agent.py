@@ -30,8 +30,8 @@ from agent.subagents.researcher.researcher import researcher
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 
-# How many API requests the agent itself may make: one to have the model
-# built, one to have its variables researched, one to answer, and some to spare.
+# How many API requests the agent itself may make: one to have the estimate
+# outlined, one to have its components estimated, one to answer, and some to spare.
 REQUESTS = 6
 
 # A deep agent comes with a general-purpose subagent, which this one has no
@@ -53,12 +53,12 @@ set_llm_cache(cache)
 def build_deep_agent(
     blocked_domains: Sequence[str] = (), fetch_tool: BaseTool | None = None
 ) -> Runnable[Any, Any]:
-    """The agent that answers a question with a model whose variables have values.
+    """The agent that prepares a cost estimate of a bill, in CBO's form.
 
     It is a deep agent that does none of the work itself. It has the
-    `modeler` subagent build the model, then hands each of the model's
-    variables to a `researcher` subagent, all at the same time. Subagents
-    cannot hand work on.
+    `modeler` subagent outline the estimate, then hands each of the
+    outline's components to a `researcher` subagent, all at the same time.
+    Subagents cannot hand work on.
 
     Args:
         blocked_domains: Sites the subagents may neither search nor fetch
@@ -67,9 +67,9 @@ def build_deep_agent(
             API's (see `search_tools`). None: the API's.
 
     Returns:
-        The agent, to run with `run_agent`. Its answer is a `Reply`;
-        the model and the records are its subagents' answers, which
-        `task_answers` reads from the run's messages.
+        The agent, to run with `invoke`. Its answer is a `Reply`;
+        the outline and the line items are its subagents' answers, which
+        `subagent_answers` reads from the run's messages.
     """
     model_builder = modeler(blocked_domains, fetch_tool)
     term_researcher = researcher(blocked_domains, fetch_tool)
@@ -105,7 +105,7 @@ def plain_agent(
             ones.
 
     Returns:
-        The agent, to run with `run_agent` or `invoke`. Its answer, a
+        The agent, to run with `invoke`. Its answer, a
         `form`, is the run's `structured_response`.
     """
     limit = ModelCallLimitMiddleware(run_limit=requests)

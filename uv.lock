@@ -249,8 +249,20 @@ wheels = [
 ]
 
 [package.optional-dependencies]
+full = [
+    { name = "boto3-stubs-full" },
+]
 sts = [
     { name = "mypy-boto3-sts" },
+]
+
+[[package]]
+name = "boto3-stubs-full"
+version = "1.44.20"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ca/b1/2b542cd3ee1a310981ee13d96d9501be3c823399e894d1b9c9ad61f44989/boto3_stubs_full-1.44.20.tar.gz", hash = "sha256:86e4eeadf435695cf7c235e83dd3ec6fcc5598daebf3ab49fd45d23047edf30e", size = 10294702, upload-time = "2026-12-08T09:43:45.184Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fc/18/6580ebdf816b7e0d751a8e01033aa06f1bb38912e88a442c89faf2f1fa24/boto3_stubs_full-1.44.20-py3-none-any.whl", hash = "sha256:3785ea33d6d5bf4cecab3edf9f7d84d62a70eda86a6b407a0bc4359b2aa126cc", size = 15224848, upload-time = "2026-12-08T09:43:41.817Z" },
 ]
 
 [[package]]
@@ -298,7 +310,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "boto3-stubs", extra = ["sts"] },
+    { name = "boto3-stubs", extra = ["full", "sts"] },
     { name = "pyright" },
     { name = "pytest" },
     { name = "ruff" },
@@ -314,7 +326,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "boto3-stubs", extras = ["sts"], specifier = "==1.44.13" },
+    { name = "boto3-stubs", extras = ["full", "sts"], specifier = "==1.44.13" },
     { name = "pyright", specifier = ">=1.1.414" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },

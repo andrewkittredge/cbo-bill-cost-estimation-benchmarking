@@ -4,10 +4,10 @@ from evals.cbo.dataset.case import Case
 from evals.cbo.dataset.example_of import example_of
 from evals.cbo.dataset.same_example import same_example
 
-DATASET = "formula-harness-cbo"
+DATASET = "cbo-estimate-replication"
 DESCRIPTION = """\
-Questions about what a bill costs, each with the Congressional Budget \
-Office's figure. Synced from evals/cbo/dataset/cases.json."""
+Requests for a cost estimate of a bill, each with the page of the \
+Congressional Budget Office's own. Synced from evals/cbo/dataset/cases.json."""
 
 
 def sync_dataset(client: Client, cases: list[Case]) -> None:
@@ -25,8 +25,8 @@ def sync_dataset(client: Client, cases: list[Case]) -> None:
     if client.has_dataset(dataset_name=DATASET):
         dataset = client.read_dataset(dataset_name=DATASET)
     else:
-        dataset = client.create_dataset(DATASET, description=DESCRIPTION)
-    examples = client.list_examples(dataset_id=dataset.id)
+        dataset = client.create_dataset(DATASET, description=DESCRIPTION)  # pyright: ignore[reportUnknownMemberType]
+    examples = client.list_examples(dataset_id=dataset.id)  # pyright: ignore[reportUnknownMemberType]
     saved = {example.id: example for example in examples}
     wanted = [example_of(case) for case in cases]
     wanted_ids = {example["id"] for example in wanted}
@@ -38,8 +38,8 @@ def sync_dataset(client: Client, cases: list[Case]) -> None:
     ]
     gone = [example_id for example_id in saved if example_id not in wanted_ids]
     if new:
-        client.create_examples(dataset_id=dataset.id, examples=new)
+        client.create_examples(dataset_id=dataset.id, examples=new)  # pyright: ignore[reportUnknownMemberType]
     if changed:
-        client.update_examples(dataset_id=dataset.id, updates=changed)
+        client.update_examples(dataset_id=dataset.id, updates=changed)  # pyright: ignore[reportUnknownMemberType]
     if gone:
         client.delete_examples(gone)

@@ -3,14 +3,11 @@ from dataclasses import dataclass
 
 @dataclass
 class Page:
-    """A web page the agent retrieved while answering."""
+    """A web page a subagent asked `FetchPage` for."""
 
     url: str
-    # Empty if the page gave none.
+    # Empty if the page gave none, or it was not requested.
     title: str
-    # How the agent got it: 'search result' (a hit a search returned, which
-    # Claude was shown an excerpt of) or 'fetched' (a page it read in full).
-    # A caller's own fetch tool (see `search_tools`) may give other kinds for
-    # pages Claude asked for and did not get: `FetchPage` gives 'blocked'
-    # and 'withheld'.
+    # What became of it: 'fetched' (Claude read it), 'blocked' (its site may
+    # not be fetched) or 'withheld' (it reports CBO's estimate of the bill).
     kind: str

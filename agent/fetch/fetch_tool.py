@@ -1,4 +1,3 @@
-from collections.abc import Sequence
 from typing import Any
 
 from langchain_core.tools import BaseTool, StructuredTool
@@ -22,24 +21,21 @@ ARGS: dict[str, Any] = {
 }
 
 
-def fetch_tool(question: str, blocked_domains: Sequence[str]) -> BaseTool:
-    """A web_fetch tool the app runs itself, which withholds pages that give the answer away.
+def fetch_tool(fetch: FetchPage) -> BaseTool:
+    """A web_fetch tool the caller runs itself, which withholds pages that give the answer away.
 
-    The CBO eval passes it to the agent in place of the API's web_fetch (see
-    `FetchPage`).
+    The CBO eval passes it to the agent in place of the API's web_fetch.
 
     Args:
-        question: The question the agent is answering, which names the bill.
-        blocked_domains: The sites it may not fetch (see `may_fetch`).
+        fetch: What fetches a page, and keeps the record of the pages asked
+            for (see `FetchPage`).
 
     Returns:
         The tool, to pass to `build_deep_agent` as its `fetch_tool`. It takes a `url`.
     """
-    fetch = FetchPage(question, blocked_domains)
     return StructuredTool.from_function(
         func=fetch,
         name=NAME,
         description=DESCRIPTION,
         args_schema=ARGS,
-        response_format="content_and_artifact",
     )

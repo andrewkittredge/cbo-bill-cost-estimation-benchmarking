@@ -1,10 +1,9 @@
-The question the model answers:
+What the analyst was asked:
 {question}
 
-The model's formulas:
-{formula}
-
-The model's variables, each with its value, unit, source and notes:
-{nodes}
+The analyst's estimate:
+<estimate>
+{estimate}
+</estimate>
 
 CBO's cost estimate is at {cbo_url}

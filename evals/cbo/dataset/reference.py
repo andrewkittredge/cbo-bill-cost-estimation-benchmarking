@@ -3,11 +3,8 @@ from dataclasses import dataclass
 
 @dataclass
 class Reference:
-    """What a model is scored against: an example's reference outputs."""
+    """What an estimate is compared with: an example's reference outputs."""
 
-    # CBO's headline figure in millions of dollars: positive for a cost,
-    # negative for a saving.
-    cbo_millions: float
-    # The estimate's page on cbo.gov, which `judge_method` reads to compare
-    # the model's method with CBO's.
+    # The estimate's page on cbo.gov, which the evaluators read CBO's
+    # figures and method from.
     cbo_url: str

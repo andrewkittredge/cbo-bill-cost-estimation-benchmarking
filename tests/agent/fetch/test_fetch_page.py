@@ -50,21 +50,22 @@ class Judge:
 
 def fetched(
     monkeypatch: pytest.MonkeyPatch, site: Site, judge: Judge, url: str = URL
-) -> tuple[str, Page | None]:
-    """Fetch a URL from this site with this judge."""
+) -> tuple[str, list[Page]]:
+    """Fetch a URL from this site with this judge: what Claude is told, and the pages recorded."""
     monkeypatch.setattr(module.requests, "get", site)
     monkeypatch.setattr(module, "page_leak", judge)
     fetch = FetchPage(QUESTION, ["cbo.gov"])
-    return fetch(url)
+    text = fetch(url)
+    return text, fetch.pages
 
 
 def test_a_page_the_judge_passes_is_returned_as_text_with_its_record(monkeypatch: pytest.MonkeyPatch):
     """Claude gets the page's text, and the run's record its URL and title."""
     site = Site(200, URL, [])
     judge = Judge(False, [])
-    text, page = fetched(monkeypatch, site, judge)
+    text, pages = fetched(monkeypatch, site, judge)
     assert "54,000 veterans are affected." in text
-    assert page == Page(URL, "Veterans", "fetched")
+    assert pages == [Page(URL, "Veterans", "fetched")]
     assert judge.read == [text]
 
 
@@ -73,7 +74,7 @@ def test_a_page_that_reports_the_estimate_is_withheld(monkeypatch: pytest.Monkey
     site = Site(200, URL, [])
     judge = Judge(True, [])
     withheld = Page(URL, "Veterans", "withheld")
-    assert fetched(monkeypatch, site, judge) == (WITHHELD_TEXT, withheld)
+    assert fetched(monkeypatch, site, judge) == (WITHHELD_TEXT, [withheld])
 
 
 def test_a_blocked_site_is_not_requested(monkeypatch: pytest.MonkeyPatch):
@@ -83,7 +84,7 @@ def test_a_blocked_site_is_not_requested(monkeypatch: pytest.MonkeyPatch):
     url = "https://www.cbo.gov/publication/1"
     answer = fetched(monkeypatch, site, judge, url)
     blocked = Page(url, "", "blocked")
-    assert answer == (BLOCKED_TEXT, blocked)
+    assert answer == (BLOCKED_TEXT, [blocked])
     assert site.asked == []
     assert judge.read == []
 
@@ -93,7 +94,7 @@ def test_a_page_that_leads_to_a_blocked_site_is_blocked(monkeypatch: pytest.Monk
     site = Site(200, "https://www.cbo.gov/publication/1", [])
     judge = Judge(False, [])
     blocked = Page(URL, "", "blocked")
-    assert fetched(monkeypatch, site, judge) == (BLOCKED_TEXT, blocked)
+    assert fetched(monkeypatch, site, judge) == (BLOCKED_TEXT, [blocked])
     assert judge.read == []
 
 
@@ -101,6 +102,6 @@ def test_a_failed_request_is_reported_to_claude(monkeypatch: pytest.MonkeyPatch)
     """A site's error is the tool's answer, not an exception."""
     site = Site(404, URL, [])
     judge = Judge(False, [])
-    text, page = fetched(monkeypatch, site, judge)
+    text, pages = fetched(monkeypatch, site, judge)
     assert text.startswith("The fetch failed: 404")
-    assert page is None
+    assert pages == []

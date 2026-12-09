@@ -4,11 +4,10 @@ from evals.cbo.log_progress import log_progress
 from evals.cbo.run_experiment import run_experiment
 
 DESCRIPTION = """\
-Run the CBO eval as a LangSmith experiment: build and research a model for \
-each case in cases.json with CBO's pages blocked, score its figure against \
-CBO's, have Claude compare its method with CBO's estimate and set CBO's \
-model beside it line by line. Needs LANGSMITH_API_KEY, and the Anthropic credentials the \
-app itself uses."""
+Run the CBO eval as a LangSmith experiment: have the agent prepare a cost \
+estimate for each case in cases.json with CBO's pages blocked, then have \
+Claude compare its method with CBO's estimate and set CBO's figures beside \
+its own. Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY."""
 
 
 def main() -> None:

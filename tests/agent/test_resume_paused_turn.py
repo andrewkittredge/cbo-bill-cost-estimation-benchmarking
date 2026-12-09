@@ -7,7 +7,6 @@ from langchain_core.messages import AIMessage, HumanMessage
 
 from agent.llm_error import LLMError
 from agent.resume_paused_turn import ResumePausedTurn
-from server.llm.run_agent import run_agent
 from tests.fake_chat_model import FakeChatModel
 
 ANSWER = {"type": "object", "title": "answer", "properties": {"value": {"type": "number"}}}
@@ -25,12 +24,8 @@ def answer_of(model: FakeChatModel) -> Any:
         model, response_format=ProviderStrategy(ANSWER), middleware=[ResumePausedTurn()]
     )
     question = HumanMessage("What is the value?")
-    steps = run_agent(agent, [question], "test")
-    try:
-        while True:
-            next(steps)
-    except StopIteration as stopped:
-        return stopped.value.answer
+    ended = agent.invoke({"messages": [question]})
+    return ended["structured_response"]
 
 
 def test_a_paused_reply_is_sent_back_and_resumed():

@@ -1,30 +1,23 @@
 from dataclasses import dataclass
-from typing import Any
 
-from agent.models.node import Node
+from agent.estimate.glance import Glance
+from agent.fetch.page import Page
+from agent.models.cost_estimate import CostEstimate
 
 
 @dataclass
 class Answer:
-    """What `run_model` answers a case's question with: a run's outputs."""
+    """What `run_model` answers a case's request with: a run's outputs."""
 
-    # The modeler's classification of the question: 'formula' or 'other'.
-    question_type: str
     # The agent's reply.
     reply: str
-    # The model's formulas, as text. Empty when the question got no formula.
-    formula: str
-    # The root's value. None if a variable is missing one, or there is no
-    # formula.
-    value: float | None
-    # The root's unit, as the model has it.
-    unit: str
-    # The root's value in millions of dollars, the unit CBO's figure is in
-    # (see `in_millions`). None when there is no value.
-    millions: float | None
-    # The model's nodes.
-    nodes: dict[str, Node]
-    # Every web page the agent's subagents retrieved: url, title, and kind
-    # ('search result' or 'fetched'; 'blocked' or 'withheld' for one a
-    # subagent asked to fetch and was refused, see `FetchPage`).
-    pages: list[dict[str, Any]]
+    # The estimate: its outline and each component's line item.
+    estimate: CostEstimate
+    # The figures of its At a Glance box, worked out from the line items.
+    glance: Glance
+    # The estimate laid out as CBO's are (see `estimate_markdown`).
+    markdown: str
+    # Every page the subagents asked to fetch: the ones they read, and the
+    # ones refused as 'blocked' or 'withheld' (see `FetchPage`). Their
+    # searches are in the run's trace, not here.
+    pages: list[Page]

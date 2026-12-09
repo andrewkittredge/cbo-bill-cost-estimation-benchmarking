@@ -1,6 +1,6 @@
 import logging
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import requests
 from markitdown import MarkItDown, MarkItDownException
@@ -47,45 +47,53 @@ class FetchPage:
     question: str
     # The sites that may not be fetched (see `may_fetch`).
     blocked_domains: Sequence[str]
+    # Every page asked for that a site answered with, or that was refused, in
+    # the order the answers came: the record of what the run read.
+    pages: list[Page] = field(default_factory=list[Page])
 
-    def __call__(self, url: str) -> tuple[str, Page | None]:
+    def __call__(self, url: str) -> str:
         """Fetch a page and return its text, or say why it can't be read.
+
+        The page is added to `pages`: of kind 'fetched' for one Claude may
+        read, 'blocked' or 'withheld' for one it may not. A fetch that
+        failed adds none.
 
         Args:
             url: The page's URL.
 
         Returns:
-            What Claude is told, and the page for the run's record. For a
-            page Claude may read, its text as Markdown and the page, of
-            kind 'fetched'. For one it may not, that it is blocked or
-            withheld and the page, of kind 'blocked' or 'withheld', so the
-            run's pages list it. For a fetch that failed, why, and None.
+            What Claude is told: the page's text as Markdown, that it is
+            blocked or withheld, or why the fetch failed.
         """
         if not may_fetch(url, self.blocked_domains):
             log.info("fetch blocked: %s", url)
             blocked = Page(url, "", "blocked")
-            return BLOCKED_TEXT, blocked
+            self.pages.append(blocked)
+            return BLOCKED_TEXT
         try:
             response = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
             response.raise_for_status()
         except requests.RequestException as error:
             log.info("fetch failed: %s: %s", url, error)
-            return f"The fetch failed: {error}", None
+            return f"The fetch failed: {error}"
         if not may_fetch(response.url, self.blocked_domains):
             log.info("fetch blocked: %s, which led to %s", url, response.url)
             blocked = Page(url, "", "blocked")
-            return BLOCKED_TEXT, blocked
+            self.pages.append(blocked)
+            return BLOCKED_TEXT
         try:
             converted = CONVERTER.convert_response(response)
         except MarkItDownException as error:
             log.info("fetch failed: %s: %s", url, error)
-            return f"The page could not be read: {error}", None
+            return f"The page could not be read: {error}"
         text = converted.text_content[:MAX_CHARS]
         title = converted.title or ""
         leak = page_leak(self.question, url, text)
         if leak.reports_estimate:
             log.info("fetch withheld: %s: %s", url, leak.reason)
             withheld = Page(url, title, "withheld")
-            return WITHHELD_TEXT, withheld
+            self.pages.append(withheld)
+            return WITHHELD_TEXT
         page = Page(url, title, "fetched")
-        return text, page
+        self.pages.append(page)
+        return text

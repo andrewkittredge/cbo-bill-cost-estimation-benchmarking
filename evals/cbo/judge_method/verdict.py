@@ -4,7 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class Verdict(BaseModel):
-    """The judge's answer: how close a model's method is to CBO's."""
+    """The judge's answer: how close an estimate's method is to CBO's."""
 
     read_estimate: Annotated[
         bool,
@@ -15,7 +15,7 @@ class Verdict(BaseModel):
         Field(
             description="""\
 Two to five plain sentences with no markup: what CBO's estimate rests on, \
-what the model's rests on, and where the two part. If you could not read \
+what the analyst's rests on, and where the two part. If you could not read \
 the estimate, why not."""
         ),
     ]
