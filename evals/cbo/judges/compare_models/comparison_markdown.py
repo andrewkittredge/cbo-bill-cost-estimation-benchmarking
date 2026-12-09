@@ -1,26 +1,12 @@
 from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
-
 from agent.models.cost_estimate import CostEstimate
-from evals.cbo.judges.compare_models.amount_text import amount_text
-from evals.cbo.judges.compare_models.cell import cell
 from evals.cbo.judges.compare_models.comparison import Comparison
+from evals.cbo.markdown.template import template
 
-# The comparison's layout, a Jinja template beside this file. Its filters:
-# `amount` writes an amount as a cost estimate's tables do, and `cell` makes
-# a text safe for a table's cell.
-FOLDER = Path(__file__).parent
-ENVIRONMENT = Environment(
-    loader=FileSystemLoader(FOLDER),
-    undefined=StrictUndefined,
-    trim_blocks=True,
-    lstrip_blocks=True,
-    autoescape=False,
-)
-ENVIRONMENT.filters["amount"] = amount_text
-ENVIRONMENT.filters["cell"] = cell
-TEMPLATE = ENVIRONMENT.get_template("comparison.md.jinja")
+# The comparison's layout, a Jinja template beside this file.
+PATH = Path(__file__).with_name("comparison.md.jinja")
+TEMPLATE = template(PATH)
 
 
 def comparison_markdown(comparison: Comparison, estimate: CostEstimate) -> str:

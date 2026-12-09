@@ -47,7 +47,7 @@ the formula tree is gone and the agent's answer is a CBO-form estimate.
   spending less revenues; the ten-year amount of spending subject to
   appropriation is None, "not estimated". Written out (`model_dump`), an
   estimate has those figures too, and they are worked out again when it is
-  read back. Nothing lays the estimate out as a page: it is read as JSON.
+  read back. Nothing in `agent/` lays the estimate out as a page: the eval does (`estimate_markdown`).
 
   Also here: the model (`chat_model`), its sign-in (`credentials/`: `client`), the web tools (`search_tools`),
   `ResumePausedTurn` and `LLMError`, and `fetch/` (the fetch tool the CBO eval
@@ -91,7 +91,11 @@ the formula tree is gone and the agent's answer is a CBO-form estimate.
   of the bill (`page_leak`, one call per page fetched): an article that
   quotes it, say. A page refused either way is listed in the run's `pages`,
   with the kind `blocked` or `withheld`, beside the ones read (`fetched`). Search is still the API's, so a search result's excerpt is
-  not checked, and search results are not in `pages`. Its output (`Answer`) is the reply, the estimate (with its
+  not checked, and search results are not in `pages`. Its output (`Answer`) is the estimate as markdown, laid out as CBO
+  lays out a cost estimate, for reading in LangSmith (`estimate_markdown`,
+  which fills the Jinja template `estimate.md.jinja` beside it: At a Glance,
+  the summary, the basis, Table 1 by fiscal year, then each component's
+  basis and inputs), the reply, the estimate (with its
   `at_a_glance`) and the pages the subagents asked to fetch.
   `judge_method`, an evaluator,
   marks how the figures were reached: Claude fetches CBO's estimate from
@@ -117,8 +121,9 @@ the formula tree is gone and the agent's answer is a CBO-form estimate.
   `error_deficit`, `error_spending_subject_to_appropriation`): the agent's
   amount less CBO's, in millions of dollars, over the longest period both
   give. When Claude could not read the estimate there are
-  no scores, and the comment says why. The eval's files are in three
-  folders: `dataset/` (the cases, the example each becomes, with its
+  no scores, and the comment says why. The eval's files are in four
+  folders: `markdown/` (what the two templates share: `template`, which loads one,
+  and its filters `amount_text` and `cell`), `dataset/` (the cases, the example each becomes, with its
   `Reference`, the page of CBO's estimate, and `sync_dataset`), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
   the outputs of a run that failed) and `judges/`, with one folder per evaluator, named after it

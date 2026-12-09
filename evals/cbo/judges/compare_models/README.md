@@ -57,8 +57,7 @@ Things to keep in mind when reading the scores:
 | `glance_errors.py` | `glance_errors`, the four error scores |
 | `comparison_markdown.py` | `comparison_markdown`, which fills the template |
 | `comparison.md.jinja` | The comparison's layout: the At a Glance table and the components table |
-| `amount_text.py` | The template's `amount` filter: an amount as CBO's tables print it (`*` under half a million dollars) |
-| `cell.py` | The template's `cell` filter: a text made safe for a table's cell |
+| `../../markdown/` | Shared with the run's own page: the template loader and its `amount` and `cell` filters |
 | `instructions.md` | Claude's system prompt |
 | `prompt.md` | The message that gives it one estimate and CBO's URL |
 

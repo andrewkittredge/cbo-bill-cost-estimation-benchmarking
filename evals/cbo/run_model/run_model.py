@@ -9,6 +9,7 @@ from agent.fetch.fetch_tool import fetch_tool
 from agent.prepare_estimate import prepare_estimate
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.blocked import BLOCKED
+from evals.cbo.run_model.estimate_markdown import estimate_markdown
 
 log = logging.getLogger(__name__)
 
@@ -52,6 +53,12 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     fetch = FetchPage(question, BLOCKED)
     tool = fetch_tool(fetch)
     prepared = prepare_estimate(question, blocked_domains=BLOCKED, fetch_tool=tool)
-    answer = Answer(reply=prepared.reply, estimate=prepared.estimate, pages=fetch.pages)
+    markdown = estimate_markdown(prepared.estimate)
+    answer = Answer(
+        markdown=markdown,
+        reply=prepared.reply,
+        estimate=prepared.estimate,
+        pages=fetch.pages,
+    )
     log.info("%s: ended: %s", case_id, prepared.reply)
     return ANSWER_ADAPTER.dump_python(answer)

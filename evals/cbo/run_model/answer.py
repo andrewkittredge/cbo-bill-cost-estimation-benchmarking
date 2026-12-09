@@ -8,6 +8,9 @@ from agent.models.cost_estimate import CostEstimate
 class Answer:
     """What `run_model` answers a case's request with: a run's outputs."""
 
+    # The estimate laid out as CBO lays out a cost estimate, as markdown:
+    # the same figures as `estimate`, for reading in LangSmith.
+    markdown: str
     # The agent's reply.
     reply: str
     # The estimate: its outline, each component's line item, and its At a

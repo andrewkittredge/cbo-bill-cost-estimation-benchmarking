@@ -1,4 +1,4 @@
-from evals.cbo.judges.compare_models.amount_text import amount_text
+from evals.cbo.markdown.amount_text import amount_text
 
 
 def test_an_amount_is_written_to_the_nearest_million():

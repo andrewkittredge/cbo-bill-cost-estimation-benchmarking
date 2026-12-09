@@ -1,0 +1,100 @@
+{% macro window(items, attribute, first, last) -%}
+{% set sum = namespace(value=0) %}
+{% for item in items %}
+{% set sum.value = sum.value + (item.years | selectattr("fiscal_year", "ge", first) | selectattr("fiscal_year", "le", last) | map(attribute=attribute) | sum) %}
+{% endfor %}
+{{ sum.value | amount }}
+{%- endmacro %}
+{% macro row(label, items, attribute) -%}
+| {{ label }} |{% for year in years %} {{ window(items, attribute, year, year) }} |{% endfor %} {{ window(items, attribute, first, first + 4) }} | {{ window(items, attribute, first, first + 9) }} |
+{%- endmacro %}
+# {{ outline.bill }}
+
+{{ outline.version }}
+
+## At a Glance
+
+| By Fiscal Year, Millions of Dollars | {{ first }} | {{ first }}-{{ first + 4 }} | {{ first }}-{{ first + 9 }} |
+|:---|---:|---:|---:|
+| Direct Spending (Outlays) | {{ glance.direct_spending.first | amount }} | {{ glance.direct_spending.five | amount }} | {{ glance.direct_spending.ten | amount }} |
+| Revenues | {{ glance.revenues.first | amount }} | {{ glance.revenues.five | amount }} | {{ glance.revenues.ten | amount }} |
+| Increase or Decrease (-) in the Deficit | {{ glance.deficit.first | amount }} | {{ glance.deficit.five | amount }} | {{ glance.deficit.ten | amount }} |
+| Spending Subject to Appropriation (Outlays) | {{ glance.spending_subject_to_appropriation.first | amount }} | {{ glance.spending_subject_to_appropriation.five | amount }} | {{ glance.spending_subject_to_appropriation.ten | amount }} |
+
+\* = between zero and $500,000.
+
+| | |
+|:---|:---|
+| Statutory pay-as-you-go procedures apply? | {{ "Yes" if outline.pay_as_you_go_applies else "No" }} |
+| Increases net direct spending in any of the four consecutive 10-year periods beginning in {{ first + 10 }}? | {{ "Yes" if outline.increases_long_term_direct_spending else "No" }} |
+| Increases on-budget deficits in any of the four consecutive 10-year periods beginning in {{ first + 10 }}? | {{ "Yes" if outline.increases_long_term_deficits else "No" }} |
+| Contains intergovernmental mandate? | {{ "Yes" if outline.intergovernmental_mandate else "No" }} |
+| Contains private-sector mandate? | {{ "Yes" if outline.private_sector_mandate else "No" }} |
+
+## Bill Summary
+
+{{ outline.summary }}
+
+## Basis of Estimate
+
+{{ outline.assumptions }}
+
+## Table 1. Estimated Budgetary Effects
+
+| By Fiscal Year, Millions of Dollars |{% for year in years %} {{ year }} |{% endfor %} {{ first }}-{{ first + 4 }} | {{ first }}-{{ first + 9 }} |
+|:---|{% for year in years %}---:|{% endfor %}---:|---:|
+{% for category, heading in categories %}
+{% set components = outline.components | selectattr("category", "equalto", category) | list %}
+{% if components %}
+| **{{ heading }}** |{% for year in years %} |{% endfor %} | |
+{% set estimated = [] %}
+{% for component in components %}
+{% set item = items.get(component.name) %}
+| {{ component.title | cell }} |{% for year in years %} |{% endfor %} | |
+{% if item is none %}
+| &nbsp;&nbsp;Not estimated |{% for year in years %} |{% endfor %} | |
+{% elif category == "revenues" %}
+{% set _ = estimated.append(item) %}
+{{ row("&nbsp;&nbsp;Estimated Revenues", [item], "amount") }}
+{% else %}
+{% set _ = estimated.append(item) %}
+{{ row("&nbsp;&nbsp;Estimated Budget Authority", [item], "budget_authority") }}
+{{ row("&nbsp;&nbsp;Estimated Outlays", [item], "amount") }}
+{% endif %}
+{% endfor %}
+{% if components | length == 1 %}
+{% elif category == "revenues" %}
+{{ row("**Total, Estimated Revenues**", estimated, "amount") }}
+{% else %}
+{{ row("**Total, Estimated Budget Authority**", estimated, "budget_authority") }}
+{{ row("**Total, Estimated Outlays**", estimated, "amount") }}
+{% endif %}
+{% endif %}
+{% endfor %}
+
+## Components
+
+{% for component in outline.components %}
+{% set item = items.get(component.name) %}
+### {{ component.title }}
+
+{{ component.description }}
+
+{% if item is none %}
+Not estimated: no researcher answered with figures for this component.
+
+{% else %}
+{{ item.basis }}
+
+Confidence: {{ item.confidence }}.
+
+{% if item.inputs %}
+| Input | Value | Unit | Source | Note |
+|:---|---:|:---|:---|:---|
+{% for input in item.inputs %}
+| {{ input.name | cell }} | {{ "{:,.10g}".format(input.value) }} | {{ input.unit | cell }} | [{{ input.source_title | cell }}]({{ input.source_url }}) | {{ input.note | cell }} |
+{% endfor %}
+
+{% endif %}
+{% endif %}
+{% endfor %}
