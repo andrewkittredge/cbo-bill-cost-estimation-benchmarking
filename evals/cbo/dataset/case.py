@@ -9,8 +9,8 @@ class Case:
     id: str
     # The bill's number and title.
     bill: str
-    # What the agent is asked: a cost estimate of the bill, in the version
-    # CBO scored.
+    # What the agent is asked: the At a Glance table of a cost estimate of
+    # the bill, in the version CBO scored.
     question: str
     # CBO's headline figure in millions of dollars: positive for a cost
     # (more spending or less revenue), negative for a saving. The eval does

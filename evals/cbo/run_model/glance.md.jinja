@@ -1,0 +1,18 @@
+# {{ glance.bill }}
+
+{{ glance.version }}
+
+## At a Glance
+
+| By Fiscal Year, Millions of Dollars | {{ first }} | {{ first }}-{{ first + 4 }} | {{ first }}-{{ first + 9 }} |
+|:---|---:|---:|---:|
+| Direct Spending (Outlays) | {{ glance.direct_spending.first | amount }} | {{ glance.direct_spending.five | amount }} | {{ glance.direct_spending.ten | amount }} |
+| Revenues | {{ glance.revenues.first | amount }} | {{ glance.revenues.five | amount }} | {{ glance.revenues.ten | amount }} |
+| Increase or Decrease (-) in the Deficit | {{ glance.deficit.first | amount }} | {{ glance.deficit.five | amount }} | {{ glance.deficit.ten | amount }} |
+| Spending Subject to Appropriation (Outlays) | {{ glance.spending_subject_to_appropriation.first | amount }} | {{ glance.spending_subject_to_appropriation.five | amount }} | {{ glance.spending_subject_to_appropriation.ten | amount }} |
+
+\* = between zero and $500,000.
+
+## Basis of Estimate
+
+{{ glance.basis }}

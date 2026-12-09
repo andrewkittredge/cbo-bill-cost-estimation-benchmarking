@@ -6,7 +6,7 @@ from evals.cbo.run_experiment import run_experiment
 DESCRIPTION = """\
 Run the CBO eval as a LangSmith experiment: have the agent prepare a cost \
 estimate for each case in cases.json with CBO's pages blocked, then have \
-Claude compare its method with CBO's estimate and set CBO's figures beside \
+Claude copy the At a Glance box of CBO's estimate, which is set beside \
 its own. Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY."""
 
 

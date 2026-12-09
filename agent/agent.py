@@ -23,19 +23,18 @@ from pydantic import BaseModel
 from agent.chat_model import chat_model
 from agent.models.reply import Reply
 from agent.resume_paused_turn import ResumePausedTurn
-from agent.subagents.modeler.modeler import modeler
-from agent.subagents.researcher.researcher import researcher
+from agent.subagents.estimator.estimator import estimator
 
 # The agent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 
-# How many API requests the agent itself may make: one to have the estimate
-# outlined, one to have its components estimated, one to answer, and some to spare.
-REQUESTS = 6
+# How many API requests the agent itself may make: one to have the bill
+# estimated, one to answer, and some to spare.
+REQUESTS = 4
 
 # A deep agent comes with a general-purpose subagent, which this one has no
-# use for: its work goes to the modeler and the researcher.
+# use for: its work goes to the estimator.
 no_general_purpose = GeneralPurposeSubagentProfile(enabled=False)
 profile = HarnessProfile(general_purpose_subagent=no_general_purpose)
 register_harness_profile("anthropic", profile)
@@ -53,26 +52,23 @@ set_llm_cache(cache)
 def build_deep_agent(
     blocked_domains: Sequence[str] = (), fetch_tool: BaseTool | None = None
 ) -> Runnable[Any, Any]:
-    """The agent that prepares a cost estimate of a bill, in CBO's form.
+    """The agent that predicts the At a Glance table of CBO's cost estimate of a bill.
 
-    It is a deep agent that does none of the work itself. It has the
-    `modeler` subagent outline the estimate, then hands each of the
-    outline's components to a `researcher` subagent, all at the same time.
-    Subagents cannot hand work on.
+    It is a deep agent that does none of the work itself: it hands the
+    request to the `estimator` subagent, which cannot hand work on.
 
     Args:
-        blocked_domains: Sites the subagents may neither search nor fetch
+        blocked_domains: Sites the subagent may neither search nor fetch
             (see `search_tools`). Empty: none.
-        fetch_tool: A tool the subagents fetch pages with in place of the
+        fetch_tool: A tool the subagent fetches pages with in place of the
             API's (see `search_tools`). None: the API's.
 
     Returns:
         The agent, to run with `invoke`. Its answer is a `Reply`;
-        the outline and the line items are its subagents' answers, which
-        `subagent_answers` reads from the run's messages.
+        the table is its subagent's answer, which `subagent_answers`
+        reads from the run's messages.
     """
-    model_builder = modeler(blocked_domains, fetch_tool)
-    term_researcher = researcher(blocked_domains, fetch_tool)
+    bill_estimator = estimator(blocked_domains, fetch_tool)
     limit = ModelCallLimitMiddleware(run_limit=REQUESTS)
     resume = ResumePausedTurn()
     # The agent's files are kept in the run's state, never on disk; reading
@@ -82,7 +78,7 @@ def build_deep_agent(
         model=chat_model(),
         system_prompt=INSTRUCTIONS,
         response_format=ProviderStrategy(Reply),
-        subagents=[model_builder, term_researcher],
+        subagents=[bill_estimator],
         middleware=[limit, resume, files],
     )
 
@@ -90,7 +86,7 @@ def build_deep_agent(
 def plain_agent(
     instructions: str, tools: Sequence[Any], form: type[BaseModel], requests: int
 ) -> Runnable[Any, Any]:
-    """An agent with no subagents: each of the CBO eval's two judges is one.
+    """An agent with no subagents: the CBO eval's judge is one.
 
     Its requests use the API's prompt caching, which the deep agent's get
     from `deepagents`: each reads what the one before it sent (tools, system

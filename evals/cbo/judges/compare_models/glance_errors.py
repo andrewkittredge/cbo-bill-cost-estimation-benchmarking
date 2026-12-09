@@ -26,17 +26,17 @@ def glance_errors(glance: Glance, comparison: Comparison) -> list[dict[str, Any]
     Returns:
         One score per row of the box, `error_` and the row's name: the
         agent's amount less CBO's, in millions of dollars, over the longest
-        period both give. Its comment has the two amounts and the period. A
-        row with no period both give has no score.
+        period CBO gives. Its comment has the two amounts and the period. A
+        row CBO gives no figure for has no score.
     """
     scores: list[dict[str, Any]] = []
     for row in ROWS:
         ours: Windows = getattr(glance, row)
         theirs: GlanceRow = getattr(comparison, row)
         for period, words in PERIODS.items():
-            agent_amount: float | None = getattr(ours, period)
+            agent_amount: float = getattr(ours, period)
             cbo_amount: float | None = getattr(theirs, period)
-            if agent_amount is None or cbo_amount is None:
+            if cbo_amount is None:
                 continue
             comment = f"""\
 The agent's {agent_amount:,.1f} less CBO's {cbo_amount:,.1f}, in millions of \

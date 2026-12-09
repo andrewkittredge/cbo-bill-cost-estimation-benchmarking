@@ -7,7 +7,7 @@ from langchain.agents.middleware import AgentMiddleware, ModelCallLimitMiddlewar
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.tools import BaseTool
 
-from agent.models.outline import Outline
+from agent.models.glance import Glance
 from agent.resume_paused_turn import ResumePausedTurn
 from agent.search_tools import search_tools
 
@@ -16,26 +16,26 @@ INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 
 DESCRIPTION = """\
-Outlines a cost estimate of a bill: reads the bill and answers with what it \
-would do, the assumptions the estimate rests on and its components, the \
-effects on the budget that each get their own figures (name, title, category \
-and description each). Give it the person's request, word for word: it sees \
-nothing else of this conversation.\
+Predicts the At a Glance table of CBO's cost estimate of a bill, from the \
+bill's text and data on the web: direct spending, revenues and spending \
+subject to appropriation, each over the first fiscal year, the first five \
+and the first ten, with the basis of the figures. Give it the person's \
+request, word for word: it sees nothing else of this conversation.\
 """
 
 # The subagent's name, which the agent calls it by (see the agent's
 # instructions.md) and its answer is found by.
-NAME = "outlines_estimate"
+NAME = "estimates_bill"
 
-# How many API requests the modeler may make, not counting resumed ones.
-REQUESTS = 8
+# How many API requests the estimator may make, not counting resumed ones.
+REQUESTS = 12
 
 # How many searches one of its API requests may make.
-SEARCHES = 4
+SEARCHES = 6
 
 
-def modeler(blocked_domains: Sequence[str], fetch_tool: BaseTool | None) -> SubAgent:
-    """The subagent the agent has outline the estimate of a bill.
+def estimator(blocked_domains: Sequence[str], fetch_tool: BaseTool | None) -> SubAgent:
+    """The subagent the agent has predict a bill's At a Glance table.
 
     Args:
         blocked_domains: Sites it may neither search nor fetch (see
@@ -45,7 +45,7 @@ def modeler(blocked_domains: Sequence[str], fetch_tool: BaseTool | None) -> SubA
 
     Returns:
         The subagent, named NAME, for `create_deep_agent`. Its answer is
-        an `Outline`.
+        a `Glance`.
     """
     web_tools = search_tools(SEARCHES, blocked_domains, fetch_tool)
     limit = ModelCallLimitMiddleware(run_limit=REQUESTS)
@@ -58,5 +58,5 @@ def modeler(blocked_domains: Sequence[str], fetch_tool: BaseTool | None) -> SubA
         system_prompt=INSTRUCTIONS,
         tools=web_tools,
         middleware=middleware,
-        response_format=ProviderStrategy(Outline),
+        response_format=ProviderStrategy(Glance),
     )

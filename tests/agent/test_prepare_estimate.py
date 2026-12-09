@@ -7,27 +7,17 @@ from langchain_core.messages import AIMessageChunk
 
 from agent import agent as agent_module
 from agent.llm_error import LLMError
-from agent.models.cost_estimate import CostEstimate
 from agent.prepare_estimate import prepare_estimate
 from agent.prepared import Prepared
 from tests.fake_chat_model import FakeChatModel
-from tests.sample_estimate import sample_estimate
+from tests.sample_glance import sample_glance
 
-QUESTION = "Prepare a cost estimate of H.R. 1, Sample Act."
-ASKED = "name: geological_survey\ntitle: Geological Survey"
+QUESTION = "Predict the At a Glance table of CBO's cost estimate of H.R. 1, Sample Act."
 
 
 def same(model: FakeChatModel) -> FakeChatModel:
     """Stands in for `chat_model`: the model the test made."""
     return model
-
-
-def one_component() -> CostEstimate:
-    """The sample estimate cut down to one component, so one researcher runs."""
-    estimate = sample_estimate()
-    estimate.outline.components = estimate.outline.components[:1]
-    estimate.line_items = estimate.line_items[:1]
-    return estimate
 
 
 def reply(fields: dict[str, Any], stop_reason: str = "end_turn") -> AIMessageChunk:
@@ -46,63 +36,36 @@ def delegation(subagent: str, description: str, call_id: str) -> AIMessageChunk:
 
 
 def prepared_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Prepared:
-    """Have the agent, on the model, prepare the estimate."""
+    """Have the agent, on the model, predict the table."""
     shared = partial(same, model)
     monkeypatch.setattr(agent_module, "chat_model", shared)
     return prepare_estimate(QUESTION)
 
 
-def test_the_estimate_is_outlined_then_its_component_estimated(monkeypatch: pytest.MonkeyPatch):
-    """The modeler's outline and the researcher's line item are the estimate."""
-    estimate = one_component()
-    outline = estimate.outline.model_dump()
-    item = estimate.line_items[0].model_dump()
-    said = {"reply": "The bill would cost $426 million."}
-    replies = [
-        delegation("outlines_estimate", QUESTION, "call_1"),
-        reply(outline),
-        delegation("estimates_component", ASKED, "call_2"),
-        reply(item),
-        reply(said),
-    ]
+def test_the_table_is_the_estimator_s_answer(monkeypatch: pytest.MonkeyPatch):
+    """The estimator is sent the request, and its answer is the table."""
+    glance = sample_glance()
+    table = glance.model_dump()
+    said = {"reply": "The bill would cost $100 million."}
+    replies = [delegation("estimates_bill", QUESTION, "call_1"), reply(table), reply(said)]
     model = FakeChatModel(responses=replies, requests=[])
     prepared = prepared_by(monkeypatch, model)
-    assert prepared == Prepared("The bill would cost $426 million.", estimate)
-    _, of_modeler, _, of_researcher, _ = model.requests
-    assert of_modeler[-1].content == QUESTION
-    assert of_researcher[-1].content == ASKED
+    assert prepared == Prepared("The bill would cost $100 million.", glance)
+    _, of_estimator, _ = model.requests
+    assert of_estimator[-1].content == QUESTION
 
 
-def test_a_line_item_for_no_component_is_left_out(monkeypatch: pytest.MonkeyPatch):
-    """A researcher that names a component the outline lacks adds nothing."""
-    estimate = one_component()
-    outline = estimate.outline.model_dump()
-    item = estimate.line_items[0].model_dump()
-    item["name"] = "something_else"
-    said = {"reply": "Done."}
-    replies = [
-        delegation("outlines_estimate", QUESTION, "call_1"),
-        reply(outline),
-        delegation("estimates_component", ASKED, "call_2"),
-        reply(item),
-        reply(said),
-    ]
-    model = FakeChatModel(responses=replies, requests=[])
-    prepared = prepared_by(monkeypatch, model)
-    assert prepared.estimate.line_items == []
-
-
-def test_a_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):
-    """An outline Claude declined to write is not handed back as an answer."""
-    replies = [delegation("outlines_estimate", QUESTION, "call_1"), reply({}, "refusal")]
+def test_the_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):
+    """A table Claude declined to write is not handed back as an answer."""
+    replies = [delegation("estimates_bill", QUESTION, "call_1"), reply({}, "refusal")]
     model = FakeChatModel(responses=replies, requests=[])
     with pytest.raises(LLMError, match="declined"):
         prepared_by(monkeypatch, model)
 
 
-def test_an_answer_without_an_outline_is_an_error(monkeypatch: pytest.MonkeyPatch):
-    """An agent that answers without asking the modeler has prepared nothing."""
+def test_an_answer_without_a_table_is_an_error(monkeypatch: pytest.MonkeyPatch):
+    """An agent that answers without asking the estimator has predicted nothing."""
     said = {"reply": "It costs about $150 million."}
     model = FakeChatModel(responses=[reply(said)], requests=[])
-    with pytest.raises(LLMError, match="did not outline an estimate"):
+    with pytest.raises(LLMError, match="did not have the bill estimated"):
         prepared_by(monkeypatch, model)

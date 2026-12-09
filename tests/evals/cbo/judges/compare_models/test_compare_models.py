@@ -24,7 +24,6 @@ UNREAD = {
     "revenues": NO_FIGURES,
     "deficit": NO_FIGURES,
     "spending_subject_to_appropriation": NO_FIGURES,
-    "lines": [],
 }
 
 
@@ -50,18 +49,18 @@ def compared(comparison: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> Com
     return Compared(scores, model)
 
 
-def test_the_score_is_the_share_of_cbo_s_components_the_agent_has(monkeypatch: pytest.MonkeyPatch):
-    """One of CBO's three has a component of the agent's: a name it lacks does not count."""
+def test_the_first_feedback_is_the_two_boxes_side_by_side(monkeypatch: pytest.MonkeyPatch):
+    """It has no score: its comment is the comparison as markdown."""
     comparison = sample_comparison()
     call = compared(comparison, monkeypatch)
-    matched, *_ = call.scores["results"]
-    assert matched["key"] == "lines_matched"
-    assert matched["score"] == pytest.approx(1 / 3)
-    assert "| Geological Survey " in matched["comment"]
+    boxes, *_ = call.scores["results"]
+    assert boxes["key"] == "at_a_glance"
+    assert "score" not in boxes
+    assert "| Direct Spending (Outlays) | 8 | 10 | 60 | 50 | 130 | 100 |" in boxes["comment"]
 
 
 def test_each_row_of_at_a_glance_cbo_gives_is_scored(monkeypatch: pytest.MonkeyPatch):
-    """After the share, the agent's amount less CBO's for each row both have."""
+    """After the boxes, the agent's amount less CBO's for each row both have."""
     comparison = sample_comparison()
     call = compared(comparison, monkeypatch)
     _, *errors = call.scores["results"]
@@ -73,23 +72,22 @@ def test_each_row_of_at_a_glance_cbo_gives_is_scored(monkeypatch: pytest.MonkeyP
     ]
 
 
-def test_claude_is_sent_the_question_the_estimate_and_the_page(monkeypatch: pytest.MonkeyPatch):
-    """The request holds all three, the estimate as JSON with its At a Glance figures."""
+def test_claude_is_sent_the_question_and_the_page_not_the_estimate(monkeypatch: pytest.MonkeyPatch):
+    """Claude copies CBO's box without seeing the agent's figures."""
     comparison = sample_comparison()
     call = compared(comparison, monkeypatch)
     (request,) = call.model.requests
     prompt = request[-1].text
     assert INPUTS["question"] in prompt
-    assert '"name": "geological_survey"' in prompt
-    assert '"at_a_glance"' in prompt
     assert CBO_URL in prompt
+    assert "Based on historical spending patterns." not in prompt
 
 
 def test_an_estimate_claude_could_not_read_gives_no_score(monkeypatch: pytest.MonkeyPatch):
     """CBO's figures are not written from memory: the comment says the estimate was not read."""
     call = compared(UNREAD, monkeypatch)
     assert call.scores == {
-        "results": [{"key": "lines_matched", "comment": "The page could not be fetched."}]
+        "results": [{"key": "at_a_glance", "comment": "The page could not be fetched."}]
     }
 
 

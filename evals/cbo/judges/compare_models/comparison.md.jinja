@@ -1,18 +1,7 @@
-At a Glance:
-
 | By Fiscal Year, Millions of Dollars | CBO {{ cbo_first }} | Agent {{ agent_first }} | CBO {{ cbo_first }}-{{ cbo_first + 4 }} | Agent {{ agent_first }}-{{ agent_first + 4 }} | CBO {{ cbo_first }}-{{ cbo_first + 9 }} | Agent {{ agent_first }}-{{ agent_first + 9 }} |
-|:---|:---|:---|:---|:---|:---|:---|
+|:---|---:|---:|---:|---:|---:|---:|
 {% for label, cbo, agent in rows %}
 | {{ label }} | {{ cbo.first | amount }} | {{ agent.first | amount }} | {{ cbo.five | amount }} | {{ agent.five | amount }} | {{ cbo.ten | amount }} | {{ agent.ten | amount }} |
 {% endfor %}
 
 \* = between zero and $500,000.
-
-Components:
-
-| CBO's component | Part of the budget | Fiscal years | CBO's amount | Agent's component | Agent's amount | Note |
-|:---|:---|:---|:---|:---|:---|:---|
-{% for line in comparison.lines %}
-{% set agent_amount = estimate.component_total(line.component, line.first_year, line.last_year) %}
-| {{ line.cbo_title | cell }} | {{ line.category | replace("_", " ") }} | {{ line.first_year }}-{{ line.last_year }} | {{ line.cbo_total | amount if line.cbo_total is not none else "" }} | {{ line.component | cell }} | {{ agent_amount | amount if agent_amount is not none else "" }} | {{ line.note | cell }} |
-{% endfor %}

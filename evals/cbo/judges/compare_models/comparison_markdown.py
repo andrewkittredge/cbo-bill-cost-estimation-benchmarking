@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from agent.models.cost_estimate import CostEstimate
+from agent.models.glance import Glance
 from evals.cbo.judges.compare_models.comparison import Comparison
 from evals.cbo.markdown.template import template
 
@@ -9,21 +9,18 @@ PATH = Path(__file__).with_name("comparison.md.jinja")
 TEMPLATE = template(PATH)
 
 
-def comparison_markdown(comparison: Comparison, estimate: CostEstimate) -> str:
-    """Write a comparison of CBO's estimate and the agent's as markdown.
+def comparison_markdown(comparison: Comparison, glance: Glance) -> str:
+    """Write CBO's At a Glance figures beside the agent's, as markdown.
 
     Args:
-        comparison: CBO's figures and its components, each matched to one
-            of the agent's or to none.
-        estimate: The agent's estimate.
+        comparison: CBO's figures.
+        glance: The agent's table.
 
     Returns:
-        At a Glance with CBO's amount beside the agent's for each period,
-        then a table with one row per component: CBO's amount beside the
-        agent's over the same fiscal years. The agent's amounts are the
-        estimate's own, not Claude's copy of them.
+        The At a Glance table with CBO's amount beside the agent's for each
+        period. The periods are counted from each estimate's own first
+        fiscal year.
     """
-    glance = estimate.at_a_glance
     rows = [
         ("Direct Spending (Outlays)", comparison.direct_spending, glance.direct_spending),
         ("Revenues", comparison.revenues, glance.revenues),
@@ -35,9 +32,7 @@ def comparison_markdown(comparison: Comparison, estimate: CostEstimate) -> str:
         ),
     ]
     return TEMPLATE.render(
-        comparison=comparison,
-        estimate=estimate,
         rows=rows,
         cbo_first=comparison.first_year,
-        agent_first=estimate.outline.first_year,
+        agent_first=glance.first_year,
     )

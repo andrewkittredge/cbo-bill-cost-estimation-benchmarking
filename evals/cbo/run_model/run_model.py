@@ -9,7 +9,7 @@ from agent.fetch.fetch_tool import fetch_tool
 from agent.prepare_estimate import prepare_estimate
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.blocked import BLOCKED
-from evals.cbo.run_model.estimate_markdown import estimate_markdown
+from evals.cbo.run_model.glance_markdown import glance_markdown
 
 log = logging.getLogger(__name__)
 
@@ -18,13 +18,11 @@ ANSWER_ADAPTER = TypeAdapter(Answer)
 
 
 def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
-    """Prepare a cost estimate for one case's bill: the eval's target.
+    """Predict the At a Glance table for one case's bill: the eval's target.
 
-    One run of the agent (`prepare_estimate`): its modeler subagent outlines
-    the estimate and a researcher subagent per component works out the
-    figures. CBO's pages are blocked
-    for every subagent (see blocked.py), and the subagents fetch with the
-    eval's own tool, which withholds any other page that reports CBO's
+    One run of the agent (`prepare_estimate`): its estimator subagent reads
+    the bill and works out the table. CBO's pages are blocked for it (see
+    blocked.py), and it fetches with the eval's own tool, which withholds any other page that reports CBO's
     estimate of the bill (see `FetchPage`).
 
     The run's trace in LangSmith is named after the case, not this function.
@@ -40,9 +38,9 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
 
     Raises:
         LLMError: If Claude declines or an answer is cut off. LangSmith
-            records the run as failed, and the evaluators give it no scores.
+            records the run as failed, and the evaluator gives it no scores.
         anthropic.APIError: If an API call fails.
-        ValidationError: If a subagent's answer is not in its form.
+        ValidationError: If the subagent's answer is not in its form.
     """
     case_id = metadata["case"]
     run = get_current_run_tree()
@@ -53,11 +51,11 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     fetch = FetchPage(question, BLOCKED)
     tool = fetch_tool(fetch)
     prepared = prepare_estimate(question, blocked_domains=BLOCKED, fetch_tool=tool)
-    markdown = estimate_markdown(prepared.estimate)
+    markdown = glance_markdown(prepared.glance)
     answer = Answer(
         markdown=markdown,
         reply=prepared.reply,
-        estimate=prepared.estimate,
+        glance=prepared.glance,
         pages=fetch.pages,
     )
     log.info("%s: ended: %s", case_id, prepared.reply)

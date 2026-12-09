@@ -1,11 +1,10 @@
 from pydantic import BaseModel, ConfigDict
 
 from evals.cbo.judges.compare_models.glance_row import GlanceRow
-from evals.cbo.judges.compare_models.line import Line
 
 
 class Comparison(BaseModel):
-    """Claude's answer: CBO's estimate, set beside the analyst's line by line.
+    """Claude's answer: the At a Glance box of CBO's estimate.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.
@@ -35,8 +34,3 @@ class Comparison(BaseModel):
 
     spending_subject_to_appropriation: GlanceRow
     """Its row 'Spending Subject to Appropriation (Outlays)'."""
-
-    lines: list[Line]
-    """One entry per component: first every component of CBO's estimate, in
-    the estimate's order, then each of the analyst's components that matches
-    none of them. Empty if you could not read the estimate."""

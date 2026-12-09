@@ -8,8 +8,8 @@ from agent.agent import plain_agent
 from evals.cbo.dataset.reference import Reference
 from evals.cbo.judges.compare_models.comparison import Comparison
 from evals.cbo.judges.compare_models.comparison_markdown import comparison_markdown
+from evals.cbo.judges.compare_models.fetch_tool import FETCH_TOOL
 from evals.cbo.judges.compare_models.glance_errors import glance_errors
-from evals.cbo.judges.judge_method.judge_method import FETCH_TOOL
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.failed import Failed
 
@@ -17,15 +17,15 @@ from evals.cbo.run_model.failed import Failed
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 
-# The message that gives Claude one estimate and where CBO's is.
+# The message that gives Claude the request and where CBO's estimate is.
 PROMPT_PATH = Path(__file__).with_name("prompt.md")
 PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
 
 # What the evaluator returns when there is nothing to compare.
 NO_SCORES: dict[str, Any] = {"results": []}
 
-# The key of the score that says how many of CBO's components the agent has.
-KEY = "lines_matched"
+# The key of the feedback whose comment is the two boxes side by side.
+KEY = "at_a_glance"
 
 # How many API requests Claude may make, not counting resumed ones.
 REQUESTS = 4
@@ -35,16 +35,15 @@ REQUESTS = 4
 def compare_models(
     inputs: dict[str, Any], outputs: Answer | Failed, reference_outputs: Reference
 ) -> dict[str, Any]:
-    """Set CBO's estimate beside the agent's, figure by figure: an evaluator of the eval.
+    """Set CBO's At a Glance figures beside the agent's: the eval's evaluator.
 
     Claude fetches CBO's cost estimate from cbo.gov (which is blocked for
-    the agent, not here), copies its At a Glance figures and lists its
-    components, each matched to the agent's component that stands for the
-    same effect. The score `lines_matched` is the share of CBO's components
-    the agent's estimate has; its comment is the comparison as markdown (see
-    `comparison_markdown`). Then one score per row of At a Glance: the
-    agent's amount less CBO's (see `glance_errors`). When Claude could not
-    read the estimate, there are no scores, and the comment says why.
+    the agent, not here) and copies its At a Glance box; it is not shown
+    the agent's table. The feedback `at_a_glance` has no score: its
+    comment is the two boxes side by side, as markdown (see
+    `comparison_markdown`). Then one score per row of the box: the agent's
+    amount less CBO's (see `glance_errors`). When Claude could not read the
+    estimate, there are no scores, and the comment says why.
 
     LangSmith passes dicts: pydantic (`validate_call`) builds the arguments
     from them.
@@ -66,11 +65,7 @@ def compare_models(
     """
     if isinstance(outputs, Failed):
         return NO_SCORES
-    prompt = PROMPT_TEMPLATE.format(
-        question=inputs["question"],
-        estimate=outputs.estimate.model_dump_json(indent=2),
-        cbo_url=reference_outputs.cbo_url,
-    )
+    prompt = PROMPT_TEMPLATE.format(question=inputs["question"], cbo_url=reference_outputs.cbo_url)
     comparer = plain_agent(INSTRUCTIONS, [FETCH_TOOL], Comparison, REQUESTS)
     message = HumanMessage(prompt)
     ended = comparer.invoke({"messages": [message]})
@@ -78,12 +73,7 @@ def compare_models(
     if not comparison.read_estimate:
         unread = {"key": KEY, "comment": comparison.comment}
         return {"results": [unread]}
-    markdown = comparison_markdown(comparison, outputs.estimate)
-    matched: dict[str, Any] = {"key": KEY, "comment": markdown}
-    cbo_lines = [line for line in comparison.lines if line.cbo_title]
-    if cbo_lines:
-        names = {component.name for component in outputs.estimate.outline.components}
-        found = [line for line in cbo_lines if line.component in names]
-        matched["score"] = len(found) / len(cbo_lines)
-    errors = glance_errors(outputs.estimate.at_a_glance, comparison)
-    return {"results": [matched, *errors]}
+    markdown = comparison_markdown(comparison, outputs.glance)
+    boxes = {"key": KEY, "comment": markdown}
+    errors = glance_errors(outputs.glance, comparison)
+    return {"results": [boxes, *errors]}
