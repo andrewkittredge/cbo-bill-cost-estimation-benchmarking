@@ -14,7 +14,7 @@ PERIODS = {
 }
 
 
-def glance_scores(glance: Glance, cbo: CboGlance) -> list[dict[str, Any]]:
+def at_a_glance_scores(glance: Glance, cbo: CboGlance) -> list[dict[str, Any]]:
     """Score each row of At a Glance: CBO's amount, the agent's, and how far apart they are.
 
     Args:

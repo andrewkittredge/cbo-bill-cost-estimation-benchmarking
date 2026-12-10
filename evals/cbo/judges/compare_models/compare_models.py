@@ -3,8 +3,8 @@ from typing import Any
 from pydantic import validate_call
 
 from evals.cbo.dataset.reference import Reference
+from evals.cbo.judges.compare_models.at_a_glance_scores import at_a_glance_scores
 from evals.cbo.judges.compare_models.comparison_markdown import comparison_markdown
-from evals.cbo.judges.compare_models.glance_scores import glance_scores
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.failed import Failed
 
@@ -24,7 +24,7 @@ def compare_models(outputs: Answer | Failed, reference_outputs: Reference) -> di
     Claude is not called here. The feedback `at_a_glance` has no score: its
     comment is the two boxes side by side, as markdown (see
     `comparison_markdown`). Then three scores per row of the box: the
-    agent's amount, CBO's, and the agent's less CBO's (see `glance_scores`).
+    agent's amount, CBO's, and the agent's less CBO's (see `at_a_glance_scores`).
 
     LangSmith passes dicts: pydantic (`validate_call`) builds the arguments
     from them.
@@ -46,5 +46,5 @@ def compare_models(outputs: Answer | Failed, reference_outputs: Reference) -> di
     cbo = reference_outputs.cbo
     markdown = comparison_markdown(cbo, outputs.glance)
     boxes = {"key": KEY, "comment": markdown}
-    scores = glance_scores(outputs.glance, cbo)
+    scores = at_a_glance_scores(outputs.glance, cbo)
     return {"results": [boxes, *scores]}

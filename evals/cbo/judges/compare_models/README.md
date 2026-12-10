@@ -35,7 +35,7 @@ A run that failed gets no feedback.
 | File | What it holds |
 |---|---|
 | `compare_models.py` | The evaluator |
-| `glance_scores.py` | The three scores per row |
+| `at_a_glance_scores.py` | The three scores per row |
 | `comparison_markdown.py`, `comparison.md.jinja` | The side-by-side table |
 | `../../markdown/` | The template loader, its `amount` filter and the table's rows (`ROWS`) |
 

@@ -100,7 +100,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   side as markdown (`comparison_markdown`, which fills the Jinja template
   `comparison.md.jinja` beside it), the agent's amounts taken from its
   `Glance`. `amount_text` prints an
-  amount under half a million dollars as `*`, as CBO does. `glance_scores` adds three scores
+  amount under half a million dollars as `*`, as CBO does. `at_a_glance_scores` adds three scores
   per row of At a Glance (`direct_spending`, `revenues`, `deficit`,
   `spending_subject_to_appropriation`), in millions of dollars over the
   longest period CBO gives: the row's name and `_agent` (the agent's amount),
