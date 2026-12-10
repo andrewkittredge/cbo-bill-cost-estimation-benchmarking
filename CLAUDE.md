@@ -93,25 +93,32 @@ question; here the formula tree is gone and the agent's answer is the table.
   `glance.md.jinja` beside it: the bill, the table, then the basis), the
   reply, the `Glance` (with its `deficit`) and the pages the subagent asked
   to fetch.
-  There are two evaluators, and At a Glance is all they look at. CBO's
-  figures are the example's reference output, so neither fetches anything
-  or calls a model. `compare_models` sets CBO's figures beside the agent's:
+  There are three evaluators. CBO's estimate is the example's reference
+  output, so none fetches anything, and only `explain_difference` calls a
+  model. At a Glance is all the other two look at. `compare_models` sets CBO's figures beside the agent's:
   its feedback `at_a_glance` has no score: its comment is the two boxes side by
   side as markdown (`comparison_markdown`, which fills the Jinja template
   `comparison.md.jinja` beside it), the agent's amounts taken from its
   `Glance`. `amount_text` prints an
-  amount under half a million dollars as `*`, as CBO does. `at_a_glance_scores`, the other evaluator, gives three scores
+  amount under half a million dollars as `*`, as CBO does. `at_a_glance_scores` gives three scores
   per row of At a Glance (`direct_spending`, `revenues`, `deficit`,
   `spending_subject_to_appropriation`), in millions of dollars over the
   longest period CBO gives: the row's name and `_agent` (the agent's amount),
   the name and `_cbo` (CBO's) and the name and `_error` (the
-  agent's less CBO's). A run that failed gets no feedback from either. The eval's files are in four
+  agent's less CBO's). `explain_difference` has Claude explain why the
+  agent's figures differ from CBO's: one call of the agent's model
+  (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
+  `Explanation` as its answer form, so it gives no score), sent the agent's table with its basis (the `Answer`'s
+  `markdown`), the two boxes side by side and the page of CBO's estimate
+  (the `Reference`'s `page`). Its feedback `difference` has no score: its
+  comment is the explanation, as markdown. Its system prompt
+  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from any of them. The eval's files are in four
   folders: `markdown/` (what the two templates share: `template`, which loads one,
   its filter `amount_text` and `ROWS`, the table's rows and their labels), `dataset/` (the cases, the example each becomes, with its
   `Reference`, the page of CBO's estimate, and `sync_dataset`), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
   the outputs of a run that failed) and `judges/`, with a folder for each evaluator, named after it
-  (`judges/compare_models/` and `judges/at_a_glance_scores/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
+  (`judges/compare_models/`, `judges/at_a_glance_scores/` and `judges/explain_difference/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
   on each one builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evals/cbo/`, laid out the same way.
 
@@ -137,7 +144,8 @@ uv run pytest
 
 # run the CBO eval as a LangSmith experiment (needs LANGSMITH_API_KEY and
 # ANTHROPIC_API_KEY in .env; every case is one run of the agent: one estimator
-# subagent). --case <id> runs one case, --repetitions <n> repeats each
+# subagent, then one Claude call that explains how its table differs from
+# CBO's). --case <id> runs one case, --repetitions <n> repeats each
 # (a repetition is the first run's replies again, from the response cache)
 uv run --env-file .env python -m evals.cbo
 

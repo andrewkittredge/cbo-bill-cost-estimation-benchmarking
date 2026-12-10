@@ -1,7 +1,7 @@
 # compare_models
 
-One of the eval's two evaluators (the other is `at_a_glance_scores`, in the
-folder beside this one). It sets CBO's At a Glance figures beside the
+One of the eval's three evaluators (the others are `at_a_glance_scores` and
+`explain_difference`, in the folders beside this one). It sets CBO's At a Glance figures beside the
 agent's. It fetches nothing and calls no model: CBO's figures are the
 example's reference output, read from cbo.gov when the dataset was built
 (`evals/cbo/dataset/sync_dataset.py`).
