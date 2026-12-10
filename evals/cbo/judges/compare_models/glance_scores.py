@@ -4,9 +4,7 @@ from agent.models.glance import Glance
 from agent.models.windows import Windows
 from evals.cbo.dataset.cbo_glance import CboGlance
 from evals.cbo.dataset.glance_row import GlanceRow
-
-# The rows of At a Glance, as both estimates name them.
-ROWS = ("direct_spending", "revenues", "deficit", "spending_subject_to_appropriation")
+from evals.cbo.markdown.rows import ROWS
 
 # The box's periods, longest first, each with how a score's comment words it.
 PERIODS = {

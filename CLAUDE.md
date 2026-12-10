@@ -108,7 +108,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   agent's less CBO's). When Claude could not read the estimate there are
   no scores, and the comment says why. The eval's files are in four
   folders: `markdown/` (what the two templates share: `template`, which loads one,
-  and its filters `amount_text` and `cell`), `dataset/` (the cases, the example each becomes, with its
+  its filter `amount_text` and `ROWS`, the table's rows and their labels), `dataset/` (the cases, the example each becomes, with its
   `Reference`, the page of CBO's estimate, and `sync_dataset`), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
   the outputs of a run that failed) and `judges/`, with the one evaluator's folder, named after it

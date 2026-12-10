@@ -18,4 +18,4 @@ def glance_markdown(glance: Glance) -> str:
         The bill and its version, the table's four rows over its three
         periods, then the basis of the figures.
     """
-    return TEMPLATE.render(glance=glance, first=glance.first_year)
+    return TEMPLATE.render(glance=glance)

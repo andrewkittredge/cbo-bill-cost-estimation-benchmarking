@@ -3,14 +3,15 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, Template
 
 from evals.cbo.markdown.amount_text import amount_text
-from evals.cbo.markdown.cell import cell
+from evals.cbo.markdown.rows import ROWS
 
 
 def template(path: Path) -> Template:
     """Load a Jinja template that writes markdown.
 
-    Its filters: `amount` writes an amount as a cost estimate's tables do,
-    and `cell` makes a text safe for a table's cell.
+    Its filter `amount` writes an amount as a cost estimate's tables do, and
+    its global `rows` is the rows of At a Glance (`ROWS`): each row's field
+    and its label.
 
     Args:
         path: The template's file.
@@ -28,5 +29,4 @@ def template(path: Path) -> Template:
         autoescape=False,
     )
     environment.filters["amount"] = amount_text
-    environment.filters["cell"] = cell
-    return environment.get_template(path.name)
+    return environment.get_template(path.name, globals={"rows": ROWS})

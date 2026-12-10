@@ -21,18 +21,4 @@ def comparison_markdown(cbo: CboGlance, glance: Glance) -> str:
         period. CBO's columns are headed as its box prints them, the
         agent's by the years counted from its own first fiscal year.
     """
-    rows = [
-        ("Direct Spending (Outlays)", cbo.direct_spending, glance.direct_spending),
-        ("Revenues", cbo.revenues, glance.revenues),
-        ("Increase or Decrease (-) in the Deficit", cbo.deficit, glance.deficit),
-        (
-            "Spending Subject to Appropriation (Outlays)",
-            cbo.spending_subject_to_appropriation,
-            glance.spending_subject_to_appropriation,
-        ),
-    ]
-    return TEMPLATE.render(
-        rows=rows,
-        cbo_periods=cbo.periods,
-        agent_first=glance.first_year,
-    )
+    return TEMPLATE.render(cbo=cbo, glance=glance)

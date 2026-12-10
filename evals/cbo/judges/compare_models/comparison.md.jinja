@@ -1,7 +1,10 @@
-| By Fiscal Year, Millions of Dollars | CBO {{ cbo_periods[0] }} | Agent {{ agent_first }} | CBO {{ cbo_periods[1] }} | Agent {{ agent_first }}-{{ agent_first + 4 }} | CBO {{ cbo_periods[2] }} | Agent {{ agent_first }}-{{ agent_first + 9 }} |
+{% set first = glance.first_year %}
+| By Fiscal Year, Millions of Dollars | CBO {{ cbo.periods[0] }} | Agent {{ first }} | CBO {{ cbo.periods[1] }} | Agent {{ first }}-{{ first + 4 }} | CBO {{ cbo.periods[2] }} | Agent {{ first }}-{{ first + 9 }} |
 |:---|---:|---:|---:|---:|---:|---:|
-{% for label, cbo, agent in rows %}
-| {{ label }} | {{ cbo.first | amount }} | {{ agent.first | amount }} | {{ cbo.five | amount }} | {{ agent.five | amount }} | {{ cbo.ten | amount }} | {{ agent.ten | amount }} |
+{% for name, label in rows.items() %}
+{% set theirs = cbo | attr(name) %}
+{% set ours = glance | attr(name) %}
+| {{ label }} | {{ theirs.first | amount }} | {{ ours.first | amount }} | {{ theirs.five | amount }} | {{ ours.five | amount }} | {{ theirs.ten | amount }} | {{ ours.ten | amount }} |
 {% endfor %}
 
 \* = between zero and $500,000.

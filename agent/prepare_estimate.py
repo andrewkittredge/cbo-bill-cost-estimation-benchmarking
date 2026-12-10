@@ -15,11 +15,7 @@ from agent.subagents.estimator import estimator
 
 log = logging.getLogger(__name__)
 
-# The name of the run that holds one whole call in LangSmith.
-TRACE_NAME = "prepare_estimate"
-
-
-@traceable(name=TRACE_NAME)
+@traceable
 def prepare_estimate(
     question: str,
     blocked_domains: Sequence[str] = (),
