@@ -11,8 +11,9 @@ def deficit_error(cbo: CboGlance, glance: Glance) -> float | None:
         glance: The agent's table.
 
     Returns:
-        The agent's deficit less CBO's, in millions of dollars over the
-        longest period CBO gives a deficit for. None if CBO gives none.
+        The gap between the agent's deficit and CBO's, whichever is the
+        larger: never negative. In millions of dollars over the longest
+        period CBO gives a deficit for. None if CBO gives none.
     """
     ours = glance.deficit
     theirs = cbo.deficit
@@ -20,5 +21,5 @@ def deficit_error(cbo: CboGlance, glance: Glance) -> float | None:
         agent_amount: float = getattr(ours, period)
         cbo_amount: float | None = getattr(theirs, period)
         if cbo_amount is not None:
-            return agent_amount - cbo_amount
+            return abs(agent_amount - cbo_amount)
     return None

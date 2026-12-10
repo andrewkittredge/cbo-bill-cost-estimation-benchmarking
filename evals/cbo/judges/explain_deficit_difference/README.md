@@ -1,4 +1,4 @@
-# explain_difference
+# explain_deficit_difference
 
 One of the eval's three evaluators (the others are `compare_models` and
 `at_a_glance_scores`, in the folders beside this one). It has Claude explain
@@ -14,7 +14,8 @@ For now it is the only evaluator the experiment runs (`run_experiment`).
 
 ## What a run gets
 
-- `deficit_difference`: its score is the agent's deficit less CBO's, in
+- `deficit_difference`: its score is the gap between the agent's deficit and
+  CBO's, never negative (so it does not say which is the larger), in
   millions of dollars over the longest period CBO gives (`deficit_error`,
   worked out in code; none where CBO gives no deficit). Its comment is
   Claude's explanation, as markdown:
@@ -45,10 +46,10 @@ A run that failed gets no feedback.
 
 | File | What it holds |
 |---|---|
-| `explain_difference.py` | The evaluator |
+| `explain_deficit_difference.py` | The evaluator |
 | `deficit_error.py` | The score |
 | `explanation.py` | Claude's answer form |
 | `instructions.md` | Its system prompt |
 | `prompt.md` | The message that holds the two estimates |
 
-Its tests are in `tests/evals/cbo/judges/explain_difference/`.
+Its tests are in `tests/evals/cbo/judges/explain_deficit_difference/`.

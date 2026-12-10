@@ -1,13 +1,13 @@
 # compare_models
 
 One of the eval's three evaluators (the others are `at_a_glance_scores` and
-`explain_difference`, in the folders beside this one). It sets CBO's At a Glance figures beside the
+`explain_deficit_difference`, in the folders beside this one). It sets CBO's At a Glance figures beside the
 agent's. It fetches nothing and calls no model: CBO's figures are the
 example's reference output, read from cbo.gov when the dataset was built
 (`evals/cbo/dataset/sync_dataset.py`).
 
 The experiment does not run it for now: `run_experiment` runs
-`explain_difference` alone.
+`explain_deficit_difference` alone.
 
 ## What a run gets
 

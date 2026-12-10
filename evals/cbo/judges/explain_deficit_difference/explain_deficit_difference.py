@@ -8,8 +8,8 @@ from pydantic import validate_call
 from agent.chat_model import chat_model
 from evals.cbo.dataset.reference import Reference
 from evals.cbo.judges.compare_models.comparison_markdown import comparison_markdown
-from evals.cbo.judges.explain_difference.deficit_error import deficit_error
-from evals.cbo.judges.explain_difference.explanation import Explanation
+from evals.cbo.judges.explain_deficit_difference.deficit_error import deficit_error
+from evals.cbo.judges.explain_deficit_difference.explanation import Explanation
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.failed import Failed
 
@@ -31,7 +31,7 @@ STRUCTURED_OUTPUT: dict[str, str] = {"method": "json_schema"}
 
 
 @validate_call
-def explain_difference(outputs: Answer | Failed, reference_outputs: Reference) -> dict[str, Any]:
+def explain_deficit_difference(outputs: Answer | Failed, reference_outputs: Reference) -> dict[str, Any]:
     """Have Claude explain why the agent's deficit differs from CBO's: an evaluator of the eval.
 
     The deficit is the row 'Increase or Decrease (-) in the Deficit', over
@@ -43,8 +43,9 @@ def explain_difference(outputs: Answer | Failed, reference_outputs: Reference) -
     with the basis of its figures, the two tables side by side (see
     `comparison_markdown`) and the page of CBO's estimate, which is in the
     example's reference output. The feedback `deficit_difference` has the
-    difference as its score (`deficit_error`: the agent's deficit less
-    CBO's, in millions of dollars, worked out here, not by Claude) and
+    difference as its score (`deficit_error`: the gap between the agent's
+    deficit and CBO's, never negative, in millions of dollars, worked out
+    here, not by Claude) and
     Claude's explanation (an `Explanation`) as its comment, as markdown.
     The judge gives no score of its own: it is asked for the explanation
     alone.
