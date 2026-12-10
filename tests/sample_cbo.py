@@ -1,15 +1,18 @@
-from typing import Any
-
-# CBO's At a Glance box, as Claude copies it: the ten-year amount of spending
-# subject to appropriation not estimated, and no figure read for revenues.
-ROWS: dict[str, Any] = {
-    "direct_spending": {"first": 8, "five": 60, "ten": 130},
-    "revenues": {"first": None, "five": None, "ten": None},
-    "deficit": {"first": 8, "five": 60, "ten": 130},
-    "spending_subject_to_appropriation": {"first": 82, "five": 659, "ten": None},
-}
+from evals.cbo.dataset.cbo_glance import CboGlance
+from evals.cbo.dataset.glance_row import GlanceRow
 
 
-def sample_comparison() -> dict[str, Any]:
-    """A comparison of CBO's estimate with the sample estimate, as Claude answers with it."""
-    return {"read_estimate": True, "comment": "", "first_year": 2027, **ROWS}
+def sample_cbo() -> CboGlance:
+    """CBO's At a Glance box for the sample bill.
+
+    The ten-year amount of spending subject to appropriation is not
+    estimated, and no figure was read for revenues.
+    """
+    spending = GlanceRow(first=8, five=60, ten=130)
+    return CboGlance(
+        periods=["2027", "2027-2031", "2027-2036"],
+        direct_spending=spending,
+        revenues=GlanceRow(first=None, five=None, ten=None),
+        deficit=spending,
+        spending_subject_to_appropriation=GlanceRow(first=82, five=659, ten=None),
+    )

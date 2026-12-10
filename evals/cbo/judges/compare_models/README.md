@@ -1,62 +1,42 @@
 # compare_models
 
-Sets the At a Glance box of CBO's estimate beside the agent's. This is all
-the eval scores: Claude copies CBO's figures off its estimate, and the
-scores are worked out in code.
+The eval's one evaluator. It sets CBO's At a Glance figures beside the
+agent's and scores how far apart they are. It fetches nothing and calls no
+model: CBO's figures are the example's reference output, read from cbo.gov
+when the dataset was built (`evals/cbo/dataset/sync_dataset.py`).
 
-## What it does
+## What a run gets
 
-1. Claude is sent what the agent was asked and the URL of CBO's estimate.
-   It is not shown the agent's table.
-2. Claude fetches CBO's estimate with a fetch tool allowed on cbo.gov only
-   (`FETCH_TOOL`). The agent's block list does not apply here.
-3. Claude answers with a `Comparison`: the box's first fiscal year and its
-   four rows, each over the first year, the first five and the first ten (a
-   `GlanceRow`). An asterisk is 0; "not estimated" is null.
-4. The agent's amounts are its own `Glance`, the run's output.
+- `at_a_glance`: no score. Its comment is the two boxes side by side, as
+  markdown: CBO's columns headed as its box prints them, the agent's by the
+  years counted from its own first fiscal year.
+- Three scores per row of the box (`direct_spending`, `revenues`, `deficit`,
+  `spending_subject_to_appropriation`), in millions of dollars over the
+  longest period CBO gives:
+  - `<row>_agent`: the agent's amount.
+  - `<row>_cbo`: CBO's amount.
+  - `<row>_error`: the agent's less CBO's.
 
-## The scores
+A run that failed gets no feedback.
 
-| Key | What it is |
-|---|---|
-| `at_a_glance` | No score. Its comment is the two boxes side by side, as markdown. |
-| `<row>_cbo` | CBO's amount for that row of At a Glance, in millions of dollars. |
-| `<row>_agent` | The agent's amount for the row, over the same period. |
-| `<row>_error` | The agent's amount less CBO's. |
+## Reading the scores
 
-`<row>` is `direct_spending`, `revenues`, `deficit` or
-`spending_subject_to_appropriation`: twelve scores in all.
-
-All three are over the longest period CBO gives a figure for: ten
-years, else five, else the first year. Each comment names
-the period. A row CBO gives no figure for has no score. CBO usually gives spending
-subject to appropriation as "not estimated" over ten years, so that row is
-mostly scored over five.
-
-Things to keep in mind when reading the scores:
-
-- The periods are counted from each estimate's own first fiscal year. If the
-  agent's differs from CBO's, an error compares different years; the
-  comparison's column headings show both.
-- "not estimated" in a CBO column also stands for a figure Claude could not
-  read.
-- The box's five yes-or-no answers are not compared.
-- When Claude could not read CBO's estimate, there are no scores, only
-  `at_a_glance`'s comment saying why. A run that failed gets none at all.
+- A row CBO gives no figure for in any column has no scores.
+- CBO usually prints "not estimated" for ten years of spending subject to
+  appropriation, so that row is mostly scored over five.
+- CBO's columns are not always one, five and ten years: a box headed 2026,
+  2026-2031 and 2026-2036 covers six and eleven. The agent's are always its
+  first year, first five and first ten, so check the headings in
+  `at_a_glance` before reading an error.
+- An asterisk in CBO's box is stored as 0, which loses its sign.
 
 ## Files
 
 | File | What it holds |
 |---|---|
-| `compare_models.py` | `compare_models`, the evaluator LangSmith calls |
-| `fetch_tool.py` | `FETCH_TOOL`, Claude's cbo.gov-only web fetch |
-| `comparison.py` | `Comparison`, the form of Claude's answer, made of `glance_row.py` |
-| `glance_scores.py` | `glance_scores`, the three scores per row |
-| `comparison_markdown.py` | `comparison_markdown`, which fills the template |
-| `comparison.md.jinja` | The comparison's layout: the At a Glance table |
-| `../../markdown/` | Shared with the run's own page: the template loader and its `amount` and `cell` filters |
-| `instructions.md` | Claude's system prompt |
-| `prompt.md` | The message that gives it the request and CBO's URL |
+| `compare_models.py` | The evaluator |
+| `glance_scores.py` | The three scores per row |
+| `comparison_markdown.py`, `comparison.md.jinja` | The side-by-side table |
+| `../../markdown/` | The template loader and its `amount` and `cell` filters |
 
-Claude may make 4 API requests (`REQUESTS`). Its tests are in
-`tests/evals/cbo/judges/compare_models/`.
+Its tests are in `tests/evals/cbo/judges/compare_models/`.

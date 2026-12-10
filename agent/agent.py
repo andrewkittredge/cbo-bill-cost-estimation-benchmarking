@@ -10,15 +10,12 @@ from deepagents import (
     create_deep_agent,  # pyright: ignore[reportUnknownVariableType]
     register_harness_profile,
 )
-from langchain.agents import create_agent  # pyright: ignore[reportUnknownVariableType]
-from langchain.agents.middleware import AgentMiddleware, ModelCallLimitMiddleware
+from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain.agents.structured_output import ProviderStrategy
-from langchain_anthropic.middleware import AnthropicPromptCachingMiddleware
 from langchain_community.cache import SQLiteCache
 from langchain_core.globals import set_llm_cache
 from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
-from pydantic import BaseModel
 
 from agent.chat_model import chat_model
 from agent.models.reply import Reply
@@ -81,39 +78,3 @@ def build_deep_agent(
         subagents=[bill_estimator],
         middleware=[limit, resume, files],
     )
-
-
-def plain_agent(
-    instructions: str, tools: Sequence[Any], form: type[BaseModel], requests: int
-) -> Runnable[Any, Any]:
-    """An agent with no subagents: the CBO eval's judge is one.
-
-    Its requests use the API's prompt caching, which the deep agent's get
-    from `deepagents`: each reads what the one before it sent (tools, system
-    prompt, the turns so far) at a fraction of the input price.
-
-    Args:
-        instructions: Its system prompt.
-        tools: The tools it may use: ones the API runs, as dicts (see
-            `search_tools`), or the caller's own.
-        form: The form of its answer.
-        requests: How many API requests it may make, not counting resumed
-            ones.
-
-    Returns:
-        The agent, to run with `invoke`. Its answer, a
-        `form`, is the run's `structured_response`.
-    """
-    limit = ModelCallLimitMiddleware(run_limit=requests)
-    resume = ResumePausedTurn()
-    caching = AnthropicPromptCachingMiddleware()
-    middleware: list[AgentMiddleware[Any, Any, Any]] = [limit, resume, caching]
-    model = chat_model()
-    built: Runnable[Any, Any] = create_agent(
-        model,
-        tools,
-        system_prompt=instructions,
-        response_format=ProviderStrategy(form),
-        middleware=middleware,
-    )
-    return built

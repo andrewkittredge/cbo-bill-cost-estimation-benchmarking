@@ -38,7 +38,7 @@ the `task` tool, which hands work to the subagent.
 | File | What it holds |
 |---|---|
 | `prepare_estimate.py` | `prepare_estimate(question)`, which runs the agent and reads the table; `prepared.py` is what it returns |
-| `agent.py` | `build_deep_agent(blocked_domains)`, which builds the deep agent, and `plain_agent`, an agent with no subagents |
+| `agent.py` | `build_deep_agent(blocked_domains)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
 | `subagents/estimator/` | The estimator subagent and its system prompt |
 | `models/glance.py` | `Glance`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |

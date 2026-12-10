@@ -1,10 +1,16 @@
-from dataclasses import dataclass
+from pydantic.dataclasses import dataclass
+
+from evals.cbo.dataset.cbo_glance import CboGlance
 
 
 @dataclass
 class Reference:
-    """What an estimate is compared with: an example's reference outputs."""
+    """What a prediction is compared with: an example's reference outputs."""
 
-    # The estimate's page on cbo.gov, which the evaluators read CBO's
-    # figures and method from.
+    # The estimate's page on cbo.gov.
     cbo_url: str
+    # The At a Glance box of that estimate, read from the page.
+    cbo: CboGlance
+    # The whole page, as the API's web fetch returned it: Markdown, under a
+    # header of the page's metadata.
+    page: str

@@ -6,8 +6,7 @@ from langsmith import Client
 
 from agent.model import MODEL
 from evals.cbo.dataset.example_of import NAMESPACE
-from evals.cbo.dataset.load_cases import load_cases
-from evals.cbo.dataset.sync_dataset import DATASET, sync_dataset
+from evals.cbo.dataset.sync_dataset import DATASET
 from evals.cbo.judges.compare_models.compare_models import compare_models
 from evals.cbo.run_model.blocked import BLOCKED
 from evals.cbo.run_model.run_model import run_model
@@ -16,7 +15,8 @@ from evals.cbo.run_model.run_model import run_model
 def run_experiment(case_ids: list[str], repetitions: int) -> None:
     """Run the eval as one LangSmith experiment.
 
-    Syncs cases.json to the LangSmith dataset, has the agent prepare a cost
+    Over the LangSmith dataset as it stands (`python -m evals.cbo.dataset.sync_dataset`
+    builds it from cases.json; this does not): has the agent prepare a cost
     estimate for each case's bill, and has Claude copy the At a Glance box of CBO's estimate, which is
     set beside the agent's (`compare_models`). LangSmith prints where to see the
     experiment.
@@ -26,8 +26,6 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
         repetitions: How many times to run each case.
     """
     client = Client()
-    cases = load_cases()
-    sync_dataset(client, cases)
     if case_ids:
         example_ids = [uuid.uuid5(NAMESPACE, case_id) for case_id in case_ids]
         data = client.list_examples(dataset_name=DATASET, example_ids=example_ids)  # pyright: ignore[reportUnknownMemberType]

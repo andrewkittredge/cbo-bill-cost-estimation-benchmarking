@@ -1,17 +1,15 @@
 import re
 
-from evals.cbo.judges.compare_models.comparison import Comparison
 from evals.cbo.judges.compare_models.comparison_markdown import comparison_markdown
-from tests.sample_comparison import sample_comparison
+from tests.sample_cbo import sample_cbo
 from tests.sample_glance import sample_glance
 
 
 def written() -> str:
     """The sample comparison as markdown, each run of spaces as one."""
-    fields = sample_comparison()
-    comparison = Comparison.model_validate(fields)
+    cbo = sample_cbo()
     glance = sample_glance()
-    markdown = comparison_markdown(comparison, glance)
+    markdown = comparison_markdown(cbo, glance)
     return re.sub(" +", " ", markdown)
 
 

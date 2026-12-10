@@ -1,13 +1,19 @@
+import uuid
+from typing import Any
+
 from langsmith import Client
+from tqdm import tqdm
 
 from evals.cbo.dataset.case import Case
-from evals.cbo.dataset.example_of import example_of
+from evals.cbo.dataset.example_of import NAMESPACE, example_of
+from evals.cbo.dataset.load_cases import load_cases
+from evals.cbo.dataset.reference_of import reference_of
 from evals.cbo.dataset.same_example import same_example
 
 DATASET = "cbo-estimate-replication"
 DESCRIPTION = """\
-Requests for a cost estimate of a bill, each with the page of the \
-Congressional Budget Office's own. Synced from evals/cbo/dataset/cases.json."""
+Requests for the At a Glance table of a cost estimate of a bill, each with \
+the Congressional Budget Office's own. Synced from evals/cbo/dataset/cases.json."""
 
 
 def sync_dataset(client: Client, cases: list[Case]) -> None:
@@ -18,9 +24,19 @@ def sync_dataset(client: Client, cases: list[Case]) -> None:
     examples are left alone, so a run that changes nothing makes no new
     dataset version.
 
+    Each example's reference output is CBO's estimate: the whole page, as
+    the API's web fetch returned it, and its At a Glance box. Both are read
+    from the case's `cbo_url` with a Claude call (`read_cbo`) the first time
+    the case is synced, or when its `cbo_url` changes. After that what the
+    example already holds is kept (`reference_of`).
+
     Args:
         client: The LangSmith client.
         cases: The cases from cases.json.
+
+    Raises:
+        LLMError: If a case's estimate has to be read and could not be.
+        anthropic.APIError: If an API call fails.
     """
     if client.has_dataset(dataset_name=DATASET):
         dataset = client.read_dataset(dataset_name=DATASET)
@@ -28,7 +44,12 @@ def sync_dataset(client: Client, cases: list[Case]) -> None:
         dataset = client.create_dataset(DATASET, description=DESCRIPTION)  # pyright: ignore[reportUnknownMemberType]
     examples = client.list_examples(dataset_id=dataset.id)  # pyright: ignore[reportUnknownMemberType]
     saved = {example.id: example for example in examples}
-    wanted = [example_of(case) for case in cases]
+    wanted: list[dict[str, Any]] = []
+    for case in tqdm(cases, desc="Reading CBO's estimates", unit="case"):
+        example_id = uuid.uuid5(NAMESPACE, case.id)
+        reference = reference_of(case, saved.get(example_id))
+        example = example_of(case, reference)
+        wanted.append(example)
     wanted_ids = {example["id"] for example in wanted}
     new = [example for example in wanted if example["id"] not in saved]
     changed = [
@@ -43,3 +64,11 @@ def sync_dataset(client: Client, cases: list[Case]) -> None:
         client.update_examples(dataset_id=dataset.id, updates=changed)  # pyright: ignore[reportUnknownMemberType]
     if gone:
         client.delete_examples(gone)
+
+
+if __name__ == "__main__":
+    # `python -m evals.cbo.dataset.sync_dataset`: sync the cases in cases.json.
+    # Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY.
+    langsmith_client = Client()
+    file_cases = load_cases()
+    sync_dataset(langsmith_client, file_cases)

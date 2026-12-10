@@ -46,9 +46,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `Leak`, and `Page`, a web page a subagent asked it for: `FetchPage` keeps
   the list of them as `pages`).
   The deep agent and its subagents use the API's prompt caching
-  (`AnthropicPromptCachingMiddleware`, which `deepagents` adds, as does the CBO
-  eval's judge, which `plain_agent`, beside `build_deep_agent` in `agent/agent.py`,
-  builds), so a request reads what the one before it sent (tools, system
+  (`AnthropicPromptCachingMiddleware`, which `deepagents` adds), so a request reads what the one before it sent (tools, system
   prompt, earlier turns) at a fraction of the input price.
   Apart from that, `agent/agent.py`, when imported, makes the file
   `formula-harness-responses.db` in the machine's temporary folder LangChain's
@@ -69,10 +67,18 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`python -m evals.cbo`). `dataset/cases.json` holds the cases: for each, a
   request for the At a Glance table of a cost estimate of a bill in the version CBO scored, and the
   page of CBO's estimate (`cbo_url`). Each also has CBO's headline figure
-  (`cbo_millions`, `period`), which the eval does not use: the evaluator
-  reads CBO's figures from the estimate itself.
-  `sync_dataset` makes the LangSmith dataset `cbo-estimate-replication` match the
-  file (not `formula-harness-cbo`, which is formula-harness's). `run_model`, the target, is one run of the agent (`prepare_estimate`),
+  (`cbo_millions`, `period`), which the eval does not use.
+  `sync_dataset` (run on its own: see Commands) makes the LangSmith dataset
+  `cbo-estimate-replication` match the file (not `formula-harness-cbo`, which
+  is formula-harness's). Each example's reference output (`Reference`) is
+  CBO's estimate: its `cbo_url`, the whole `page` as Markdown and its At a
+  Glance box, `cbo` (a `CboGlance`: the three column headings as printed and
+  four rows, a `GlanceRow` each; an asterisk is 0, "not estimated" is null).
+  `read_cbo` reads both with one Claude call through the Anthropic client,
+  whose one tool is the API's web fetch allowed on cbo.gov only (cbo.gov
+  refuses a download from a script here): the page is the text the fetch
+  returned (`page_text`), the box is Claude's copy of it. `reference_of`
+  keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`prepare_estimate`),
   with the pages that publish CBO's estimates blocked for
   the subagent (`run_model/blocked.py`). The subagent fetches with the
   eval's own `web_fetch` tool (`fetch_tool`, in `agent/fetch/`), which makes the
@@ -88,12 +94,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   reply, the `Glance` (with its `deficit`) and the pages the subagent asked
   to fetch.
   `compare_models`, the evaluator, sets CBO's At a Glance figures beside
-  the agent's, which is all the eval scores: Claude fetches CBO's estimate
-  from the example's `cbo_url` (its one tool, `FETCH_TOOL`, is a web fetch
-  allowed on cbo.gov only; the block list is the agent's, not Claude's
-  here), without being shown the agent's table, and answers with a
-  `Comparison`: the first fiscal year and the box's four rows (a
-  `GlanceRow` each; an asterisk is 0, "not estimated" is null). The
+  the agent's, which is all the eval scores. CBO's are the example's
+  reference output, so the evaluator fetches nothing and calls no model. The
   feedback `at_a_glance` has no score: its comment is the two boxes side by
   side as markdown (`comparison_markdown`, which fills the Jinja template
   `comparison.md.jinja` beside it), the agent's amounts taken from its
@@ -119,7 +121,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/agent.py` sets. The helpers they share sit
-  at the top of `tests/`: `sample_glance` (a table with a figure in every row), `sample_answer` and `sample_comparison`.
+  at the top of `tests/`: `sample_glance` (a table with a figure in every row), `sample_answer` and `sample_cbo`.
 
 ## Commands
 
@@ -139,6 +141,12 @@ uv run pytest
 # subagent). --case <id> runs one case, --repetitions <n> repeats each
 # (a repetition is the first run's replies again, from the response cache)
 uv run --env-file .env python -m evals.cbo
+
+# build the eval's LangSmith dataset from cases.json: reads CBO's estimate
+# from cbo.gov (a Claude call) for each new case: the whole page, as Markdown,
+# and its At a Glance box. Run it after changing
+# cases.json; the experiment no longer syncs the dataset itself
+uv run --env-file .env python -m evals.cbo.dataset.sync_dataset
 
 # lint (requires docstrings on public classes and functions)
 uv run ruff check

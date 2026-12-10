@@ -1,4 +1,4 @@
-| By Fiscal Year, Millions of Dollars | CBO {{ cbo_first }} | Agent {{ agent_first }} | CBO {{ cbo_first }}-{{ cbo_first + 4 }} | Agent {{ agent_first }}-{{ agent_first + 4 }} | CBO {{ cbo_first }}-{{ cbo_first + 9 }} | Agent {{ agent_first }}-{{ agent_first + 9 }} |
+| By Fiscal Year, Millions of Dollars | CBO {{ cbo_periods[0] }} | Agent {{ agent_first }} | CBO {{ cbo_periods[1] }} | Agent {{ agent_first }}-{{ agent_first + 4 }} | CBO {{ cbo_periods[2] }} | Agent {{ agent_first }}-{{ agent_first + 9 }} |
 |:---|---:|---:|---:|---:|---:|---:|
 {% for label, cbo, agent in rows %}
 | {{ label }} | {{ cbo.first | amount }} | {{ agent.first | amount }} | {{ cbo.five | amount }} | {{ agent.five | amount }} | {{ cbo.ten | amount }} | {{ agent.ten | amount }} |
