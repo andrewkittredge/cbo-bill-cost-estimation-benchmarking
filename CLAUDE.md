@@ -112,8 +112,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
   `Explanation` as its answer form, so it gives no score), sent the agent's table with its basis (the `Answer`'s
   `markdown`), the two boxes side by side and the page of CBO's estimate
-  (the `Reference`'s `page`). Its feedback `difference` has no score: its
-  comment is the explanation, as markdown. Its system prompt
+  (the `Reference`'s `page`). Its feedback `deficit_difference` has the agent's
+  deficit less CBO's as its score (`deficit_error`, worked out in code, not
+  by Claude) and the explanation as its comment, as markdown. Its system prompt
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from any of them. The eval's files are in four
   folders: `markdown/` (what the two templates share: `template`, which loads one,
   its filter `amount_text` and `ROWS`, the table's rows and their labels), `dataset/` (the cases, the example each becomes, with its

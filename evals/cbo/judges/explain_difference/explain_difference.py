@@ -8,6 +8,7 @@ from pydantic import validate_call
 from agent.chat_model import chat_model
 from evals.cbo.dataset.reference import Reference
 from evals.cbo.judges.compare_models.comparison_markdown import comparison_markdown
+from evals.cbo.judges.explain_difference.deficit_error import deficit_error
 from evals.cbo.judges.explain_difference.explanation import Explanation
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.failed import Failed
@@ -20,8 +21,8 @@ INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 PROMPT_PATH = Path(__file__).with_name("prompt.md")
 PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
 
-# The key of the feedback whose comment is the explanation.
-KEY = "difference"
+# The key of the feedback: its score is the difference, its comment the explanation.
+KEY = "deficit_difference"
 
 # How the judge's model is asked for its answer: the API's structured
 # output, since the model thinks, and a model that thinks cannot be made to
@@ -41,9 +42,12 @@ def explain_difference(outputs: Answer | Failed, reference_outputs: Reference) -
     which fetches nothing: Claude is sent the agent's table
     with the basis of its figures, the two tables side by side (see
     `comparison_markdown`) and the page of CBO's estimate, which is in the
-    example's reference output. The feedback `difference` has no score: its
-    comment is Claude's explanation (an `Explanation`), as markdown. The
-    judge gives no score of its own: it is asked for the explanation alone.
+    example's reference output. The feedback `deficit_difference` has the
+    difference as its score (`deficit_error`: the agent's deficit less
+    CBO's, in millions of dollars, worked out here, not by Claude) and
+    Claude's explanation (an `Explanation`) as its comment, as markdown.
+    The judge gives no score of its own: it is asked for the explanation
+    alone.
 
     LangSmith passes dicts: pydantic (`validate_call`) builds the arguments
     from them.
@@ -80,5 +84,6 @@ def explain_difference(outputs: Answer | Failed, reference_outputs: Reference) -
         cbo_url=reference_outputs.cbo_url,
         page=reference_outputs.page,
     )
-    explanation = {"key": KEY, "comment": answer.explanation}
+    error = deficit_error(reference_outputs.cbo, outputs.glance)
+    explanation = {"key": KEY, "score": error, "comment": answer.explanation}
     return {"results": [explanation]}

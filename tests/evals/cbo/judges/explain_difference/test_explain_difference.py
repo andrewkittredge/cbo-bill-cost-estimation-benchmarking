@@ -22,13 +22,16 @@ def fake_model(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
     return model
 
 
-def test_the_feedback_is_claude_s_explanation(monkeypatch: pytest.MonkeyPatch):
-    """It has no score: its comment is what Claude answered."""
+def test_the_feedback_is_the_difference_with_claude_s_explanation(monkeypatch: pytest.MonkeyPatch):
+    """Its score is the agent's deficit less CBO's, its comment what Claude answered."""
     fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
     feedback = explain_difference(outputs, reference)
-    assert feedback == {"results": [{"key": "difference", "comment": EXPLANATION}]}
+    [difference] = feedback["results"]
+    assert difference["key"] == "deficit_difference"
+    assert difference["score"] == pytest.approx(-32)
+    assert difference["comment"] == EXPLANATION
 
 
 def test_claude_is_sent_both_estimates(monkeypatch: pytest.MonkeyPatch):

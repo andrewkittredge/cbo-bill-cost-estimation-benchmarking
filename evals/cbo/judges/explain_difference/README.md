@@ -14,11 +14,14 @@ For now it is the only evaluator the experiment runs (`run_experiment`).
 
 ## What a run gets
 
-- `difference`: no score. Its comment is Claude's explanation, as markdown:
+- `deficit_difference`: its score is the agent's deficit less CBO's, in
+  millions of dollars over the longest period CBO gives (`deficit_error`,
+  worked out in code; none where CBO gives no deficit). Its comment is
+  Claude's explanation, as markdown:
   the two deficit figures and the main reason first, then each cause, with
   the figures on each side.
 
-The judge gives no score of its own: it is given an answer form
+The judge gives no score of its own, so the number is not Claude's: it is given an answer form
 (`Explanation`) that holds the explanation alone.
 
 A run that failed gets no feedback.
@@ -43,6 +46,7 @@ A run that failed gets no feedback.
 | File | What it holds |
 |---|---|
 | `explain_difference.py` | The evaluator |
+| `deficit_error.py` | The score |
 | `explanation.py` | Claude's answer form |
 | `instructions.md` | Its system prompt |
 | `prompt.md` | The message that holds the two estimates |

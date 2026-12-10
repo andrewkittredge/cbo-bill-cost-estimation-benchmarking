@@ -1,0 +1,24 @@
+from agent.models.glance import Glance
+from evals.cbo.dataset.cbo_glance import CboGlance
+from evals.cbo.judges.at_a_glance_scores.at_a_glance_scores import PERIODS
+
+
+def deficit_error(cbo: CboGlance, glance: Glance) -> float | None:
+    """How far the agent's change in the deficit is from CBO's.
+
+    Args:
+        cbo: CBO's figures.
+        glance: The agent's table.
+
+    Returns:
+        The agent's deficit less CBO's, in millions of dollars over the
+        longest period CBO gives a deficit for. None if CBO gives none.
+    """
+    ours = glance.deficit
+    theirs = cbo.deficit
+    for period in PERIODS:
+        agent_amount: float = getattr(ours, period)
+        cbo_amount: float | None = getattr(theirs, period)
+        if cbo_amount is not None:
+            return agent_amount - cbo_amount
+    return None
