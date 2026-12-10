@@ -93,7 +93,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   `glance.md.jinja` beside it: the bill, the table, then the basis), the
   reply, the `Glance` (with its `deficit`) and the pages the subagent asked
   to fetch.
-  There are three evaluators. CBO's estimate is the example's reference
+  There are three evaluators, of which the experiment runs one,
+  `explain_difference`: `run_experiment` leaves the other two out for now. CBO's estimate is the example's reference
   output, so none fetches anything, and only `explain_difference` calls a
   model. At a Glance is all the other two look at. `compare_models` sets CBO's figures beside the agent's:
   its feedback `at_a_glance` has no score: its comment is the two boxes side by
@@ -106,7 +107,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   longest period CBO gives: the row's name and `_agent` (the agent's amount),
   the name and `_cbo` (CBO's) and the name and `_error` (the
   agent's less CBO's). `explain_difference` has Claude explain why the
-  agent's figures differ from CBO's: one call of the agent's model
+  agent's deficit differs from CBO's (the row `deficit`, over the longest
+  period CBO gives): one call of the agent's model
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
   `Explanation` as its answer form, so it gives no score), sent the agent's table with its basis (the `Answer`'s
   `markdown`), the two boxes side by side and the page of CBO's estimate
@@ -144,7 +146,7 @@ uv run pytest
 
 # run the CBO eval as a LangSmith experiment (needs LANGSMITH_API_KEY and
 # ANTHROPIC_API_KEY in .env; every case is one run of the agent: one estimator
-# subagent, then one Claude call that explains how its table differs from
+# subagent, then one Claude call that explains how its deficit differs from
 # CBO's). --case <id> runs one case, --repetitions <n> repeats each
 # (a repetition is the first run's replies again, from the response cache)
 uv run --env-file .env python -m evals.cbo

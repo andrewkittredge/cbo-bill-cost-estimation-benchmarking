@@ -6,6 +6,9 @@ are from CBO's. It fetches nothing and calls no model: CBO's figures are the
 example's reference output, read from cbo.gov when the dataset was built
 (`evals/cbo/dataset/sync_dataset.py`).
 
+The experiment does not run it for now: `run_experiment` runs
+`explain_difference` alone.
+
 ## What a run gets
 
 Three scores per row of the box (`direct_spending`, `revenues`, `deficit`,

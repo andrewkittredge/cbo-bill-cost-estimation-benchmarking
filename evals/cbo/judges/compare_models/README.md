@@ -6,6 +6,9 @@ agent's. It fetches nothing and calls no model: CBO's figures are the
 example's reference output, read from cbo.gov when the dataset was built
 (`evals/cbo/dataset/sync_dataset.py`).
 
+The experiment does not run it for now: `run_experiment` runs
+`explain_difference` alone.
+
 ## What a run gets
 
 - `at_a_glance`: no score. Its comment is the two boxes side by side, as

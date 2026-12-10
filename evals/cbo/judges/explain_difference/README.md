@@ -2,17 +2,21 @@
 
 One of the eval's three evaluators (the others are `compare_models` and
 `at_a_glance_scores`, in the folders beside this one). It has Claude explain
-why the agent's At a Glance figures differ from CBO's. It is the only
+why the agent's change in the deficit differs from CBO's: the row "Increase
+or Decrease (-) in the Deficit" of At a Glance, over the longest period CBO
+gives, which `at_a_glance_scores` scores as `deficit_error`. It is the only
 evaluator that calls a model: one Claude call per run (`chat_model`, the
 agent's model), made by an openevals judge (`create_llm_as_judge`). It fetches nothing: the page of CBO's estimate is in the
 example's reference output, read from cbo.gov when the dataset was built
 (`evals/cbo/dataset/sync_dataset.py`).
 
+For now it is the only evaluator the experiment runs (`run_experiment`).
+
 ## What a run gets
 
 - `difference`: no score. Its comment is Claude's explanation, as markdown:
-  the main reason first, then each row that differs, with the figures on
-  each side.
+  the two deficit figures and the main reason first, then each cause, with
+  the figures on each side.
 
 The judge gives no score of its own: it is given an answer form
 (`Explanation`) that holds the explanation alone.
@@ -20,6 +24,10 @@ The judge gives no score of its own: it is given an answer form
 A run that failed gets no feedback.
 
 ## Reading the explanation
+
+- The deficit row is direct spending less revenues, so the explanation is of
+  those two rows. Spending subject to appropriation is left out, unless one
+  side put under it what the other counted as direct spending or revenues.
 
 - Claude is sent the agent's table with its basis (the run's `markdown`),
   the two tables side by side (as in `at_a_glance`) and the page of CBO's

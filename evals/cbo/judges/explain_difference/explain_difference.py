@@ -31,7 +31,11 @@ STRUCTURED_OUTPUT: dict[str, str] = {"method": "json_schema"}
 
 @validate_call
 def explain_difference(outputs: Answer | Failed, reference_outputs: Reference) -> dict[str, Any]:
-    """Have Claude explain why the agent's figures differ from CBO's: an evaluator of the eval.
+    """Have Claude explain why the agent's deficit differs from CBO's: an evaluator of the eval.
+
+    The deficit is the row 'Increase or Decrease (-) in the Deficit', over
+    the longest period CBO gives: the row `at_a_glance_scores` scores as
+    `deficit_error`.
 
     One Claude call, made by an openevals judge (`create_llm_as_judge`),
     which fetches nothing: Claude is sent the agent's table
