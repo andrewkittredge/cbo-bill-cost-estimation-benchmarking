@@ -93,26 +93,25 @@ question; here the formula tree is gone and the agent's answer is the table.
   `glance.md.jinja` beside it: the bill, the table, then the basis), the
   reply, the `Glance` (with its `deficit`) and the pages the subagent asked
   to fetch.
-  `compare_models`, the evaluator, sets CBO's At a Glance figures beside
-  the agent's, which is all the eval scores. CBO's are the example's
-  reference output, so the evaluator fetches nothing and calls no model. The
-  feedback `at_a_glance` has no score: its comment is the two boxes side by
+  There are two evaluators, and At a Glance is all they look at. CBO's
+  figures are the example's reference output, so neither fetches anything
+  or calls a model. `compare_models` sets CBO's figures beside the agent's:
+  its feedback `at_a_glance` has no score: its comment is the two boxes side by
   side as markdown (`comparison_markdown`, which fills the Jinja template
   `comparison.md.jinja` beside it), the agent's amounts taken from its
   `Glance`. `amount_text` prints an
-  amount under half a million dollars as `*`, as CBO does. `at_a_glance_scores` adds three scores
+  amount under half a million dollars as `*`, as CBO does. `at_a_glance_scores`, the other evaluator, gives three scores
   per row of At a Glance (`direct_spending`, `revenues`, `deficit`,
   `spending_subject_to_appropriation`), in millions of dollars over the
   longest period CBO gives: the row's name and `_agent` (the agent's amount),
   the name and `_cbo` (CBO's) and the name and `_error` (the
-  agent's less CBO's). When Claude could not read the estimate there are
-  no scores, and the comment says why. The eval's files are in four
+  agent's less CBO's). A run that failed gets no feedback from either. The eval's files are in four
   folders: `markdown/` (what the two templates share: `template`, which loads one,
   its filter `amount_text` and `ROWS`, the table's rows and their labels), `dataset/` (the cases, the example each becomes, with its
   `Reference`, the page of CBO's estimate, and `sync_dataset`), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
-  the outputs of a run that failed) and `judges/`, with the one evaluator's folder, named after it
-  (`judges/compare_models/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
+  the outputs of a run that failed) and `judges/`, with a folder for each evaluator, named after it
+  (`judges/compare_models/` and `judges/at_a_glance_scores/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
   on each one builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evals/cbo/`, laid out the same way.
 
@@ -121,7 +120,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/agent.py` sets. The helpers they share sit
-  at the top of `tests/`: `sample_glance` (a table with a figure in every row), `sample_answer` and `sample_cbo`.
+  at the top of `tests/`: `sample_glance` (a table with a figure in every row), `sample_answer`, `sample_cbo` and `sample_reference`.
 
 ## Commands
 

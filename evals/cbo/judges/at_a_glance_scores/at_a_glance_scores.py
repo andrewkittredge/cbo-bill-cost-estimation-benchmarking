@@ -1,10 +1,13 @@
 from typing import Any
 
-from agent.models.glance import Glance
+from pydantic import validate_call
+
 from agent.models.windows import Windows
-from evals.cbo.dataset.cbo_glance import CboGlance
 from evals.cbo.dataset.glance_row import GlanceRow
+from evals.cbo.dataset.reference import Reference
 from evals.cbo.markdown.rows import ROWS
+from evals.cbo.run_model.answer import Answer
+from evals.cbo.run_model.failed import Failed
 
 # The box's periods, longest first, each with how a score's comment words it.
 PERIODS = {
@@ -14,21 +17,36 @@ PERIODS = {
 }
 
 
-def at_a_glance_scores(glance: Glance, cbo: CboGlance) -> list[dict[str, Any]]:
-    """Score each row of At a Glance: CBO's amount, the agent's, and how far apart they are.
+@validate_call
+def at_a_glance_scores(outputs: Answer | Failed, reference_outputs: Reference) -> dict[str, Any]:
+    """Score each row of At a Glance: an evaluator of the eval.
+
+    CBO's figures are the example's reference output, so nothing is fetched
+    and Claude is not called here. LangSmith passes dicts: pydantic
+    (`validate_call`) builds the arguments from them.
 
     Args:
-        glance: The agent's figures.
-        cbo: CBO's figures.
+        outputs: What `run_model` returned, or `Failed` when it failed.
+        reference_outputs: CBO's estimate.
 
     Returns:
-        Three scores per row of the box, in millions of dollars over the
-        longest period CBO gives: the row's name and `_agent` (the agent's amount), the name and
+        The scores, as LangSmith's {"results": [...]}: three per row of the
+        box, in millions of dollars over the longest period CBO gives. They
+        are the row's name and `_agent` (the agent's amount), the name and
         `_cbo` (CBO's) and the name and `_error` (the agent's less CBO's),
-        so a row's three sort together. Each comment names the period. A row CBO gives
-        no figure for has no scores.
+        so a row's three sort together. Each comment names the period. A
+        row CBO gives no figure for has no scores, and a run that failed
+        has none at all.
+
+    Raises:
+        ValidationError: If the outputs are neither an `Answer` nor a
+            `Failed`, or the reference outputs are not a `Reference`.
     """
     scores: list[dict[str, Any]] = []
+    if isinstance(outputs, Failed):
+        return {"results": scores}
+    glance = outputs.glance
+    cbo = reference_outputs.cbo
     for row in ROWS:
         ours: Windows = getattr(glance, row)
         theirs: GlanceRow = getattr(cbo, row)
@@ -50,4 +68,4 @@ dollars over {words}."""
             }
             scores.extend([agent_score, cbo_score, error])
             break
-    return scores
+    return {"results": scores}
