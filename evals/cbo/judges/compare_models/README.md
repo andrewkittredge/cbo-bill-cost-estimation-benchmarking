@@ -20,13 +20,15 @@ scores are worked out in code.
 | Key | What it is |
 |---|---|
 | `at_a_glance` | No score. Its comment is the two boxes side by side, as markdown. |
-| `error_direct_spending` | The agent's amount less CBO's, in millions of dollars, for that row of At a Glance. |
-| `error_revenues` | The same, for revenues. |
-| `error_deficit` | The same, for the increase or decrease in the deficit. |
-| `error_spending_subject_to_appropriation` | The same, for spending subject to appropriation. |
+| `<row>_cbo` | CBO's amount for that row of At a Glance, in millions of dollars. |
+| `<row>_agent` | The agent's amount for the row, over the same period. |
+| `<row>_error` | The agent's amount less CBO's. |
 
-Each error is over the longest period CBO gives a figure for: ten
-years, else five, else the first year. Its comment has the two amounts and
+`<row>` is `direct_spending`, `revenues`, `deficit` or
+`spending_subject_to_appropriation`: twelve scores in all.
+
+All three are over the longest period CBO gives a figure for: ten
+years, else five, else the first year. Each comment names
 the period. A row CBO gives no figure for has no score. CBO usually gives spending
 subject to appropriation as "not estimated" over ten years, so that row is
 mostly scored over five.
@@ -49,7 +51,7 @@ Things to keep in mind when reading the scores:
 | `compare_models.py` | `compare_models`, the evaluator LangSmith calls |
 | `fetch_tool.py` | `FETCH_TOOL`, Claude's cbo.gov-only web fetch |
 | `comparison.py` | `Comparison`, the form of Claude's answer, made of `glance_row.py` |
-| `glance_errors.py` | `glance_errors`, the four error scores |
+| `glance_scores.py` | `glance_scores`, the three scores per row |
 | `comparison_markdown.py` | `comparison_markdown`, which fills the template |
 | `comparison.md.jinja` | The comparison's layout: the At a Glance table |
 | `../../markdown/` | Shared with the run's own page: the template loader and its `amount` and `cell` filters |

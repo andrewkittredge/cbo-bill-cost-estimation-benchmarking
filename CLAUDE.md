@@ -98,11 +98,12 @@ question; here the formula tree is gone and the agent's answer is the table.
   side as markdown (`comparison_markdown`, which fills the Jinja template
   `comparison.md.jinja` beside it), the agent's amounts taken from its
   `Glance`. `amount_text` prints an
-  amount under half a million dollars as `*`, as CBO does. `glance_errors` adds one score
-  per row of At a Glance (`error_direct_spending`, `error_revenues`,
-  `error_deficit`, `error_spending_subject_to_appropriation`): the agent's
-  amount less CBO's, in millions of dollars, over the longest period CBO
-  gives. When Claude could not read the estimate there are
+  amount under half a million dollars as `*`, as CBO does. `glance_scores` adds three scores
+  per row of At a Glance (`direct_spending`, `revenues`, `deficit`,
+  `spending_subject_to_appropriation`), in millions of dollars over the
+  longest period CBO gives: the row's name and `_agent` (the agent's amount),
+  the name and `_cbo` (CBO's) and the name and `_error` (the
+  agent's less CBO's). When Claude could not read the estimate there are
   no scores, and the comment says why. The eval's files are in four
   folders: `markdown/` (what the two templates share: `template`, which loads one,
   and its filters `amount_text` and `cell`), `dataset/` (the cases, the example each becomes, with its

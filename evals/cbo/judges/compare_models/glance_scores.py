@@ -16,18 +16,19 @@ PERIODS = {
 }
 
 
-def glance_errors(glance: Glance, comparison: Comparison) -> list[dict[str, Any]]:
-    """Score how far the agent's At a Glance figures are from CBO's.
+def glance_scores(glance: Glance, comparison: Comparison) -> list[dict[str, Any]]:
+    """Score each row of At a Glance: CBO's amount, the agent's, and how far apart they are.
 
     Args:
         glance: The agent's figures.
         comparison: Claude's reading of CBO's estimate, with CBO's figures.
 
     Returns:
-        One score per row of the box, `error_` and the row's name: the
-        agent's amount less CBO's, in millions of dollars, over the longest
-        period CBO gives. Its comment has the two amounts and the period. A
-        row CBO gives no figure for has no score.
+        Three scores per row of the box, in millions of dollars over the
+        longest period CBO gives: the row's name and `_agent` (the agent's amount), the name and
+        `_cbo` (CBO's) and the name and `_error` (the agent's less CBO's),
+        so a row's three sort together. Each comment names the period. A row CBO gives
+        no figure for has no scores.
     """
     scores: list[dict[str, Any]] = []
     for row in ROWS:
@@ -38,10 +39,17 @@ def glance_errors(glance: Glance, comparison: Comparison) -> list[dict[str, Any]
             cbo_amount: float | None = getattr(theirs, period)
             if cbo_amount is None:
                 continue
-            comment = f"""\
+            comment = f"In millions of dollars over {words}."
+            cbo = {"key": f"{row}_cbo", "score": cbo_amount, "comment": comment}
+            agent = {"key": f"{row}_agent", "score": agent_amount, "comment": comment}
+            error_comment = f"""\
 The agent's {agent_amount:,.1f} less CBO's {cbo_amount:,.1f}, in millions of \
 dollars over {words}."""
-            score = {"key": f"error_{row}", "score": agent_amount - cbo_amount, "comment": comment}
-            scores.append(score)
+            error = {
+                "key": f"{row}_error",
+                "score": agent_amount - cbo_amount,
+                "comment": error_comment,
+            }
+            scores.extend([agent, cbo, error])
             break
     return scores

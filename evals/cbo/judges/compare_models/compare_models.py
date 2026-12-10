@@ -9,7 +9,7 @@ from evals.cbo.dataset.reference import Reference
 from evals.cbo.judges.compare_models.comparison import Comparison
 from evals.cbo.judges.compare_models.comparison_markdown import comparison_markdown
 from evals.cbo.judges.compare_models.fetch_tool import FETCH_TOOL
-from evals.cbo.judges.compare_models.glance_errors import glance_errors
+from evals.cbo.judges.compare_models.glance_scores import glance_scores
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.failed import Failed
 
@@ -41,8 +41,8 @@ def compare_models(
     the agent, not here) and copies its At a Glance box; it is not shown
     the agent's table. The feedback `at_a_glance` has no score: its
     comment is the two boxes side by side, as markdown (see
-    `comparison_markdown`). Then one score per row of the box: the agent's
-    amount less CBO's (see `glance_errors`). When Claude could not read the
+    `comparison_markdown`). Then three scores per row of the box: CBO's
+    amount, the agent's, and the agent's less CBO's (see `glance_scores`). When Claude could not read the
     estimate, there are no scores, and the comment says why.
 
     LangSmith passes dicts: pydantic (`validate_call`) builds the arguments
@@ -75,5 +75,5 @@ def compare_models(
         return {"results": [unread]}
     markdown = comparison_markdown(comparison, outputs.glance)
     boxes = {"key": KEY, "comment": markdown}
-    errors = glance_errors(outputs.glance, comparison)
-    return {"results": [boxes, *errors]}
+    scores = glance_scores(outputs.glance, comparison)
+    return {"results": [boxes, *scores]}

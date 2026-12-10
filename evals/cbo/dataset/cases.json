@@ -97,5 +97,14 @@
     "period": "2027-2031",
     "cbo_url": "https://www.cbo.gov/publication/62902",
     "published": "2026-11-04"
+  },
+  {
+    "id": "tribal-warrant-fairness",
+    "bill": "S. 3041, Tribal Warrant Fairness Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 3041, Tribal Warrant Fairness Act, as passed by the Senate on June 10, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "cbo_millions": 17,
+    "period": "2027-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62906",
+    "published": "2026-11-09"
   }
 ]

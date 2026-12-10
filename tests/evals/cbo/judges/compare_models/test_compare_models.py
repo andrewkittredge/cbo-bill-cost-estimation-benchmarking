@@ -60,15 +60,21 @@ def test_the_first_feedback_is_the_two_boxes_side_by_side(monkeypatch: pytest.Mo
 
 
 def test_each_row_of_at_a_glance_cbo_gives_is_scored(monkeypatch: pytest.MonkeyPatch):
-    """After the boxes, the agent's amount less CBO's for each row both have."""
+    """After the boxes: CBO's amount, the agent's and the error, for each row CBO gives."""
     comparison = sample_comparison()
     call = compared(comparison, monkeypatch)
-    _, *errors = call.scores["results"]
-    keys = [error["key"] for error in errors]
+    _, *scores = call.scores["results"]
+    keys = [score["key"] for score in scores]
     assert keys == [
-        "error_direct_spending",
-        "error_deficit",
-        "error_spending_subject_to_appropriation",
+        "direct_spending_agent",
+        "direct_spending_cbo",
+        "direct_spending_error",
+        "deficit_agent",
+        "deficit_cbo",
+        "deficit_error",
+        "spending_subject_to_appropriation_agent",
+        "spending_subject_to_appropriation_cbo",
+        "spending_subject_to_appropriation_error",
     ]
 
 
