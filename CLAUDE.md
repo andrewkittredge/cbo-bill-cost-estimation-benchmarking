@@ -26,9 +26,10 @@ question; here the formula tree is gone and the agent's answer is the table.
   with a short reply (`models/reply.py`). There are no components, figures
   by year or formulas: the arithmetic is Claude's, and nothing in the code
   checks it. The subagent is a folder under `subagents/` with its
-  own `instructions.md`. It cannot hand work on. The
+  own `instructions.md`. It cannot hand work on. Its
   only file tool is `read_file`, over files kept in the run's state, never
-  on disk.
+  on disk. The agent itself is given no middleware here: it has the file
+  tools `deepagents` gives by default and no limit on its requests.
 
   `prepare_estimate` runs the agent once (`invoke`, so nothing is streamed
   and no step is logged: a run's searches and fetches are in its LangSmith
@@ -55,7 +56,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   global cache (`set_llm_cache`, a `SQLiteCache`): every reply of every chat
   model in the process is kept in it, and a request the same as an earlier
   one is answered from the file and not sent: the same reply every time,
-  searches included, until the file is deleted. `ResumePausedTurn` sends back a reply the
+  searches included, until the file is deleted. `ResumePausedTurn`, which only the subagent has (the agent has no server-side tools), sends back a reply the
   API paused while a server-side search was running, which the agent would
   otherwise take for a malformed answer. The model is LangChain's
   `ChatAnthropic` (`chat_model`, on the SDK client from `credentials/`),

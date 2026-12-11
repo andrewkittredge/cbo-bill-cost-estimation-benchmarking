@@ -84,15 +84,16 @@ deficit, is worked out in code: direct spending less revenues.
 
 ## Limits and safety
 
-- **Requests.** The agent may make 4 API requests, and the estimator 12
-  (`ModelCallLimitMiddleware`). A reply the API paused during a server-side
-  search is resumed without counting (`ResumePausedTurn`).
+- **Requests.** The estimator may make 12 API requests
+  (`ModelCallLimitMiddleware`). A reply of its that the API paused during a
+  server-side search is resumed without counting (`ResumePausedTurn`). The
+  agent itself has no middleware of this repo and no limit of its own.
 - **Searches.** One estimator request may search 6 times and fetch 4 pages.
 - **Blocked sites.** `blocked_domains` is passed to the estimator's web
   tools. The CBO eval blocks the pages that publish CBO's estimates.
-- **Files.** A deep agent comes with file tools. Here the only one left on
+- **Files.** A deep agent comes with file tools. The estimator's only one
   is `read_file`, which it cannot go without, over files kept in the run's
-  state. Nothing touches the disk and there is no shell.
+  state. The agent itself has the ones `deepagents` gives by default.
 - **General-purpose subagent.** `deepagents` adds one by default. It is
   switched off in `agent.py`, so work can only go to the estimator.
 - **Failures.** If the estimator's run fails, the whole run fails: with an

@@ -4,13 +4,11 @@ from pathlib import Path
 from typing import Any
 
 from deepagents import (
-    FilesystemMiddleware,
     GeneralPurposeSubagentProfile,
     HarnessProfile,
     create_deep_agent,  # pyright: ignore[reportUnknownVariableType]
     register_harness_profile,
 )
-from langchain.agents.middleware import ModelCallLimitMiddleware
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_community.cache import SQLiteCache
 from langchain_core.globals import set_llm_cache
@@ -18,17 +16,12 @@ from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
 
 from agent.llm.chat_model import chat_model
-from agent.middleware.resume_paused_turn import ResumePausedTurn
 from agent.models.reply import Reply
 from agent.subagents.estimator.estimator import estimator
 
 # The agent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
-
-# How many API requests the agent itself may make: one to have the bill
-# estimated, one to answer, and some to spare.
-REQUESTS = 4
 
 # A deep agent comes with a general-purpose subagent, which this one has no
 # use for: its work goes to the estimator.
@@ -66,15 +59,9 @@ def build_deep_agent(
         reads from the run's messages.
     """
     bill_estimator = estimator(blocked_domains, fetch_tool)
-    limit = ModelCallLimitMiddleware(run_limit=REQUESTS)
-    resume = ResumePausedTurn()
-    # The agent's files are kept in the run's state, never on disk; reading
-    # one is the only file tool a deep agent cannot go without.
-    files = FilesystemMiddleware(tools=["read_file"])
-    return create_deep_agent(
+    return create_deep_agent(  # pyright: ignore[reportUnknownVariableType]
         model=chat_model(),
         system_prompt=INSTRUCTIONS,
         response_format=ProviderStrategy(Reply),
         subagents=[bill_estimator],
-        middleware=[limit, resume, files],
     )
