@@ -3,6 +3,7 @@ from functools import partial
 from typing import Any
 
 import pytest
+from langchain.agents.structured_output import StructuredOutputValidationError
 from langchain_core.messages import AIMessageChunk
 
 from agent import agent as agent_module
@@ -59,7 +60,7 @@ def test_the_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):
     """A table Claude declined to write is not handed back as an answer."""
     replies = [delegation("estimates_bill", QUESTION, "call_1"), reply({}, "refusal")]
     model = FakeChatModel(responses=replies, requests=[])
-    with pytest.raises(LLMError, match="declined"):
+    with pytest.raises(StructuredOutputValidationError):
         prepared_by(monkeypatch, model)
 
 

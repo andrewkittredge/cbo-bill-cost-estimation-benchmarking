@@ -26,9 +26,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   with a short reply (`models/reply.py`). There are no components, figures
   by year or formulas: the arithmetic is Claude's, and nothing in the code
   checks it. The subagent is a folder under `subagents/` with its
-  own `instructions.md`. It cannot hand work on. Its
-  only file tool is `read_file`, over files kept in the run's state, never
-  on disk. The agent itself is given no middleware here: it has the file
+  own `instructions.md`. It cannot hand work on. Neither
+  the agent nor the subagent is given middleware here: each has the file
   tools `deepagents` gives by default and no limit on its requests.
 
   `prepare_estimate` runs the agent once (`invoke`, so nothing is streamed
@@ -44,7 +43,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   Only `agent.py` and `instructions.md` are at the top of `agent/`: the rest
   is in folders. `estimate/` has `prepare_estimate`, `Prepared` and
   `subagent_answers`. Also here: the model (`llm/`: `chat_model`, `LLMError`), its sign-in (`credentials/`: `client`), the web tools (`tools/`: `search_tools`),
-  `ResumePausedTurn` (`middleware/`), and `fetch/` (the fetch tool the CBO eval
+  and `fetch/` (the fetch tool the CBO eval
   gives the subagents in place of the API's, its page judge, the judge's
   `Leak`, and `Page`, a web page a subagent asked it for: `FetchPage` keeps
   the list of them as `pages`).
@@ -56,9 +55,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   global cache (`set_llm_cache`, a `SQLiteCache`): every reply of every chat
   model in the process is kept in it, and a request the same as an earlier
   one is answered from the file and not sent: the same reply every time,
-  searches included, until the file is deleted. `ResumePausedTurn`, which only the subagent has (the agent has no server-side tools), sends back a reply the
-  API paused while a server-side search was running, which the agent would
-  otherwise take for a malformed answer. The model is LangChain's
+  searches included, until the file is deleted. Nothing resumes a reply the
+  API paused while a server-side search was running: the agent takes it for
+  a malformed answer, and the run fails (`StructuredOutputValidationError`). The model is LangChain's
   `ChatAnthropic` (`chat_model`, on the SDK client from `credentials/`),
   which records every API request under the call's LangSmith trace as an LLM
   run with the model that answered and its token counts, when

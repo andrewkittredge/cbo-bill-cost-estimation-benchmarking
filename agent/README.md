@@ -31,8 +31,8 @@ reply
 2. The agent answers with a short reply for the person.
 
 The agent does no searching or arithmetic itself. It has no web tools: the
-`task` tool hands work to the subagent, and it is given no middleware of
-its own, so the rest is what `deepagents` gives every deep agent.
+`task` tool hands work to the subagent. Neither it nor the estimator is
+given middleware here: each has only what `deepagents` gives every agent.
 
 ## Files
 
@@ -53,7 +53,6 @@ folder named for what it holds.
 | `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
 | `tools/search_tools.py` | `search_tools`, the estimator's web search and fetch tools, which run on Anthropic's servers |
 | `fetch/` | A fetch tool the caller runs itself, which the CBO eval uses to keep CBO's own estimate from the subagent; its `FetchPage` keeps the list of pages asked for |
-| `middleware/resume_paused_turn.py` | `ResumePausedTurn`, the estimator's middleware that sends back a reply the API paused; `check_stop.py` beside it reads why a reply stopped |
 
 The answer forms are pydantic models, all in `models/`. Each field's
 docstring is its description in the form Claude is given.
@@ -90,23 +89,24 @@ deficit, is worked out in code: direct spending less revenues.
 
 ## Limits and safety
 
-- **Requests.** The estimator may make 12 API requests
-  (`ModelCallLimitMiddleware`). A reply of its that the API paused during a
-  server-side search is resumed without counting (`ResumePausedTurn`). The
-  agent itself has no middleware of this repo and no limit of its own.
+- **Requests.** Neither the agent nor the estimator has a limit on its API
+  requests: a run is bounded only by LangGraph's limit on steps.
+- **Paused replies.** The API may pause a reply while a server-side search
+  is running. Nothing resumes it: the estimator's run fails, as for any
+  answer that does not fit its form.
 - **Searches.** One estimator request may search 6 times and fetch 4 pages.
 - **Blocked sites.** `blocked_domains` is passed to the estimator's web
   tools. The CBO eval blocks the pages that publish CBO's estimates.
-- **Files.** A deep agent comes with file tools. The estimator's only one
-  is `read_file`, which it cannot go without, over files kept in the run's
-  state. The agent itself has the ones `deepagents` gives by default.
+- **Files.** The agent and the estimator have the file tools `deepagents`
+  gives by default.
 - **General-purpose subagent.** `deepagents` adds one by default. It is
   switched off in `agent.py`, so work can only go to the estimator.
-- **Failures.** If the estimator's run fails, the whole run fails: with an
-  `LLMError` when Claude declines or its answer is cut off, otherwise with
-  the error the API or the request limit raised. A final reply of the agent
-  that does not fit `Reply` fails with LangChain's
-  `StructuredOutputValidationError`.
+- **Failures.** If the estimator's run fails, the whole run fails. An
+  answer that does not fit its form (Claude declined, the answer was cut
+  off, or the reply was paused) fails with LangChain's
+  `StructuredOutputValidationError`, from the estimator or the agent;
+  otherwise the error is the API's. `prepare_estimate` raises an `LLMError`
+  when the agent answers without having the bill estimated.
 
 ## What uses it
 

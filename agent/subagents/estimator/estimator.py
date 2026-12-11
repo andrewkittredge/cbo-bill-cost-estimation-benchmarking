@@ -1,13 +1,10 @@
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
 
-from deepagents import FilesystemMiddleware, SubAgent
-from langchain.agents.middleware import AgentMiddleware, ModelCallLimitMiddleware
+from deepagents import SubAgent
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.tools import BaseTool
 
-from agent.middleware.resume_paused_turn import ResumePausedTurn
 from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.tools.search_tools import search_tools
 
@@ -27,9 +24,6 @@ request, word for word: it sees nothing else of this conversation.\
 # instructions.md) and its answer is found by.
 NAME = "estimates_bill"
 
-# How many API requests the estimator may make, not counting resumed ones.
-REQUESTS = 12
-
 # How many searches one of its API requests may make.
 SEARCHES = 6
 
@@ -48,15 +42,10 @@ def estimator(blocked_domains: Sequence[str], fetch_tool: BaseTool | None) -> Su
         an `AtAGlanceTable`.
     """
     web_tools = search_tools(SEARCHES, blocked_domains, fetch_tool)
-    limit = ModelCallLimitMiddleware(run_limit=REQUESTS)
-    resume = ResumePausedTurn()
-    files = FilesystemMiddleware(tools=["read_file"])
-    middleware: list[AgentMiddleware[Any, Any, Any]] = [limit, resume, files]
     return SubAgent(
         name=NAME,
         description=DESCRIPTION,
         system_prompt=INSTRUCTIONS,
         tools=web_tools,
-        middleware=middleware,
         response_format=ProviderStrategy(AtAGlanceTable),
     )
