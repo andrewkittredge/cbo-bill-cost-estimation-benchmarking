@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from agent.models.glance import Glance
+from agent.models.at_a_glance_table import AtAGlanceTable
 
 
 @dataclass
@@ -10,4 +10,4 @@ class Prepared:
     # What the agent said: one to three sentences.
     reply: str
     # The predicted At a Glance table.
-    glance: Glance
+    glance: AtAGlanceTable

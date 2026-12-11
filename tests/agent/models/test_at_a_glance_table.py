@@ -1,6 +1,6 @@
 import pytest
 
-from agent.models.glance import Glance
+from agent.models.at_a_glance_table import AtAGlanceTable
 from tests.sample_glance import sample_glance
 
 
@@ -17,4 +17,4 @@ def test_a_table_written_out_has_the_deficit_and_reads_back():
     glance = sample_glance()
     fields = glance.model_dump()
     assert fields["deficit"]["ten"] == pytest.approx(98.0)
-    assert Glance.model_validate(fields) == glance
+    assert AtAGlanceTable.model_validate(fields) == glance

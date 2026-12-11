@@ -7,7 +7,7 @@ from langchain.agents.middleware import AgentMiddleware, ModelCallLimitMiddlewar
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.tools import BaseTool
 
-from agent.models.glance import Glance
+from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.resume_paused_turn import ResumePausedTurn
 from agent.search_tools import search_tools
 
@@ -35,7 +35,7 @@ SEARCHES = 6
 
 
 def estimator(blocked_domains: Sequence[str], fetch_tool: BaseTool | None) -> SubAgent:
-    """The subagent the agent has predict a bill's At a Glance table.
+    """The subagent that predicts the At a Glance table.
 
     Args:
         blocked_domains: Sites it may neither search nor fetch (see
@@ -45,7 +45,7 @@ def estimator(blocked_domains: Sequence[str], fetch_tool: BaseTool | None) -> Su
 
     Returns:
         The subagent, named NAME, for `create_deep_agent`. Its answer is
-        a `Glance`.
+        an `AtAGlanceTable`.
     """
     web_tools = search_tools(SEARCHES, blocked_domains, fetch_tool)
     limit = ModelCallLimitMiddleware(run_limit=REQUESTS)
@@ -58,5 +58,5 @@ def estimator(blocked_domains: Sequence[str], fetch_tool: BaseTool | None) -> Su
         system_prompt=INSTRUCTIONS,
         tools=web_tools,
         middleware=middleware,
-        response_format=ProviderStrategy(Glance),
+        response_format=ProviderStrategy(AtAGlanceTable),
     )

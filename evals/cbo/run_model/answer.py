@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from agent.fetch.page import Page
-from agent.models.glance import Glance
+from agent.models.at_a_glance_table import AtAGlanceTable
 
 
 @dataclass
@@ -15,7 +15,7 @@ class Answer:
     reply: str
     # The predicted At a Glance table, with the deficit's row worked out
     # from the others.
-    glance: Glance
+    glance: AtAGlanceTable
     # Every page the subagent asked to fetch: the ones they read, and the
     # ones refused as 'blocked' or 'withheld' (see `FetchPage`). Their
     # searches are in the run's trace, not here.

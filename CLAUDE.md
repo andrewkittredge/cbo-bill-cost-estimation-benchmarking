@@ -18,7 +18,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `instructions.md` is its system prompt. The agent does none of the work
   itself: through its `task` tool it hands the request to the estimator
   subagent (named `estimates_bill`), which reads the bill, researches its
-  effects on the budget and answers with a `Glance` (`models/glance.py`):
+  effects on the budget and answers with an `AtAGlanceTable` (`models/at_a_glance_table.py`):
   the bill, its version, the first fiscal year, three rows (`direct_spending`,
   `revenues`, `spending_subject_to_appropriation`, each a `Windows`: the
   amount in millions of dollars over the first year, the first five and the
@@ -32,10 +32,10 @@ question; here the formula tree is gone and the agent's answer is the table.
 
   `prepare_estimate` runs the agent once (`invoke`, so nothing is streamed
   and no step is logged: a run's searches and fetches are in its LangSmith
-  trace) and returns a `Prepared`: the reply and the `Glance`.
+  trace) and returns a `Prepared`: the reply and the `AtAGlanceTable`.
   `subagent_answers` reads what the subagent answered its `task`
   call with from the run's messages, so the agent does not retype it.
-  The table's fourth row is a computed field of `Glance`, `deficit`: direct
+  The table's fourth row is a computed field of `AtAGlanceTable`, `deficit`: direct
   spending less revenues. Written out (`model_dump`), a table has it too,
   and it is worked out again when the table is read back. Nothing in
   `agent/` lays the table out as a page: the eval does (`glance_markdown`).
@@ -91,7 +91,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   not checked, and search results are not in `pages`. Its output (`Answer`) is the table as markdown, for reading in
   LangSmith (`glance_markdown`, which fills the Jinja template
   `glance.md.jinja` beside it: the bill, the table, then the basis), the
-  reply, the `Glance` (with its `deficit`) and the pages the subagent asked
+  reply, the `AtAGlanceTable` (with its `deficit`) and the pages the subagent asked
   to fetch.
   There are three evaluators, of which the experiment runs one,
   `explain_deficit_difference`: `run_experiment` leaves the other two out for now. CBO's estimate is the example's reference
@@ -100,7 +100,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   its feedback `at_a_glance` has no score: its comment is the two boxes side by
   side as markdown (`comparison_markdown`, which fills the Jinja template
   `comparison.md.jinja` beside it), the agent's amounts taken from its
-  `Glance`. `amount_text` prints an
+  `AtAGlanceTable`. `amount_text` prints an
   amount under half a million dollars as `*`, as CBO does. `at_a_glance_scores` gives three scores
   per row of At a Glance (`direct_spending`, `revenues`, `deficit`,
   `spending_subject_to_appropriation`), in millions of dollars over the

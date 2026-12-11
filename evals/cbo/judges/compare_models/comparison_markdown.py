@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from agent.models.glance import Glance
+from agent.models.at_a_glance_table import AtAGlanceTable
 from evals.cbo.dataset.cbo_glance import CboGlance
 from evals.cbo.markdown.template import template
 
@@ -9,7 +9,7 @@ PATH = Path(__file__).with_name("comparison.md.jinja")
 TEMPLATE = template(PATH)
 
 
-def comparison_markdown(cbo: CboGlance, glance: Glance) -> str:
+def comparison_markdown(cbo: CboGlance, glance: AtAGlanceTable) -> str:
     """Write CBO's At a Glance figures beside the agent's, as markdown.
 
     Args:

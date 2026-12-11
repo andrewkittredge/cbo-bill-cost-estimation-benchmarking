@@ -7,7 +7,7 @@ from langsmith import traceable  # pyright: ignore[reportUnknownVariableType]
 
 from agent.agent import build_deep_agent
 from agent.llm_error import LLMError
-from agent.models.glance import Glance
+from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.reply import Reply
 from agent.prepared import Prepared
 from agent.subagent_answers import subagent_answers
@@ -53,7 +53,7 @@ def prepare_estimate(
     answers = subagent_answers(ended["messages"], estimator.NAME)
     if not answers:
         raise LLMError("The agent did not have the bill estimated.")
-    glance = Glance.model_validate(answers[-1])
+    glance = AtAGlanceTable.model_validate(answers[-1])
     said: Reply = ended["structured_response"]
     log.info("prepare_estimate: %s: %s", glance.bill, said.reply)
     return Prepared(said.reply, glance)

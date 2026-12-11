@@ -18,7 +18,7 @@ is deployed separately.
 request
    │
    ▼
-agent ──task──▶ estimator ──▶ the table (a Glance): bill, version, first
+agent ──task──▶ estimator ──▶ the table (an AtAGlanceTable): bill, version, first
    │                          year, three rows, the basis of the figures
    ▼
 reply
@@ -41,7 +41,7 @@ the `task` tool, which hands work to the subagent.
 | `agent.py` | `build_deep_agent(blocked_domains)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
 | `subagents/estimator/` | The estimator subagent and its system prompt |
-| `models/glance.py` | `Glance`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
+| `models/at_a_glance_table.py` | `AtAGlanceTable`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
 | `models/reply.py` | `Reply`, the form of the agent's final answer |
 | `subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
 | `chat_model.py` | `chat_model()`, the Claude model (`model.py` names it) |
@@ -59,7 +59,7 @@ Each `instructions.md` is read once, when its module is imported.
 ## The subagent
 
 **Estimator.** Named `estimates_bill` in the agent's `task` call (`NAME` in
-`estimator.py`). Answers with a `Glance`. It fetches and reads the bill's
+`estimator.py`). Answers with an `AtAGlanceTable`. It fetches and reads the bill's
 text, decides which provisions change the budget from current law, works
 the amounts out for ten years and adds them up into the table's three
 periods. The arithmetic is Claude's own: nothing in the code checks it.

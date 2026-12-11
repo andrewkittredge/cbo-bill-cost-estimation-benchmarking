@@ -1,9 +1,9 @@
-from agent.models.glance import Glance
+from agent.models.at_a_glance_table import AtAGlanceTable
 from evals.cbo.dataset.cbo_glance import CboGlance
 from evals.cbo.judges.at_a_glance_scores.at_a_glance_scores import PERIODS
 
 
-def deficit_error(cbo: CboGlance, glance: Glance) -> float | None:
+def deficit_error(cbo: CboGlance, glance: AtAGlanceTable) -> float | None:
     """How far the agent's change in the deficit is from CBO's.
 
     Args:

@@ -3,7 +3,7 @@ from pydantic import BaseModel, ConfigDict, computed_field
 from agent.models.windows import Windows
 
 
-class Glance(BaseModel):
+class AtAGlanceTable(BaseModel):
     """A prediction of the At a Glance table of CBO's cost estimate of a bill.
 
     Each field's docstring is its description in the answer form Claude is

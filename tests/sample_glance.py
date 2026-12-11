@@ -1,10 +1,10 @@
-from agent.models.glance import Glance
+from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.windows import Windows
 
 
-def sample_glance() -> Glance:
+def sample_glance() -> AtAGlanceTable:
     """A predicted table with a figure in every row, revenues too small to show."""
-    return Glance(
+    return AtAGlanceTable(
         bill="H.R. 1, Sample Act",
         version="As ordered reported on July 21, 2026",
         first_year=2027,
