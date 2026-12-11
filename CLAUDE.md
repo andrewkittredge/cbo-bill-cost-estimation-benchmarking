@@ -31,7 +31,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   tools `deepagents` gives by default and no limit on its requests.
 
   `prepare_estimate` runs the agent once (`invoke`, so nothing is streamed
-  and no step is logged: a run's searches and fetches are in its LangSmith
+  and no step is logged: a run's fetches are in its LangSmith
   trace) and returns a `Prepared`: the reply and the `AtAGlanceTable`.
   `subagent_answers` reads what the subagent answered its `task`
   call with from the run's messages, so the agent does not retype it.
@@ -42,9 +42,10 @@ question; here the formula tree is gone and the agent's answer is the table.
 
   Only `agent.py` and `instructions.md` are at the top of `agent/`: the rest
   is in folders. `estimate/` has `prepare_estimate`, `Prepared` and
-  `subagent_answers`. Also here: the model (`llm/`: `chat_model`, `LLMError`), its sign-in (`credentials/`: `client`), the web tools (`tools/`: `search_tools`),
-  and `fetch/` (the fetch tool the CBO eval
-  gives the subagents in place of the API's, its page judge, the judge's
+  `subagent_answers`. Also here: the model (`llm/`: `chat_model`, `LLMError`), its sign-in (`credentials/`: `client`),
+  and `fetch/` (`fetch_tool`, the subagent's only web tool, which the caller
+  makes and passes to `prepare_estimate`: there is no search, Anthropic's or
+  any other; its page judge, the judge's
   `Leak`, and `Page`, a web page a subagent asked it for: `FetchPage` keeps
   the list of them as `pages`).
   The deep agent and its subagents use the API's prompt caching
@@ -55,9 +56,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   global cache (`set_llm_cache`, a `SQLiteCache`): every reply of every chat
   model in the process is kept in it, and a request the same as an earlier
   one is answered from the file and not sent: the same reply every time,
-  searches included, until the file is deleted. Nothing resumes a reply the
-  API paused while a server-side search was running: the agent takes it for
-  a malformed answer, and the run fails (`StructuredOutputValidationError`). The model is LangChain's
+  until the file is deleted. The model is LangChain's
   `ChatAnthropic` (`chat_model`, on the SDK client from `credentials/`),
   which records every API request under the call's LangSmith trace as an LLM
   run with the model that answered and its token counts, when
@@ -89,8 +88,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   withholds any other page that Claude Haiku finds to report CBO's estimate
   of the bill (`page_leak`, one call per page fetched): an article that
   quotes it, say. A page refused either way is listed in the run's `pages`,
-  with the kind `blocked` or `withheld`, beside the ones read (`fetched`). Search is still the API's, so a search result's excerpt is
-  not checked, and search results are not in `pages`. Its output (`Answer`) is the table as markdown, for reading in
+  with the kind `blocked` or `withheld`, beside the ones read (`fetched`). The subagent has no search,
+  so every page it read is in `pages`. Its output (`Answer`) is the table as markdown, for reading in
   LangSmith (`glance_markdown`, which fills the Jinja template
   `glance.md.jinja` beside it: the bill, the table, then the basis), the
   reply, the `AtAGlanceTable` (with its `deficit`) and the pages the subagent asked

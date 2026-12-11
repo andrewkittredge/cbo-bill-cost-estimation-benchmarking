@@ -1,5 +1,4 @@
 import tempfile
-from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -39,26 +38,22 @@ cache = SQLiteCache(str(CACHE_PATH))
 set_llm_cache(cache)
 
 
-def build_deep_agent(
-    blocked_domains: Sequence[str] = (), fetch_tool: BaseTool | None = None
-) -> Runnable[Any, Any]:
+def build_deep_agent(fetch_tool: BaseTool) -> Runnable[Any, Any]:
     """The agent that predicts the At a Glance table of CBO's cost estimate of a bill.
 
     It is a deep agent that does none of the work itself: it hands the
     request to the `estimator` subagent, which cannot hand work on.
 
     Args:
-        blocked_domains: Sites the subagent may neither search nor fetch
-            (see `search_tools`). Empty: none.
-        fetch_tool: A tool the subagent fetches pages with in place of the
-            API's (see `search_tools`). None: the API's.
+        fetch_tool: The tool the subagent fetches web pages with (see
+            `fetch_tool`), its only way to the web: it has no search.
 
     Returns:
         The agent, to run with `invoke`. Its answer is a `Reply`;
         the table is its subagent's answer, which `subagent_answers`
         reads from the run's messages.
     """
-    bill_estimator = estimator_sub_agent(blocked_domains, fetch_tool)
+    bill_estimator = estimator_sub_agent(fetch_tool)
     return create_deep_agent(  # pyright: ignore[reportUnknownVariableType]
         model=chat_model(),
         system_prompt=INSTRUCTIONS,

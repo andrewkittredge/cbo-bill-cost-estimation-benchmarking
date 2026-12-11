@@ -1,4 +1,3 @@
-from collections.abc import Sequence
 from pathlib import Path
 
 from deepagents import SubAgent
@@ -6,7 +5,6 @@ from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.tools import BaseTool
 
 from agent.models.at_a_glance_table import AtAGlanceTable
-from agent.tools.search_tools import search_tools
 
 # The subagent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
@@ -24,30 +22,22 @@ request, word for word: it sees nothing else of this conversation.\
 # instructions.md) and its answer is found by.
 NAME = "estimates_bill"
 
-# How many searches one of its API requests may make.
-SEARCHES = 6
 
-
-def estimator_sub_agent(
-    blocked_domains: Sequence[str], fetch_tool: BaseTool | None
-) -> SubAgent:
+def estimator_sub_agent(fetch_tool: BaseTool) -> SubAgent:
     """The subagent that predicts the At a Glance table.
 
     Args:
-        blocked_domains: Sites it may neither search nor fetch (see
-            `search_tools`). Empty: none.
-        fetch_tool: A tool to fetch pages with in place of the API's (see
-            `search_tools`). None: the API's.
+        fetch_tool: The tool it fetches web pages with (see `fetch_tool`),
+            its only way to the web: it has no search.
 
     Returns:
         The subagent, named NAME, for `create_deep_agent`. Its answer is
         an `AtAGlanceTable`.
     """
-    web_tools = search_tools(SEARCHES, blocked_domains, fetch_tool)
     return SubAgent(
         name=NAME,
         description=DESCRIPTION,
         system_prompt=INSTRUCTIONS,
-        tools=web_tools,
+        tools=[fetch_tool],
         response_format=ProviderStrategy(AtAGlanceTable),
     )

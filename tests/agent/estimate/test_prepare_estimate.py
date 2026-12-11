@@ -5,6 +5,7 @@ from typing import Any
 import pytest
 from langchain.agents.structured_output import StructuredOutputValidationError
 from langchain_core.messages import AIMessageChunk
+from langchain_core.tools import StructuredTool
 
 from agent import agent as agent_module
 from agent.estimate.prepare_estimate import prepare_estimate
@@ -36,11 +37,17 @@ def delegation(subagent: str, description: str, call_id: str) -> AIMessageChunk:
     return AIMessageChunk(content=[block], tool_calls=[call])
 
 
+def read(url: str) -> str:
+    """Stands in for the fetch: the page is its own address."""
+    return url
+
+
 def prepared_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Prepared:
     """Have the agent, on the model, predict the table."""
     shared = partial(same, model)
     monkeypatch.setattr(agent_module, "chat_model", shared)
-    return prepare_estimate(QUESTION)
+    fetch = StructuredTool.from_function(read, name="web_fetch", description="Fetch a page.")
+    return prepare_estimate(QUESTION, fetch)
 
 
 def test_the_table_is_the_estimator_s_answer(monkeypatch: pytest.MonkeyPatch):

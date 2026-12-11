@@ -36,9 +36,8 @@ of the bill. Estimate the figure from other sources."""
 class FetchPage:
     """Fetches a web page for a subagent, unless it gives the answer away.
 
-    The fetch the CBO eval has the subagents use in place of the API's
-    web_fetch: the request is made from this machine, so what
-    Claude reads can be checked first. A page of a blocked site is not
+    The subagent's only web tool: the request is made from this machine, so
+    what Claude reads can be checked first. A page of a blocked site is not
     requested, and a page that Claude Haiku finds to report CBO's estimate of
     the bill (see `page_leak`) is withheld.
     """

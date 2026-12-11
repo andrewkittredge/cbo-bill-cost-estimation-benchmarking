@@ -41,7 +41,7 @@ folder named for what it holds.
 
 | File | What it holds |
 |---|---|
-| `agent.py` | `build_deep_agent(blocked_domains, fetch_tool)`, which builds the deep agent |
+| `agent.py` | `build_deep_agent(fetch_tool)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
 | `subagents/estimator/` | The estimator subagent (`estimator_sub_agent.py`) and its system prompt (`instructions.md`) |
 | `estimate/prepare_estimate.py` | `prepare_estimate(question)`, which runs the agent and reads the table; `prepared.py` beside it is what it returns |
@@ -51,8 +51,7 @@ folder named for what it holds.
 | `llm/chat_model.py` | `chat_model()`, the Claude model (`model.py` beside it names it) |
 | `llm/llm_error.py` | `LLMError`, what a failed run raises |
 | `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
-| `tools/search_tools.py` | `search_tools`, the estimator's web search and fetch tools, which run on Anthropic's servers |
-| `fetch/` | A fetch tool the caller runs itself, which the CBO eval uses to keep CBO's own estimate from the subagent; its `FetchPage` keeps the list of pages asked for |
+| `fetch/` | `fetch_tool`, the estimator's only web tool, which the caller makes and runs itself: its `FetchPage` refuses blocked sites, withholds a page that reports CBO's estimate of the bill, and keeps the list of pages asked for |
 
 The answer forms are pydantic models, all in `models/`. Each field's
 docstring is its description in the form Claude is given.
@@ -62,7 +61,8 @@ Each `instructions.md` is read once, when its module is imported.
 ## The subagent
 
 **Estimator.** Named `estimates_bill` in the agent's `task` call (`NAME` in
-`estimator_sub_agent.py`). Answers with an `AtAGlanceTable`. It fetches and reads the bill's
+`estimator_sub_agent.py`). Answers with an `AtAGlanceTable`. Its only way to the web is the `web_fetch` tool it is given: it has no
+search, so it works out the address of each page it reads. It fetches and reads the bill's
 text, decides which provisions change the budget from current law, works
 the amounts out for ten years and adds them up into the table's three
 periods. The arithmetic is Claude's own: nothing in the code checks it.
@@ -78,8 +78,13 @@ JSON, and `subagent_answers` reads it from the run's messages.
 
 ```python
 from agent.estimate.prepare_estimate import prepare_estimate
+from agent.fetch.fetch_page import FetchPage
+from agent.fetch.fetch_tool import fetch_tool
 
-prepared = prepare_estimate("Predict the At a Glance table of ... H.R. 3168, ...")
+question = "Predict the At a Glance table of ... H.R. 3168, ..."
+fetch = FetchPage(question, blocked_domains=["cbo.gov"])
+tool = fetch_tool(fetch)
+prepared = prepare_estimate(question, tool)
 print(prepared.glance.direct_spending.ten)
 print(prepared.glance.model_dump_json(indent=2))
 ```
@@ -91,19 +96,18 @@ deficit, is worked out in code: direct spending less revenues.
 
 - **Requests.** Neither the agent nor the estimator has a limit on its API
   requests: a run is bounded only by LangGraph's limit on steps.
-- **Paused replies.** The API may pause a reply while a server-side search
-  is running. Nothing resumes it: the estimator's run fails, as for any
-  answer that does not fit its form.
-- **Searches.** One estimator request may search 6 times and fetch 4 pages.
-- **Blocked sites.** `blocked_domains` is passed to the estimator's web
-  tools. The CBO eval blocks the pages that publish CBO's estimates.
+- **The web.** The estimator has no search, Anthropic's or any other: it
+  reads the web only through `web_fetch`, which runs on the caller's
+  machine. Nothing limits how many pages it fetches.
+- **Blocked sites.** `FetchPage` is made with the sites it refuses. The CBO
+  eval blocks the pages that publish CBO's estimates.
 - **Files.** The agent and the estimator have the file tools `deepagents`
   gives by default.
 - **General-purpose subagent.** `deepagents` adds one by default. It is
   switched off in `agent.py`, so work can only go to the estimator.
 - **Failures.** If the estimator's run fails, the whole run fails. An
   answer that does not fit its form (Claude declined, the answer was cut
-  off, or the reply was paused) fails with LangChain's
+  off) fails with LangChain's
   `StructuredOutputValidationError`, from the estimator or the agent;
   otherwise the error is the API's. `prepare_estimate` raises an `LLMError`
   when the agent answers without having the bill estimated.

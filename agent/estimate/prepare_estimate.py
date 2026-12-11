@@ -1,5 +1,4 @@
 import logging
-from collections.abc import Sequence
 
 from langchain_core.messages import HumanMessage
 from langchain_core.tools import BaseTool
@@ -16,11 +15,7 @@ from agent.subagents.estimator import estimator_sub_agent
 log = logging.getLogger(__name__)
 
 @traceable
-def prepare_estimate(
-    question: str,
-    blocked_domains: Sequence[str] = (),
-    fetch_tool: BaseTool | None = None,
-) -> Prepared:
+def prepare_estimate(question: str, fetch_tool: BaseTool) -> Prepared:
     """Have the agent predict the At a Glance table of CBO's cost estimate of a bill.
 
     One run of the deep agent: its `estimator` subagent reads the bill,
@@ -31,10 +26,8 @@ def prepare_estimate(
 
     Args:
         question: What to estimate: the bill and its version.
-        blocked_domains: Sites the subagent may neither search nor fetch
-            (see `search_tools`). Empty: none.
-        fetch_tool: A tool the subagent fetches pages with in place of the
-            API's (see `search_tools`). None: the API's.
+        fetch_tool: The tool the subagent fetches web pages with (see
+            `fetch_tool`), its only way to the web: it has no search.
 
     Returns:
         The agent's reply and the table: the last the estimator answered
@@ -47,7 +40,7 @@ def prepare_estimate(
         ValidationError: If the subagent's answer is not in its form.
     """
     log.info("prepare_estimate: started: %s", question)
-    preparing = build_deep_agent(blocked_domains, fetch_tool)
+    preparing = build_deep_agent(fetch_tool)
     message = HumanMessage(question)
     ended = preparing.invoke({"messages": [message]})
     answers = subagent_answers(ended["messages"], estimator_sub_agent.NAME)

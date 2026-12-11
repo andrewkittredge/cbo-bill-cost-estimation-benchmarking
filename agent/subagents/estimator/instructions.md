@@ -21,10 +21,15 @@ spending less revenues: it is worked out from your rows, so you do not give
 it. Positive is an increase, negative a decrease. A row the bill does not
 change is zeros.
 
+Your only way to the web is `web_fetch`, which reads the page or document
+at a URL you give. You cannot search: work out the address of what you need
+(a bill's text on congress.gov or govinfo.gov, an agency's report on its
+own site) and, when a page does not have it, follow the links it gives.
+
 How to work:
 
 - Understand the legislation first. Fetch and read the text of the version
-  the request names (search for it if you are given no URL) and work from
+  the request names and work from
   what is written, not from what its sponsors say it is meant to do. Find
   each provision that would change spending or revenues from current law,
   and which row it falls in. Leave out a provision that changes nothing in

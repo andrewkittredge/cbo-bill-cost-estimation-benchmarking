@@ -17,6 +17,5 @@ class Answer:
     # from the others.
     glance: AtAGlanceTable
     # Every page the subagent asked to fetch: the ones they read, and the
-    # ones refused as 'blocked' or 'withheld' (see `FetchPage`). Their
-    # searches are in the run's trace, not here.
+    # ones refused as 'blocked' or 'withheld' (see `FetchPage`).
     pages: list[Page]

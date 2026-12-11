@@ -21,9 +21,10 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     """Predict the At a Glance table for one case's bill: the eval's target.
 
     One run of the agent (`prepare_estimate`): its estimator subagent reads
-    the bill and works out the table. CBO's pages are blocked for it (see
-    blocked.py), and it fetches with the eval's own tool, which withholds any other page that reports CBO's
-    estimate of the bill (see `FetchPage`).
+    the bill and works out the table. Its only way to the web is the fetch tool made
+    here: it has no search. CBO's pages are blocked for it (see blocked.py),
+    and any other page that reports CBO's estimate of the bill is withheld
+    (see `FetchPage`).
 
     The run's trace in LangSmith is named after the case, not this function.
     The name is sent when the run ends, so a run still in progress shows as
@@ -50,7 +51,7 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     question = inputs["question"]
     fetch = FetchPage(question, BLOCKED)
     tool = fetch_tool(fetch)
-    prepared = prepare_estimate(question, blocked_domains=BLOCKED, fetch_tool=tool)
+    prepared = prepare_estimate(question, tool)
     markdown = glance_markdown(prepared.glance)
     answer = Answer(
         markdown=markdown,

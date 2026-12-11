@@ -35,8 +35,8 @@ A run that failed gets no feedback.
 
 - Claude is sent the agent's table with its basis (the run's `markdown`),
   the two tables side by side (as in `at_a_glance`) and the page of CBO's
-  estimate (the reference output's `page`). It sees none of the agent's
-  searches or the pages it fetched.
+  estimate (the reference output's `page`). It sees none of the pages the
+  agent fetched.
 - It is told to use only those, and to say a difference is unexplained when
   they do not account for it. Nothing checks that it did.
 - A page that is only a summary of an estimate published as a PDF gives it

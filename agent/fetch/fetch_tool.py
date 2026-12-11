@@ -4,8 +4,7 @@ from langchain_core.tools import BaseTool, StructuredTool
 
 from agent.fetch.fetch_page import FetchPage
 
-# The name of the API's tool this one replaces, which the subagents'
-# instructions and the steps of a run know a fetch by.
+# The tool's name, which the steps of a run know a fetch by.
 NAME = "web_fetch"
 
 DESCRIPTION = """\
@@ -22,9 +21,9 @@ ARGS: dict[str, Any] = {
 
 
 def fetch_tool(fetch: FetchPage) -> BaseTool:
-    """A web_fetch tool the caller runs itself, which withholds pages that give the answer away.
+    """The web_fetch tool, which the caller runs itself and which withholds pages that give the answer away.
 
-    The CBO eval passes it to the agent in place of the API's web_fetch.
+    It is the subagent's only way to the web: there is no search tool.
 
     Args:
         fetch: What fetches a page, and keeps the record of the pages asked
