@@ -1,0 +1,68 @@
+# leak_resistant_web_fetch
+
+A web fetch tool for an agent that must not be shown the answer it is asked
+to work out. The CBO eval gives it to the estimator subagent as its only way
+to the web, so the subagent cannot read the Congressional Budget Office's
+own estimate of the bill it is estimating.
+
+`FetchPage` fetches a page from this machine and returns its text as
+Markdown, unless the page would give the answer away:
+
+1. **Blocked sites.** A URL on one of the caller's blocked sites is not
+   requested (`may_fetch`). A redirect that ends on one is refused too.
+2. **A judge.** Every other page is read by a chat model the caller passes
+   in, which says whether the page reports CBO's estimate of the bill
+   (`page_leak`, answering with a `Leak`). If it does, the page is withheld.
+
+Either way Claude is told why it got no page and to use other sources.
+
+## Using it
+
+```python
+from langchain_core.tools import StructuredTool
+
+from leak_resistant_web_fetch.fetch_page import (
+    TOOL_ARGS,
+    TOOL_DESCRIPTION,
+    TOOL_NAME,
+    FetchPage,
+)
+
+fetch = FetchPage(question, blocked_domains=["cbo.gov"], judge=judge)
+tool = StructuredTool.from_function(
+    func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
+)
+```
+
+- `question` names the bill, so the judge knows whose estimate to look for.
+- `blocked_domains` are domains (`cbo.gov`) or domains with a path
+  (`congress.gov/congressional-report`). Subdomains are blocked too.
+- `judge` is any LangChain chat model. The eval passes Claude Haiku.
+
+After the run, `fetch.pages` lists every page asked for, each a `Page` of
+kind `fetched`, `blocked` or `withheld`. A fetch that failed is not listed.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `fetch_page.py` | `FetchPage`, and the tool's name, description and arguments |
+| `may_fetch.py` | `may_fetch`, whether a URL is on a blocked site |
+| `page_leak.py` | `page_leak`, the judge's call, with its prompt |
+| `leak.py` | `Leak`, the judge's verdict and its reason |
+| `page.py` | `Page`, the record of one page asked for |
+
+## Limits
+
+- The judge reads at most the first 200,000 characters of a page, and Claude
+  is given the same text, so nothing reaches Claude unjudged.
+- The judge is a model: it can pass a page that leaks, or withhold one that
+  does not.
+- There is one judge call per page fetched.
+
+## What it depends on
+
+Its own libraries, listed in `pyproject.toml` here (the project
+`leak-resistant-web-fetch`, a member of the repo's uv workspace). It imports
+nothing from `agent/` or `evals/`. Its tests are in
+`tests/leak_resistant_web_fetch/`.
