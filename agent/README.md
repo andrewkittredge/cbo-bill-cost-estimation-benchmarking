@@ -30,26 +30,30 @@ reply
    rest on.
 2. The agent answers with a short reply for the person.
 
-The agent does no searching or arithmetic itself. It has no web tools: only
-the `task` tool, which hands work to the subagent.
+The agent does no searching or arithmetic itself. It has no web tools: the
+`task` tool hands work to the subagent, and it is given no middleware of
+its own, so the rest is what `deepagents` gives every deep agent.
 
 ## Files
 
+Only the agent itself is at the top of the folder. Everything else is in a
+folder named for what it holds.
+
 | File | What it holds |
 |---|---|
-| `estimate/prepare_estimate.py` | `prepare_estimate(question)`, which runs the agent and reads the table; `prepared.py` is what it returns |
-| `agent.py` | `build_deep_agent(blocked_domains)`, which builds the deep agent |
+| `agent.py` | `build_deep_agent(blocked_domains, fetch_tool)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
-| `subagents/estimator/` | The estimator subagent and its system prompt |
+| `subagents/estimator/` | The estimator subagent (`estimator.py`) and its system prompt (`instructions.md`) |
+| `estimate/prepare_estimate.py` | `prepare_estimate(question)`, which runs the agent and reads the table; `prepared.py` beside it is what it returns |
+| `estimate/subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
 | `models/at_a_glance_table.py` | `AtAGlanceTable`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
 | `models/reply.py` | `Reply`, the form of the agent's final answer |
-| `estimate/subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
-| `llm/chat_model.py` | `chat_model()`, the Claude model (`model.py` names it) |
-| `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
-| `tools/search_tools.py` | The web search and fetch tools, which run on Anthropic's servers |
-| `fetch/` | A fetch tool the caller runs itself, which the CBO eval uses to keep CBO's own estimate from the subagent; its `FetchPage` keeps the list of pages asked for |
-| `middleware/resume_paused_turn.py` | `ResumePausedTurn`, which sends back a reply the API paused; `check_stop.py` reads why a reply stopped |
+| `llm/chat_model.py` | `chat_model()`, the Claude model (`model.py` beside it names it) |
 | `llm/llm_error.py` | `LLMError`, what a failed run raises |
+| `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
+| `tools/search_tools.py` | `search_tools`, the estimator's web search and fetch tools, which run on Anthropic's servers |
+| `fetch/` | A fetch tool the caller runs itself, which the CBO eval uses to keep CBO's own estimate from the subagent; its `FetchPage` keeps the list of pages asked for |
+| `middleware/resume_paused_turn.py` | `ResumePausedTurn`, the estimator's middleware that sends back a reply the API paused; `check_stop.py` beside it reads why a reply stopped |
 
 The answer forms are pydantic models, all in `models/`. Each field's
 docstring is its description in the form Claude is given.
@@ -74,6 +78,8 @@ a subagent with an answer form answers its `task` call with that answer as
 JSON, and `subagent_answers` reads it from the run's messages.
 
 ```python
+from agent.estimate.prepare_estimate import prepare_estimate
+
 prepared = prepare_estimate("Predict the At a Glance table of ... H.R. 3168, ...")
 print(prepared.glance.direct_spending.ten)
 print(prepared.glance.model_dump_json(indent=2))
@@ -97,8 +103,10 @@ deficit, is worked out in code: direct spending less revenues.
 - **General-purpose subagent.** `deepagents` adds one by default. It is
   switched off in `agent.py`, so work can only go to the estimator.
 - **Failures.** If the estimator's run fails, the whole run fails: with an
-  `LLMError` when Claude declines or an answer is cut off, otherwise with
-  the error the API or the request limit raised.
+  `LLMError` when Claude declines or its answer is cut off, otherwise with
+  the error the API or the request limit raised. A final reply of the agent
+  that does not fit `Reply` fails with LangChain's
+  `StructuredOutputValidationError`.
 
 ## What uses it
 
