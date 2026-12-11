@@ -1,6 +1,8 @@
 from agent.models.at_a_glance_table import AtAGlanceTable
 from evals.cbo.dataset.reference.cbo_glance import CboGlance
-from evals.cbo.judges.at_a_glance_scores.at_a_glance_scores import PERIODS
+
+# The box's periods, longest first.
+PERIODS = ("ten", "five", "first")
 
 
 def deficit_error(cbo: CboGlance, glance: AtAGlanceTable) -> float | None:

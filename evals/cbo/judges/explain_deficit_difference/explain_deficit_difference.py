@@ -37,8 +37,7 @@ def explain_deficit_difference(outputs: Answer | Failed, reference_outputs: Refe
     """Have Claude explain why the agent's deficit differs from CBO's: an evaluator of the eval.
 
     The deficit is the row 'Increase or Decrease (-) in the Deficit', over
-    the longest period CBO gives: the row `at_a_glance_scores` scores as
-    `deficit_error`.
+    the longest period CBO gives.
 
     One Claude call, made by an openevals judge (`create_llm_as_judge`),
     which fetches nothing: Claude is sent the agent's table

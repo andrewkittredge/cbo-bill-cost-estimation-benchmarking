@@ -1,11 +1,9 @@
 # explain_deficit_difference
 
-One of the eval's two evaluators (the other is
-`at_a_glance_scores`, in the folder beside this one). It has Claude explain
+The eval's evaluator. It has Claude explain
 why the agent's change in the deficit differs from CBO's: the row "Increase
 or Decrease (-) in the Deficit" of At a Glance, over the longest period CBO
-gives, which `at_a_glance_scores` scores as `deficit_error`. It is the only
-evaluator that calls a model: one Claude call per run (`chat_model`, the
+gives. It calls a model: one Claude call per run (`chat_model`, the
 agent's model), made by an openevals judge (`create_llm_as_judge`). It fetches nothing: the page of CBO's estimate is in the
 example's reference output, read from cbo.gov when the dataset was built
 (`evals/cbo/dataset/sync_dataset.py`).

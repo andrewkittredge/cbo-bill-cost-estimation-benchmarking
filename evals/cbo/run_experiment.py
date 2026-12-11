@@ -20,8 +20,7 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
     Over the LangSmith dataset as it stands (`python -m evals.cbo.dataset.sync_dataset`
     builds it from cases.json; this does not): has the agent prepare a cost
     estimate for each case's bill, and has Claude explain why its deficit
-    differs from CBO's (`explain_deficit_difference`). That is the only evaluator
-    run: `at_a_glance_scores` is not. LangSmith prints
+    differs from CBO's (`explain_deficit_difference`), the eval's one evaluator. LangSmith prints
     where to see the experiment.
 
     Args:

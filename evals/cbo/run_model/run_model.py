@@ -49,7 +49,7 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
 
     Raises:
         LLMError: If Claude declines or an answer is cut off. LangSmith
-            records the run as failed, and the evaluators give it no feedback.
+            records the run as failed, and the evaluator gives it no feedback.
         anthropic.APIError: If an API call fails.
         ValidationError: If the subagent's answer is not in its form.
     """

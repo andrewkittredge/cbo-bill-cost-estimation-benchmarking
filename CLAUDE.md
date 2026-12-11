@@ -116,16 +116,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   LangSmith (`AtAGlanceTable.markdown`), the
   reply, the `AtAGlanceTable` (with its `deficit`) and the pages the subagent asked
   to fetch.
-  There are two evaluators, of which the experiment runs one,
-  `explain_deficit_difference`: `run_experiment` leaves the other out for now. CBO's estimate is the example's reference
-  output, so neither fetches anything, and only `explain_deficit_difference` calls a
-  model. At a Glance is all the other looks at. `amount_text` (in `agent/models/markdown/`) prints an
-  amount under half a million dollars as `*`, as CBO does. `at_a_glance_scores` gives three scores
-  per row of At a Glance (`direct_spending`, `revenues`, `deficit`,
-  `spending_subject_to_appropriation`), in millions of dollars over the
-  longest period CBO gives: the row's name and `_agent` (the agent's amount),
-  the name and `_cbo` (CBO's) and the name and `_error` (the
-  agent's less CBO's). `explain_deficit_difference` has Claude explain why the
+  There is one evaluator, `explain_deficit_difference`. CBO's estimate is the example's reference
+  output, so it fetches nothing. `amount_text` (in `agent/models/markdown/`) prints an
+  amount under half a million dollars as `*`, as CBO does. `explain_deficit_difference` has Claude explain why the
   agent's deficit differs from CBO's (the row `deficit`, over the longest
   period CBO gives): one call of the agent's model
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
@@ -135,15 +128,15 @@ question; here the formula tree is gone and the agent's answer is the table.
   (the `Reference`'s `page`). Its feedback `deficit_difference` has the gap between the
   agent's deficit and CBO's, never negative, as its score (`deficit_error`, worked out in code, not
   by Claude) and the explanation as its comment, as markdown. Its system prompt
-  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from any of them. The eval's files are in three
+  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in three
   folders: `dataset/` (`sync_dataset` and four folders: `cases/`, the cases and
   `load_cases`; `reference/`, the `Reference` with its `CboGlance`, and `reference_of`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
   case becomes), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
-  the outputs of a run that failed) and `judges/`, with a folder for each evaluator, named after it
-  (`judges/at_a_glance_scores/` and `judges/explain_deficit_difference/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
-  on each one builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
+  the outputs of a run that failed) and `judges/`, with a folder for the evaluator, named after it
+  (`judges/explain_deficit_difference/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
+  on it builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evals/cbo/`, laid out the same way.
 
 - `tests/`: pytest unit tests, in folders named after the packages
