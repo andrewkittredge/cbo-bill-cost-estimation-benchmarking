@@ -8,8 +8,7 @@ from langchain_core.messages import AIMessageChunk
 from langchain_core.tools import StructuredTool
 
 from agent import build_deep_agent as agent_module
-from agent.estimate.prepared import Prepared
-from agent.llm.llm_error import LLMError
+from agent.models.reply import Reply
 from agent.prepare_estimate import prepare_estimate
 from tests.fake_chat_model import FakeChatModel
 from tests.sample_glance import sample_glance
@@ -42,7 +41,7 @@ def read(url: str) -> str:
     return url
 
 
-def prepared_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Prepared:
+def prepared_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Reply:
     """Have the agent, on the model, predict the table."""
     shared = partial(same, model)
     monkeypatch.setattr(agent_module, "chat_model", shared)
@@ -50,15 +49,15 @@ def prepared_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Prepar
     return prepare_estimate(QUESTION, fetch)
 
 
-def test_the_table_is_the_estimator_s_answer(monkeypatch: pytest.MonkeyPatch):
-    """The estimator is sent the request, and its answer is the table."""
+def test_the_table_is_in_the_agent_s_answer(monkeypatch: pytest.MonkeyPatch):
+    """The estimator is sent the request, and the table is read from the agent's answer."""
     glance = sample_glance()
     table = glance.model_dump()
-    said = {"reply": "The bill would cost $100 million."}
+    said = {"reply": "The bill would cost $100 million.", "glance": table}
     replies = [delegation("estimates_bill", QUESTION, "call_1"), reply(table), reply(said)]
     model = FakeChatModel(responses=replies, requests=[])
-    prepared = prepared_by(monkeypatch, model)
-    assert prepared == Prepared("The bill would cost $100 million.", glance)
+    response = prepared_by(monkeypatch, model)
+    assert response == Reply(reply="The bill would cost $100 million.", glance=glance)
     _, of_estimator, _ = model.requests
     assert of_estimator[-1].content == QUESTION
 
@@ -72,8 +71,8 @@ def test_the_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_an_answer_without_a_table_is_an_error(monkeypatch: pytest.MonkeyPatch):
-    """An agent that answers without asking the estimator has predicted nothing."""
+    """A reply with no table does not fit the agent's answer form."""
     said = {"reply": "It costs about $150 million."}
     model = FakeChatModel(responses=[reply(said)], requests=[])
-    with pytest.raises(LLMError, match="did not have the bill estimated"):
+    with pytest.raises(StructuredOutputValidationError):
         prepared_by(monkeypatch, model)

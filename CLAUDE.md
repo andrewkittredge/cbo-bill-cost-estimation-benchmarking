@@ -23,7 +23,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `revenues`, `spending_subject_to_appropriation`, each a `Windows`: the
   amount in millions of dollars over the first year, the first five and the
   first ten) and the basis of the figures in prose. The agent then answers
-  with a short reply (`models/reply.py`). There are no components, figures
+  with a `Reply` (`models/reply.py`): a short reply and a copy of that table. There are no components, figures
   by year or formulas: the arithmetic is Claude's, and nothing in the code
   checks it. The subagent is a folder under `subagents/` with its
   own `instructions.md`. It cannot hand work on. Neither
@@ -32,17 +32,17 @@ question; here the formula tree is gone and the agent's answer is the table.
 
   `prepare_estimate` runs the agent once (`invoke`, so nothing is streamed
   and no step is logged: a run's fetches are in its LangSmith
-  trace) and returns a `Prepared`: the reply and the `AtAGlanceTable`.
-  `subagent_answers` reads what the subagent answered its `task`
-  call with from the run's messages, so the agent does not retype it.
+  trace) and returns the agent's answer, a `Reply`: the reply and the `AtAGlanceTable`.
+  It is the agent's own answer (the run's
+  `structured_response`): the agent copies the subagent's table into it,
+  and nothing checks the copy.
   The table's fourth row is a computed field of `AtAGlanceTable`, `deficit`: direct
   spending less revenues. Written out (`model_dump`), a table has it too,
   and it is worked out again when the table is read back. Nothing in
   `agent/` lays the table out as a page: the eval does (`glance_markdown`).
 
   Only `build_deep_agent.py`, `prepare_estimate.py` and `instructions.md` are at the top of `agent/`: the rest
-  is in folders. `estimate/` has `Prepared` and
-  `subagent_answers`. Also here: the model (`llm/`: `chat_model`, `LLMError`), and its sign-in (`credentials/`: `client`).
+  is in folders. Also here: the model (`llm/`: `chat_model`, `LLMError`), and its sign-in (`credentials/`: `client`).
   The subagent's only web tool is the one the caller passes to
   `prepare_estimate`: there is no search, Anthropic's or any other.
   The deep agent and its subagents use the API's prompt caching

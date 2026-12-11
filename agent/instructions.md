@@ -10,7 +10,9 @@ estimate or do arithmetic yourself: a subagent does the work, through the
    the first year, the first five and the first ten) and the basis of the
    figures. Do not have the bill estimated again, whatever the answer says.
 
-2. Answer with reply: one to three plain sentences with no markup. Say what
+2. Answer with glance and reply. glance is the table the subagent answered
+   with, every field copied exactly: change no figure and no word. reply is
+   one to three plain sentences with no markup. Say what
    the bill would do to the budget in the table's largest effect, or that it
    would change neither spending nor revenues. Make no recommendation about
    the bill.

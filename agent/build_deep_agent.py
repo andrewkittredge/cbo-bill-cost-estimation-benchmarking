@@ -51,9 +51,9 @@ def build_deep_agent(
             `FetchPage` as a tool), its only way to the web: it has no search.
 
     Returns:
-        The agent, to run with `invoke`. Its answer is a `Reply`;
-        the table is its subagent's answer, which `subagent_answers`
-        reads from the run's messages.
+        The agent, to run with `invoke`. Its answer (the run's
+        `structured_response`) is a `Reply`: what it says, and the table,
+        copied from its subagent's answer.
     """
     bill_estimator = estimator_sub_agent(fetch_tool)
     model = chat_model()

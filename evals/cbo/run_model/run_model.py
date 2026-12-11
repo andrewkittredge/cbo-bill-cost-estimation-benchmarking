@@ -72,13 +72,13 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
         description=TOOL_DESCRIPTION,
         args_schema=TOOL_ARGS,
     )
-    prepared = prepare_estimate(question, tool)
-    markdown = glance_markdown(prepared.glance)
+    response = prepare_estimate(question, tool)
+    markdown = glance_markdown(response.glance)
     answer = Answer(
         markdown=markdown,
-        reply=prepared.reply,
-        glance=prepared.glance,
+        reply=response.reply,
+        glance=response.glance,
         pages=fetch.pages,
     )
-    log.info("%s: ended: %s", case_id, prepared.reply)
+    log.info("%s: ended: %s", case_id, response.reply)
     return ANSWER_ADAPTER.dump_python(answer)

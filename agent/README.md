@@ -28,7 +28,8 @@ reply
    The estimator reads the bill, researches what it changes in the budget,
    and answers with the table and one or two paragraphs on what the figures
    rest on.
-2. The agent answers with a short reply for the person.
+2. The agent answers with a short reply for the person and a copy of the
+   table.
 
 The agent does no searching or arithmetic itself. It has no web tools: the
 `task` tool hands work to the subagent. Neither it nor the estimator is
@@ -44,11 +45,9 @@ folder named for what it holds.
 | `build_deep_agent.py` | `build_deep_agent(fetch_tool)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
 | `subagents/estimator/` | The estimator subagent (`estimator_sub_agent.py`) and its system prompt (`instructions.md`) |
-| `prepare_estimate.py` | `prepare_estimate(question, fetch_tool)`, the way in: it runs the agent and reads the table. The caller makes the tool: the CBO eval's is a `FetchPage`, from the repo's `fetch/` package |
-| `estimate/prepared.py` | `Prepared`, what `prepare_estimate` returns |
-| `estimate/subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
+| `prepare_estimate.py` | `prepare_estimate(question, fetch_tool)`, the way in: it runs the agent and returns its answer, a `Reply`. The caller makes the tool: the CBO eval's is a `FetchPage`, from the repo's `fetch/` package |
 | `models/at_a_glance_table.py` | `AtAGlanceTable`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
-| `models/reply.py` | `Reply`, the form of the agent's final answer |
+| `models/reply.py` | `Reply`, the form of the agent's final answer: the reply and the table |
 | `llm/chat_model.py` | `chat_model()`, the Claude model (`model.py` beside it names it) |
 | `llm/llm_error.py` | `LLMError`, what a failed run raises |
 | `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
@@ -72,9 +71,10 @@ agent wrote in its `task` call, which is the request word for word.
 
 ## How the result is read
 
-The agent's own answer is only the reply. The table is not retyped by it:
-a subagent with an answer form answers its `task` call with that answer as
-JSON, and `subagent_answers` reads it from the run's messages.
+The agent's own answer (the run's `structured_response`, a `Reply`) holds
+both the reply and the table. The estimator answers the agent's `task` call
+with the table as JSON, and the agent copies it into its answer: nothing in
+the code checks the copy against the estimator's.
 
 ```python
 from langchain_core.tools import StructuredTool
@@ -90,9 +90,9 @@ fetch = FetchPage(question, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
     func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
 )
-prepared = prepare_estimate(question, tool)
-print(prepared.glance.direct_spending.ten)
-print(prepared.glance.model_dump_json(indent=2))
+response = prepare_estimate(question, tool)
+print(response.glance.direct_spending.ten)
+print(response.glance.model_dump_json(indent=2))
 ```
 
 The estimator gives three rows. The fourth, the increase or decrease in the
