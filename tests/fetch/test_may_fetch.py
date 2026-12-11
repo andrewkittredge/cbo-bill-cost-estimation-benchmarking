@@ -1,6 +1,6 @@
 from functools import partial
 
-from agent.fetch import may_fetch as module
+from fetch import may_fetch as module
 
 BLOCKED = ["cbo.gov", "congress.gov/congressional-report"]
 may_fetch = partial(module.may_fetch, blocked_domains=BLOCKED)

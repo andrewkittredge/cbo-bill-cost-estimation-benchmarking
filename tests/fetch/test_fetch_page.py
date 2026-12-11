@@ -4,11 +4,13 @@ from typing import Any
 
 import pytest
 import requests
+from langchain_core.language_models import BaseChatModel
 
-from agent.fetch import fetch_page as module
-from agent.fetch.fetch_page import BLOCKED_TEXT, WITHHELD_TEXT, FetchPage
-from agent.fetch.leak import Leak
-from agent.fetch.page import Page
+from fetch import fetch_page as module
+from fetch.fetch_page import BLOCKED_TEXT, WITHHELD_TEXT, FetchPage
+from fetch.leak import Leak
+from fetch.page import Page
+from tests.fake_chat_model import FakeChatModel
 
 QUESTION = "How much would H.R. 1 change direct spending?"
 URL = "https://example.com/article"
@@ -42,7 +44,7 @@ class Judge:
     reports_estimate: bool
     read: list[str]
 
-    def __call__(self, question: str, url: str, text: str) -> Leak:
+    def __call__(self, model: BaseChatModel, question: str, url: str, text: str) -> Leak:
         """Judge a page."""
         self.read.append(text)
         return Leak(reason="A reason.", reports_estimate=self.reports_estimate)
@@ -54,7 +56,8 @@ def fetched(
     """Fetch a URL from this site with this judge: what Claude is told, and the pages recorded."""
     monkeypatch.setattr(module.requests, "get", site)
     monkeypatch.setattr(module, "page_leak", judge)
-    fetch = FetchPage(QUESTION, ["cbo.gov"])
+    model = FakeChatModel(responses=[], requests=[])
+    fetch = FetchPage(QUESTION, ["cbo.gov"], model)
     text = fetch(url)
     return text, fetch.pages
 

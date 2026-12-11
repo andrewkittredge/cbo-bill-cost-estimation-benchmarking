@@ -44,7 +44,7 @@ folder named for what it holds.
 | `build_deep_agent.py` | `build_deep_agent(fetch_tool)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
 | `subagents/estimator/` | The estimator subagent (`estimator_sub_agent.py`) and its system prompt (`instructions.md`) |
-| `prepare_estimate.py` | `prepare_estimate(question, fetch_tool)`, the way in: it runs the agent and reads the table |
+| `prepare_estimate.py` | `prepare_estimate(question, fetch_tool)`, the way in: it runs the agent and reads the table. The caller makes the tool: the CBO eval's is a `FetchPage`, from the repo's `fetch/` package |
 | `estimate/prepared.py` | `Prepared`, what `prepare_estimate` returns |
 | `estimate/subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
 | `models/at_a_glance_table.py` | `AtAGlanceTable`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
@@ -52,7 +52,6 @@ folder named for what it holds.
 | `llm/chat_model.py` | `chat_model()`, the Claude model (`model.py` beside it names it) |
 | `llm/llm_error.py` | `LLMError`, what a failed run raises |
 | `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
-| `fetch/` | `FetchPage`, which the caller makes into the estimator's only web tool and runs itself: it refuses blocked sites, withholds a page that reports CBO's estimate of the bill, and keeps the list of pages asked for |
 
 The answer forms are pydantic models, all in `models/`. Each field's
 docstring is its description in the form Claude is given.
@@ -78,13 +77,16 @@ a subagent with an answer form answers its `task` call with that answer as
 JSON, and `subagent_answers` reads it from the run's messages.
 
 ```python
-from agent.estimate.prepare_estimate import prepare_estimate
 from langchain_core.tools import StructuredTool
 
-from agent.fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
+from agent.llm.chat_model import chat_model
+from agent.prepare_estimate import prepare_estimate
+from fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 
 question = "Predict the At a Glance table of ... H.R. 3168, ..."
-fetch = FetchPage(question, blocked_domains=["cbo.gov"])
+# The chat model that says whether a page gives CBO's estimate away.
+judge = chat_model()
+fetch = FetchPage(question, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
     func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
 )

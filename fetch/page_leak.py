@@ -1,10 +1,10 @@
 from typing import Any
 
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
 
-from agent.fetch.judge_model import judge_model
-from agent.fetch.leak import Leak
+from fetch.leak import Leak
 
 INSTRUCTIONS = """\
 An analyst is estimating what a bill does to the federal budget without \
@@ -38,10 +38,11 @@ The page, from {url}:
 </page>"""
 
 
-def page_leak(question: str, url: str, text: str) -> Leak:
+def page_leak(model: BaseChatModel, question: str, url: str, text: str) -> Leak:
     """Have Claude say whether a page reports CBO's estimate of a case's bill.
 
     Args:
+        model: The chat model that judges the page.
         question: The case's question, which names the bill.
         url: Where the page came from.
         text: The page's text.
@@ -54,7 +55,6 @@ def page_leak(question: str, url: str, text: str) -> Leak:
         langchain_core.exceptions.OutputParserException: If Claude's answer
             is not a verdict.
     """
-    model = judge_model()
     judge: Runnable[Any, Any] = model.with_structured_output(Leak)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
     prompt = PROMPT_TEMPLATE.format(question=question, url=url, text=text)
     system = SystemMessage(INSTRUCTIONS)

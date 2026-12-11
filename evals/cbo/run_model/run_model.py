@@ -2,16 +2,22 @@ import logging
 from typing import Any
 
 from langchain_core.tools import StructuredTool
+from langgraph.constants import TAG_NOSTREAM
 from langsmith import get_current_run_tree
 from pydantic import TypeAdapter
 
-from agent.fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
+from agent.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
 from agent.prepare_estimate import prepare_estimate
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.blocked import BLOCKED
 from evals.cbo.run_model.glance_markdown import glance_markdown
+from fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 
 log = logging.getLogger(__name__)
+
+# The model that reads every page fetched: the small one, since there is one
+# call per page and the question put to it is simple.
+JUDGE_MODEL = "claude-haiku-5-5"
 
 # Writes an answer as the dict LangSmith records.
 ANSWER_ADAPTER = TypeAdapter(Answer)
@@ -23,8 +29,8 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     One run of the agent (`prepare_estimate`): its estimator subagent reads
     the bill and works out the table. Its only way to the web is the fetch tool made
     here: it has no search. CBO's pages are blocked for it (see blocked.py),
-    and any other page that reports CBO's estimate of the bill is withheld
-    (see `FetchPage`).
+    and any other page that Claude Haiku (the judge made here) finds to
+    report CBO's estimate of the bill is withheld (see `FetchPage`).
 
     The run's trace in LangSmith is named after the case, not this function.
     The name is sent when the run ends, so a run still in progress shows as
@@ -49,7 +55,17 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
         run.name = case_id
     log.info("%s: started", case_id)
     question = inputs["question"]
-    fetch = FetchPage(question, BLOCKED)
+    # The judge's replies are kept out of the agent's stream (the tag), which
+    # would otherwise take them for the replies of the subagent that fetched.
+    judge = SharedClientChatAnthropic(
+        model_name=JUDGE_MODEL,
+        # These three are named as pyright knows them, by the fields' aliases.
+        max_tokens_to_sample=1000,
+        timeout=None,
+        stop=None,
+        tags=[TAG_NOSTREAM],
+    )
+    fetch = FetchPage(question, BLOCKED, judge)
     tool = StructuredTool.from_function(
         func=fetch,
         name=TOOL_NAME,

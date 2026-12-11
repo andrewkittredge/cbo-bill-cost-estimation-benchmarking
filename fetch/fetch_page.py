@@ -4,11 +4,12 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import requests
+from langchain_core.language_models import BaseChatModel
 from markitdown import MarkItDown, MarkItDownException
 
-from agent.fetch.may_fetch import may_fetch
-from agent.fetch.page import Page
-from agent.fetch.page_leak import page_leak
+from fetch.may_fetch import may_fetch
+from fetch.page import Page
+from fetch.page_leak import page_leak
 
 log = logging.getLogger(__name__)
 
@@ -52,7 +53,7 @@ class FetchPage:
 
     The subagent's only web tool: the request is made from this machine, so
     what Claude reads can be checked first. A page of a blocked site is not
-    requested, and a page that Claude Haiku finds to report CBO's estimate of
+    requested, and a page that the judge finds to report CBO's estimate of
     the bill (see `page_leak`) is withheld.
     """
 
@@ -60,6 +61,9 @@ class FetchPage:
     question: str
     # The sites that may not be fetched (see `may_fetch`).
     blocked_domains: Sequence[str]
+    # The chat model that reads every page fetched and says whether it gives
+    # the answer away: the caller's, signed in as the caller chooses.
+    judge: BaseChatModel
     # Every page asked for that a site answered with, or that was refused, in
     # the order the answers came: the record of what the run read.
     pages: list[Page] = field(default_factory=list[Page])
@@ -101,7 +105,7 @@ class FetchPage:
             return f"The page could not be read: {error}"
         text = converted.text_content[:MAX_CHARS]
         title = converted.title or ""
-        leak = page_leak(self.question, url, text)
+        leak = page_leak(self.judge, self.question, url, text)
         if leak.reports_estimate:
             log.info("fetch withheld: %s: %s", url, leak.reason)
             withheld = Page(url, title, "withheld")

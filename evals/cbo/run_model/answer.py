@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
-from agent.fetch.page import Page
 from agent.models.at_a_glance_table import AtAGlanceTable
+from fetch.page import Page
 
 
 @dataclass

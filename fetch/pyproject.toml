@@ -1,0 +1,16 @@
+[project]
+name = "page-fetch"
+version = "0.1.0"
+description = "The web fetch tool the agent's subagent reads the web with, which withholds pages that give the answer away."
+requires-python = ">=3.13"
+dependencies = [
+    "langchain-core",
+    "markitdown[pdf]>=0.1.10",
+    "pydantic",
+    "requests>=2.34.2",
+]
+
+[tool.uv]
+# Not built or installed: the code is imported as `fetch` from the repo root.
+# Only the dependencies above are installed.
+package = false

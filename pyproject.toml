@@ -5,19 +5,23 @@ description = "Replicate CBO cost estimates with a deep agent, and evaluate the 
 requires-python = ">=3.13"
 dependencies = [
     "formula-harness-agent",
+    "page-fetch",
     "jinja2>=3.1.6",
     "langchain>=1.5.2",
     "langsmith>=0.16.2",
     "openevals>=0.2.6",
     "tqdm>=4.70.1",
+    "langgraph>=1.3.0",
 ]
 
-# agent/ has its own pyproject.toml, with the dependencies of the deep agent.
+# agent/ and fetch/ each have their own pyproject.toml, with the dependencies
+# of the deep agent and of its fetch tool.
 [tool.uv.workspace]
-members = ["agent"]
+members = ["agent", "fetch"]
 
 [tool.uv.sources]
 formula-harness-agent = { workspace = true }
+page-fetch = { workspace = true }
 
 [tool.ruff.lint]
 # D101, D102, D103: public classes, methods and functions need a docstring.
@@ -36,7 +40,7 @@ dev = [
 
 [tool.pyright]
 # Strict mode: every rule it turns on is an error, so any violation fails.
-include = ["agent", "evals"]
+include = ["agent", "fetch", "evals"]
 typeCheckingMode = "strict"
 
 [tool.pytest.ini_options]
