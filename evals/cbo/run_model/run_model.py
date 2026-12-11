@@ -30,9 +30,9 @@ ANSWER_ADAPTER = TypeAdapter(Answer)
 def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
     """Predict the At a Glance table for one case's bill: the eval's target.
 
-    One run of the agent (`predict_cost_estimate`): its estimator subagent reads
-    the bill, whose text the example holds, and works out the table. Its only way to the web is the fetch tool made
-    here: it has no search. CBO's pages are blocked for it (see blocked.py),
+    One run of the agent (`predict_cost_estimate`): its subagents read
+    the bill, whose text the example holds, and work out the table. Their only way to the web is the fetch tool made
+    here: they have no search. CBO's pages are blocked for them (see blocked.py),
     and any other page that Claude Haiku (the judge made here) finds to
     report CBO's estimate of the bill is withheld (see `FetchPage`).
 

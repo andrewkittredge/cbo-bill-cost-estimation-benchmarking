@@ -16,27 +16,39 @@ question; here the formula tree is gone and the agent's answer is the table.
   `uv.lock`, one environment), and the root project depends on it. It is not built
   or installed: the code is imported from the repo root. `build_deep_agent.py` has `build_deep_agent`, which builds it, and
   `instructions.md` is its system prompt. The agent does none of the work
-  itself: through its `task` tool it hands the request to the estimator
-  subagent (named `estimates_bill`), which reads the bill, researches its
-  effects on the budget and answers with an `AtAGlanceTable` (`models/at_a_glance_table.py`):
+  itself: through its `task` tool it calls four subagents in turn, one for
+  each step of CBO's "How CBO Prepares Cost Estimates" (2018), and hands
+  each the request and, as JSON, the answers of the steps before it that it
+  needs. The reader (named `understands_legislation`) reads the bill's text (the file `/bill.md`) and
+  answers with a `Legislation`: the bill, its version, the first fiscal year
+  and its `Provision`s, each with the `Row` of the table it would change, or
+  none. The researcher (`researches_effects`) answers with a `Research`: its
+  `Finding`s, each with the page it was read on, and what is missing. The
+  analyst (`quantifies_effects`) answers with an `Effects`: an `Effect` for
+  each provision that changes a row, its amounts and how they were worked
+  out. The writer (`communicates_results`) adds them up and answers with an
+  `AtAGlanceTable` (`models/at_a_glance_table.py`):
   the bill, its version, the first fiscal year, three rows (`direct_spending`,
   `revenues`, `spending_subject_to_appropriation`, each a `Windows`: the
   amount in millions of dollars over the first year, the first five and the
   first ten) and the basis of the figures in prose. The agent then answers
   with a `Reply` (`models/reply.py`): a short reply and a copy of that table. There are no components, figures
   by year or formulas: the arithmetic is Claude's, and nothing in the code
-  checks it. The subagent is a folder under `subagents/` with its
-  own `instructions.md`. It cannot hand work on. Neither
-  the agent nor the subagent is given middleware here: each has the file
+  checks it, nor what the agent copies from one step to the next. Each
+  subagent is a folder under `subagents/` (`step_1_reader/`, `step_2_researcher/`,
+  `step_3_analyst/`, `step_4_writer/`) with its own `instructions.md`; `subagents/README.md`
+  says how they were built. None can hand work
+  on. Neither the agent nor a subagent is given middleware here: each has the file
   tools `deepagents` gives by default and no limit on its requests.
 
   `predict_cost_estimate` is given the request and the bill's text, which it
   puts in the file `/bill.md` (`BILL_PATH`) among the files the run starts
-  with: the subagent reads it with `read_file`. It runs the agent once (`invoke`, so nothing is streamed
+  with: the reader reads all of it with `read_file`, and the researcher and
+  the analyst may. It runs the agent once (`invoke`, so nothing is streamed
   and no step is logged: a run's fetches are in its LangSmith
   trace) and returns the agent's answer, a `Reply`: the reply and the `AtAGlanceTable`.
   It is the agent's own answer (the run's
-  `structured_response`): the agent copies the subagent's table into it,
+  `structured_response`): the agent copies the writer's table into it,
   and nothing checks the copy.
   The table's fourth row is a computed field of `AtAGlanceTable`, `deficit`: direct
   spending less revenues. Written out (`model_dump`), a table has it too,
@@ -49,8 +61,9 @@ question; here the formula tree is gone and the agent's answer is the table.
 
   Only `build_deep_agent.py`, `predict_cost_estimate.py` and `instructions.md` are at the top of `agent/`: the rest
   is in folders.
-  The subagent's only web tool is the one the caller passes to
+  The reader's and the researcher's only web tool is the one the caller passes to
   `predict_cost_estimate`: there is no search, Anthropic's or any other.
+  The analyst and the writer have no way to the web.
   The deep agent and its subagents use the API's prompt caching
   (`AnthropicPromptCachingMiddleware`, which `deepagents` adds), so a request reads what the one before it sent (tools, system
   prompt, earlier turns) at a fraction of the input price.
@@ -112,17 +125,17 @@ question; here the formula tree is gone and the agent's answer is the table.
   returned (`page_text`), the box is Claude's copy of it. `reference_of`
   keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`predict_cost_estimate`),
   given the example's question and bill text, with the pages that publish CBO's estimates blocked for
-  the subagent (`run_model/blocked.py`). The subagent fetches with the
+  the subagents (`run_model/blocked.py`). They fetch with the
   eval's own `web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
   request from this machine (`requests`), turns the page or PDF into
   Markdown (`markitdown`), refuses the blocked sites (`may_fetch`) and
   withholds any other page that Claude Haiku (the judge `run_model` makes and passes it) finds to report CBO's estimate
   of the bill (`page_leak`, one call per page fetched): an article that
   quotes it, say. A page refused either way is listed in the run's `pages`,
-  with the kind `blocked` or `withheld`, beside the ones read (`fetched`). The subagent has no search,
-  so every page it read is in `pages`. Its output (`Answer`) is the table as markdown, for reading in
+  with the kind `blocked` or `withheld`, beside the ones read (`fetched`). The subagents have no search,
+  so every page they read is in `pages`. Its output (`Answer`) is the table as markdown, for reading in
   LangSmith (`AtAGlanceTable.markdown`), the
-  reply, the `AtAGlanceTable` (with its `deficit`) and the pages the subagent asked
+  reply, the `AtAGlanceTable` (with its `deficit`) and the pages the subagents asked
   to fetch.
   There is one evaluator, `explain_deficit_difference`. CBO's estimate is the example's reference
   output, so it fetches nothing. `amount_text` (in `agent/models/markdown/`) prints an
@@ -171,8 +184,8 @@ uv add --package leak-resistant-web-fetch <package>
 uv run pytest
 
 # run the CBO eval as a LangSmith experiment (needs LANGSMITH_API_KEY and
-# ANTHROPIC_API_KEY in .env; every case is one run of the agent: one estimator
-# subagent, then one Claude call that explains how its deficit differs from
+# ANTHROPIC_API_KEY in .env; every case is one run of the agent: its four
+# subagents, then one Claude call that explains how its deficit differs from
 # CBO's). --case <id> runs one case, --repetitions <n> repeats each
 # (a repetition is the first run's replies again, from the response cache)
 uv run --env-file .env python -m evals.cbo

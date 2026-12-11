@@ -16,6 +16,34 @@ from tests.sample_glance import sample_glance
 QUESTION = "Predict the At a Glance table of CBO's cost estimate of H.R. 1, Sample Act."
 BILL_TEXT = "A BILL To appropriate $100,000,000 for samples."
 
+# The answers of the first three steps' subagents.
+PROVISION = {
+    "section": "Section 2, grants",
+    "change": "Authorizes $100 million a year for grants.",
+    "row": "spending_subject_to_appropriation",
+    "reason": "It authorizes appropriations.",
+}
+LEGISLATION: dict[str, Any] = {
+    "bill": "H.R. 1, Sample Act",
+    "version": "As ordered reported on July 21, 2026",
+    "first_year": 2027,
+    "provisions": [PROVISION],
+    "notes": "",
+}
+FINDING = {
+    "section": "Section 2, grants",
+    "finding": "The program was appropriated $90 million for 2026.",
+    "source": "https://example.gov/budget",
+}
+RESEARCH: dict[str, Any] = {"findings": [FINDING], "missing": ""}
+EFFECT = {
+    "section": "Section 2, grants",
+    "row": "spending_subject_to_appropriation",
+    "amounts": {"first": 67.0, "five": 426.0, "ten": 460.0},
+    "method": "Assumes the amounts authorized are appropriated.",
+}
+EFFECTS: dict[str, Any] = {"effects": [EFFECT]}
+
 
 def same(model: FakeChatModel) -> FakeChatModel:
     """Stands in for `chat_model`: the model the test made."""
@@ -59,38 +87,49 @@ def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Reply
 
 
 def test_the_table_is_in_the_agent_s_answer(monkeypatch: pytest.MonkeyPatch):
-    """The estimator is sent the request, and the table is read from the agent's answer."""
-    glance = sample_glance()
-    table = glance.model_dump()
-    said = {"reply": "The bill would cost $100 million.", "glance": table}
-    replies = [delegation("estimates_bill", QUESTION, "call_1"), reply(table), reply(said)]
-    model = FakeChatModel(responses=replies, requests=[])
-    response = predicted_by(monkeypatch, model)
-    assert response == Reply(reply="The bill would cost $100 million.", glance=glance)
-    _, of_estimator, _ = model.requests
-    assert of_estimator[-1].content == QUESTION
-
-
-def test_the_estimator_reads_the_bill_s_text_from_its_file(monkeypatch: pytest.MonkeyPatch):
-    """The text the caller gave is what the estimator's `read_file` returns."""
+    """Each step's subagent is called in turn, and the table is read from the agent's answer."""
     glance = sample_glance()
     table = glance.model_dump()
     said = {"reply": "The bill would cost $100 million.", "glance": table}
     replies = [
-        delegation("estimates_bill", QUESTION, "call_1"),
-        reading("/bill.md", "call_2"),
+        delegation("understands_legislation", QUESTION, "call_1"),
+        reply(LEGISLATION),
+        delegation("researches_effects", QUESTION, "call_2"),
+        reply(RESEARCH),
+        delegation("quantifies_effects", QUESTION, "call_3"),
+        reply(EFFECTS),
+        delegation("communicates_results", QUESTION, "call_4"),
         reply(table),
         reply(said),
     ]
     model = FakeChatModel(responses=replies, requests=[])
-    predicted_by(monkeypatch, model)
-    _, _, after_reading, _ = model.requests
+    response = predicted_by(monkeypatch, model)
+    assert response == Reply(reply="The bill would cost $100 million.", glance=glance)
+    of_subagents = model.requests[1::2]
+    sent = [request[-1].content for request in of_subagents]
+    assert sent == [QUESTION, QUESTION, QUESTION, QUESTION]
+    # The agent is handed each step's answer, to pass on to the next.
+    after_reader = model.requests[2]
+    assert json.loads(after_reader[-1].content) == LEGISLATION
+
+
+def test_the_reader_reads_the_bill_s_text_from_its_file(monkeypatch: pytest.MonkeyPatch):
+    """The text the caller gave is what the reader's `read_file` returns."""
+    replies = [
+        delegation("understands_legislation", QUESTION, "call_1"),
+        reading("/bill.md", "call_2"),
+        reply({}, "refusal"),
+    ]
+    model = FakeChatModel(responses=replies, requests=[])
+    with pytest.raises(StructuredOutputValidationError):
+        predicted_by(monkeypatch, model)
+    _, _, after_reading = model.requests
     assert BILL_TEXT in after_reading[-1].content
 
 
 def test_the_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):
-    """A table Claude declined to write is not handed back as an answer."""
-    replies = [delegation("estimates_bill", QUESTION, "call_1"), reply({}, "refusal")]
+    """An answer Claude declined to write is not handed back as an answer."""
+    replies = [delegation("understands_legislation", QUESTION, "call_1"), reply({}, "refusal")]
     model = FakeChatModel(responses=replies, requests=[])
     with pytest.raises(StructuredOutputValidationError):
         predicted_by(monkeypatch, model)

@@ -11,5 +11,5 @@ class Reply(BaseModel):
     reply: Annotated[str, Field(description="One to three plain sentences with no markup.")]
     glance: Annotated[
         AtAGlanceTable,
-        Field(description="The table the subagent answered with, copied exactly."),
+        Field(description="The table communicates_results answered with, copied exactly."),
     ]
