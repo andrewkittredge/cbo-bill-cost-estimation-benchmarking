@@ -28,7 +28,9 @@ NAME = "estimates_bill"
 SEARCHES = 6
 
 
-def estimator(blocked_domains: Sequence[str], fetch_tool: BaseTool | None) -> SubAgent:
+def estimator_sub_agent(
+    blocked_domains: Sequence[str], fetch_tool: BaseTool | None
+) -> SubAgent:
     """The subagent that predicts the At a Glance table.
 
     Args:

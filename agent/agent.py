@@ -17,7 +17,7 @@ from langchain_core.tools import BaseTool
 
 from agent.llm.chat_model import chat_model
 from agent.models.reply import Reply
-from agent.subagents.estimator.estimator import estimator
+from agent.subagents.estimator.estimator_sub_agent import estimator_sub_agent
 
 # The agent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
@@ -58,7 +58,7 @@ def build_deep_agent(
         the table is its subagent's answer, which `subagent_answers`
         reads from the run's messages.
     """
-    bill_estimator = estimator(blocked_domains, fetch_tool)
+    bill_estimator = estimator_sub_agent(blocked_domains, fetch_tool)
     return create_deep_agent(  # pyright: ignore[reportUnknownVariableType]
         model=chat_model(),
         system_prompt=INSTRUCTIONS,

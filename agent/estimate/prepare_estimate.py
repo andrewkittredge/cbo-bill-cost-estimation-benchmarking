@@ -11,7 +11,7 @@ from agent.estimate.subagent_answers import subagent_answers
 from agent.llm.llm_error import LLMError
 from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.reply import Reply
-from agent.subagents.estimator import estimator
+from agent.subagents.estimator import estimator_sub_agent
 
 log = logging.getLogger(__name__)
 
@@ -50,7 +50,7 @@ def prepare_estimate(
     preparing = build_deep_agent(blocked_domains, fetch_tool)
     message = HumanMessage(question)
     ended = preparing.invoke({"messages": [message]})
-    answers = subagent_answers(ended["messages"], estimator.NAME)
+    answers = subagent_answers(ended["messages"], estimator_sub_agent.NAME)
     if not answers:
         raise LLMError("The agent did not have the bill estimated.")
     glance = AtAGlanceTable.model_validate(answers[-1])

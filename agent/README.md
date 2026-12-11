@@ -43,7 +43,7 @@ folder named for what it holds.
 |---|---|
 | `agent.py` | `build_deep_agent(blocked_domains, fetch_tool)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
-| `subagents/estimator/` | The estimator subagent (`estimator.py`) and its system prompt (`instructions.md`) |
+| `subagents/estimator/` | The estimator subagent (`estimator_sub_agent.py`) and its system prompt (`instructions.md`) |
 | `estimate/prepare_estimate.py` | `prepare_estimate(question)`, which runs the agent and reads the table; `prepared.py` beside it is what it returns |
 | `estimate/subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
 | `models/at_a_glance_table.py` | `AtAGlanceTable`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
@@ -62,7 +62,7 @@ Each `instructions.md` is read once, when its module is imported.
 ## The subagent
 
 **Estimator.** Named `estimates_bill` in the agent's `task` call (`NAME` in
-`estimator.py`). Answers with an `AtAGlanceTable`. It fetches and reads the bill's
+`estimator_sub_agent.py`). Answers with an `AtAGlanceTable`. It fetches and reads the bill's
 text, decides which provisions change the budget from current law, works
 the amounts out for ten years and adds them up into the table's three
 periods. The arithmetic is Claude's own: nothing in the code checks it.
