@@ -27,7 +27,7 @@ def estimator_sub_agent(fetch_tool: BaseTool) -> SubAgent:
     """The subagent that predicts the At a Glance table.
 
     Args:
-        fetch_tool: The tool it fetches web pages with (see `fetch_tool`),
+        fetch_tool: The tool it fetches web pages with (a `FetchPage` as a tool),
             its only way to the web: it has no search.
 
     Returns:

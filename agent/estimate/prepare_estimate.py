@@ -26,8 +26,8 @@ def prepare_estimate(question: str, fetch_tool: BaseTool) -> Prepared:
 
     Args:
         question: What to estimate: the bill and its version.
-        fetch_tool: The tool the subagent fetches web pages with (see
-            `fetch_tool`), its only way to the web: it has no search.
+        fetch_tool: The tool the subagent fetches web pages with (a
+            `FetchPage` as a tool), its only way to the web: it has no search.
 
     Returns:
         The agent's reply and the table: the last the estimator answered

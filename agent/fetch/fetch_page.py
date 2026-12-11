@@ -1,6 +1,7 @@
 import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 import requests
 from markitdown import MarkItDown, MarkItDownException
@@ -24,6 +25,19 @@ TIMEOUT = 30
 # How much of a page Claude gets, in characters (some 50,000 tokens). The
 # judge reads the same text, so nothing reaches Claude unjudged.
 MAX_CHARS = 200_000
+
+# The name, description and arguments of the tool a `FetchPage` is given to
+# Claude as (`StructuredTool.from_function`). The arguments are a JSON schema:
+# LangChain cannot read them off a callable object's signature.
+TOOL_NAME = "web_fetch"
+TOOL_DESCRIPTION = """\
+Fetches the web page or document (HTML, PDF) at a URL and returns its text \
+as Markdown. Give the full URL, with https://."""
+TOOL_ARGS: dict[str, Any] = {
+    "type": "object",
+    "properties": {"url": {"type": "string", "description": "The page's URL."}},
+    "required": ["url"],
+}
 
 BLOCKED_TEXT = "This page is blocked. Use other sources."
 

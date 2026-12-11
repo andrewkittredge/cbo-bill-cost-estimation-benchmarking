@@ -43,8 +43,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   Only `agent.py` and `instructions.md` are at the top of `agent/`: the rest
   is in folders. `estimate/` has `prepare_estimate`, `Prepared` and
   `subagent_answers`. Also here: the model (`llm/`: `chat_model`, `LLMError`), its sign-in (`credentials/`: `client`),
-  and `fetch/` (`fetch_tool`, the subagent's only web tool, which the caller
-  makes and passes to `prepare_estimate`: there is no search, Anthropic's or
+  and `fetch/` (`FetchPage`, which the caller makes into the subagent's only web tool
+  (`StructuredTool.from_function`) and passes to `prepare_estimate`: there is no search, Anthropic's or
   any other; its page judge, the judge's
   `Leak`, and `Page`, a web page a subagent asked it for: `FetchPage` keeps
   the list of them as `pages`).
@@ -82,7 +82,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`prepare_estimate`),
   with the pages that publish CBO's estimates blocked for
   the subagent (`run_model/blocked.py`). The subagent fetches with the
-  eval's own `web_fetch` tool (`fetch_tool`, in `agent/fetch/`), which makes the
+  eval's own `web_fetch` tool (a `FetchPage`, in `agent/fetch/`), which makes the
   request from this machine (`requests`), turns the page or PDF into
   Markdown (`markitdown`), refuses the blocked sites (`may_fetch`) and
   withholds any other page that Claude Haiku finds to report CBO's estimate
@@ -194,6 +194,9 @@ writing the code by hand, and say which libraries were considered.
 Avoid closures. A callable that needs configuration is a module-level
 function with explicit parameters bound via `functools.partial`, or a small
 `@dataclass` with `__call__`.
+
+Don't write a function that only calls another function and is called from
+only one place: make the call at that place instead.
 
 Prefer `@dataclass` over `TypedDict`/dicts for structured data.
 

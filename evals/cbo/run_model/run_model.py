@@ -1,12 +1,12 @@
 import logging
 from typing import Any
 
+from langchain_core.tools import StructuredTool
 from langsmith import get_current_run_tree
 from pydantic import TypeAdapter
 
 from agent.estimate.prepare_estimate import prepare_estimate
-from agent.fetch.fetch_page import FetchPage
-from agent.fetch.fetch_tool import fetch_tool
+from agent.fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.blocked import BLOCKED
 from evals.cbo.run_model.glance_markdown import glance_markdown
@@ -50,7 +50,12 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     log.info("%s: started", case_id)
     question = inputs["question"]
     fetch = FetchPage(question, BLOCKED)
-    tool = fetch_tool(fetch)
+    tool = StructuredTool.from_function(
+        func=fetch,
+        name=TOOL_NAME,
+        description=TOOL_DESCRIPTION,
+        args_schema=TOOL_ARGS,
+    )
     prepared = prepare_estimate(question, tool)
     markdown = glance_markdown(prepared.glance)
     answer = Answer(

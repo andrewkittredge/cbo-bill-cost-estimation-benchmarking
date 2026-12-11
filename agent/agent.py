@@ -45,8 +45,8 @@ def build_deep_agent(fetch_tool: BaseTool) -> Runnable[Any, Any]:
     request to the `estimator` subagent, which cannot hand work on.
 
     Args:
-        fetch_tool: The tool the subagent fetches web pages with (see
-            `fetch_tool`), its only way to the web: it has no search.
+        fetch_tool: The tool the subagent fetches web pages with (a
+            `FetchPage` as a tool), its only way to the web: it has no search.
 
     Returns:
         The agent, to run with `invoke`. Its answer is a `Reply`;

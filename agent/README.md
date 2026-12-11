@@ -51,7 +51,7 @@ folder named for what it holds.
 | `llm/chat_model.py` | `chat_model()`, the Claude model (`model.py` beside it names it) |
 | `llm/llm_error.py` | `LLMError`, what a failed run raises |
 | `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
-| `fetch/` | `fetch_tool`, the estimator's only web tool, which the caller makes and runs itself: its `FetchPage` refuses blocked sites, withholds a page that reports CBO's estimate of the bill, and keeps the list of pages asked for |
+| `fetch/` | `FetchPage`, which the caller makes into the estimator's only web tool and runs itself: it refuses blocked sites, withholds a page that reports CBO's estimate of the bill, and keeps the list of pages asked for |
 
 The answer forms are pydantic models, all in `models/`. Each field's
 docstring is its description in the form Claude is given.
@@ -78,12 +78,15 @@ JSON, and `subagent_answers` reads it from the run's messages.
 
 ```python
 from agent.estimate.prepare_estimate import prepare_estimate
-from agent.fetch.fetch_page import FetchPage
-from agent.fetch.fetch_tool import fetch_tool
+from langchain_core.tools import StructuredTool
+
+from agent.fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 
 question = "Predict the At a Glance table of ... H.R. 3168, ..."
 fetch = FetchPage(question, blocked_domains=["cbo.gov"])
-tool = fetch_tool(fetch)
+tool = StructuredTool.from_function(
+    func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
+)
 prepared = prepare_estimate(question, tool)
 print(prepared.glance.direct_spending.ten)
 print(prepared.glance.model_dump_json(indent=2))
