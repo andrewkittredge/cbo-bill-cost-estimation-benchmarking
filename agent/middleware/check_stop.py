@@ -1,6 +1,6 @@
 from langchain_core.messages import AIMessage
 
-from agent.llm_error import LLMError
+from agent.llm.llm_error import LLMError
 
 
 def check_stop(reply: AIMessage) -> None:

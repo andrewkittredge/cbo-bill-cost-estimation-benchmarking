@@ -2,7 +2,7 @@ from typing import Any
 
 from langchain_core.tools import StructuredTool
 
-from agent.search_tools import search_tools
+from agent.tools.search_tools import search_tools
 
 
 def read(url: str) -> str:

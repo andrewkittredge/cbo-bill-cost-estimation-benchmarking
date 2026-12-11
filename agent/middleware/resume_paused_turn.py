@@ -4,8 +4,8 @@ from typing import Any
 from langchain.agents.middleware import AgentMiddleware, ModelRequest, ModelResponse
 from langchain.agents.structured_output import StructuredOutputValidationError
 
-from agent.check_stop import check_stop
-from agent.llm_error import LLMError
+from agent.llm.llm_error import LLMError
+from agent.middleware.check_stop import check_stop
 
 # How many times one turn may be resumed.
 RESUMES = 8

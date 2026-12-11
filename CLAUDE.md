@@ -40,8 +40,10 @@ question; here the formula tree is gone and the agent's answer is the table.
   and it is worked out again when the table is read back. Nothing in
   `agent/` lays the table out as a page: the eval does (`glance_markdown`).
 
-  Also here: the model (`chat_model`), its sign-in (`credentials/`: `client`), the web tools (`search_tools`),
-  `ResumePausedTurn` and `LLMError`, and `fetch/` (the fetch tool the CBO eval
+  Only `agent.py` and `instructions.md` are at the top of `agent/`: the rest
+  is in folders. `estimate/` has `prepare_estimate`, `Prepared` and
+  `subagent_answers`. Also here: the model (`llm/`: `chat_model`, `LLMError`), its sign-in (`credentials/`: `client`), the web tools (`tools/`: `search_tools`),
+  `ResumePausedTurn` (`middleware/`), and `fetch/` (the fetch tool the CBO eval
   gives the subagents in place of the API's, its page judge, the judge's
   `Leak`, and `Page`, a web page a subagent asked it for: `FetchPage` keeps
   the list of them as `pages`).

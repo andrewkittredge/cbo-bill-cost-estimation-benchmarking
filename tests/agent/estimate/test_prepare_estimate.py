@@ -6,9 +6,9 @@ import pytest
 from langchain_core.messages import AIMessageChunk
 
 from agent import agent as agent_module
-from agent.llm_error import LLMError
-from agent.prepare_estimate import prepare_estimate
-from agent.prepared import Prepared
+from agent.estimate.prepare_estimate import prepare_estimate
+from agent.estimate.prepared import Prepared
+from agent.llm.llm_error import LLMError
 from tests.fake_chat_model import FakeChatModel
 from tests.sample_glance import sample_glance
 

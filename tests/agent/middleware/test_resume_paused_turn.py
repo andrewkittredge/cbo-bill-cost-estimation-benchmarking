@@ -5,8 +5,8 @@ from langchain.agents import create_agent
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.messages import AIMessage, HumanMessage
 
-from agent.llm_error import LLMError
-from agent.resume_paused_turn import ResumePausedTurn
+from agent.llm.llm_error import LLMError
+from agent.middleware.resume_paused_turn import ResumePausedTurn
 from tests.fake_chat_model import FakeChatModel
 
 ANSWER = {"type": "object", "title": "answer", "properties": {"value": {"type": "number"}}}

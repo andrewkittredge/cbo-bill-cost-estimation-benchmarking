@@ -4,7 +4,7 @@ from typing import Any
 
 from langsmith import Client
 
-from agent.model import MODEL
+from agent.llm.model import MODEL
 from evals.cbo.dataset.example_of import NAMESPACE
 from evals.cbo.dataset.sync_dataset import DATASET
 from evals.cbo.judges.explain_deficit_difference.explain_deficit_difference import (

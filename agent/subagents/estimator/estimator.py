@@ -7,9 +7,9 @@ from langchain.agents.middleware import AgentMiddleware, ModelCallLimitMiddlewar
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.tools import BaseTool
 
+from agent.middleware.resume_paused_turn import ResumePausedTurn
 from agent.models.at_a_glance_table import AtAGlanceTable
-from agent.resume_paused_turn import ResumePausedTurn
-from agent.search_tools import search_tools
+from agent.tools.search_tools import search_tools
 
 # The subagent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")

@@ -17,9 +17,9 @@ from langchain_core.globals import set_llm_cache
 from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
 
-from agent.chat_model import chat_model
+from agent.llm.chat_model import chat_model
+from agent.middleware.resume_paused_turn import ResumePausedTurn
 from agent.models.reply import Reply
-from agent.resume_paused_turn import ResumePausedTurn
 from agent.subagents.estimator.estimator import estimator
 
 # The agent's system prompt.

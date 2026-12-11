@@ -5,7 +5,7 @@ from typing import Any
 from openevals.llm import create_llm_as_judge  # pyright: ignore[reportUnknownVariableType]
 from pydantic import validate_call
 
-from agent.chat_model import chat_model
+from agent.llm.chat_model import chat_model
 from evals.cbo.dataset.reference import Reference
 from evals.cbo.judges.compare_models.comparison_markdown import comparison_markdown
 from evals.cbo.judges.explain_deficit_difference.deficit_error import deficit_error

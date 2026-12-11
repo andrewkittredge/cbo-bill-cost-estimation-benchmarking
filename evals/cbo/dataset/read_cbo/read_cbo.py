@@ -7,8 +7,8 @@ from anthropic.types.beta import (
 )
 
 from agent.credentials.client import client
-from agent.llm_error import LLMError
-from agent.model import BETAS, FALLBACKS, MODEL
+from agent.llm.llm_error import LLMError
+from agent.llm.model import BETAS, FALLBACKS, MODEL
 from evals.cbo.dataset.read_cbo.cbo_answer import CboAnswer
 from evals.cbo.dataset.read_cbo.page_text import page_text
 from evals.cbo.dataset.reference import Reference

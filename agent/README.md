@@ -37,19 +37,19 @@ the `task` tool, which hands work to the subagent.
 
 | File | What it holds |
 |---|---|
-| `prepare_estimate.py` | `prepare_estimate(question)`, which runs the agent and reads the table; `prepared.py` is what it returns |
+| `estimate/prepare_estimate.py` | `prepare_estimate(question)`, which runs the agent and reads the table; `prepared.py` is what it returns |
 | `agent.py` | `build_deep_agent(blocked_domains)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
 | `subagents/estimator/` | The estimator subagent and its system prompt |
 | `models/at_a_glance_table.py` | `AtAGlanceTable`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
 | `models/reply.py` | `Reply`, the form of the agent's final answer |
-| `subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
-| `chat_model.py` | `chat_model()`, the Claude model (`model.py` names it) |
+| `estimate/subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
+| `llm/chat_model.py` | `chat_model()`, the Claude model (`model.py` names it) |
 | `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
-| `search_tools.py` | The web search and fetch tools, which run on Anthropic's servers |
+| `tools/search_tools.py` | The web search and fetch tools, which run on Anthropic's servers |
 | `fetch/` | A fetch tool the caller runs itself, which the CBO eval uses to keep CBO's own estimate from the subagent; its `FetchPage` keeps the list of pages asked for |
-| `resume_paused_turn.py` | `ResumePausedTurn`, which sends back a reply the API paused; `check_stop.py` reads why a reply stopped |
-| `llm_error.py` | `LLMError`, what a failed run raises |
+| `middleware/resume_paused_turn.py` | `ResumePausedTurn`, which sends back a reply the API paused; `check_stop.py` reads why a reply stopped |
+| `llm/llm_error.py` | `LLMError`, what a failed run raises |
 
 The answer forms are pydantic models, all in `models/`. Each field's
 docstring is its description in the form Claude is given.

@@ -3,7 +3,7 @@ from functools import cache
 from langchain_anthropic import ChatAnthropic
 
 from agent.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
-from agent.model import BETAS, FALLBACKS, MODEL
+from agent.llm.model import BETAS, FALLBACKS, MODEL
 
 
 @cache
