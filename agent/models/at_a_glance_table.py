@@ -1,6 +1,13 @@
+from pathlib import Path
+
 from pydantic import BaseModel, ConfigDict, computed_field
 
+from agent.models.markdown.template import template
 from agent.models.windows import Windows
+
+# The layout of the table as a page, a Jinja template beside this file.
+PATH = Path(__file__).with_name("at_a_glance_table.md.jinja")
+TEMPLATE = template(PATH)
 
 
 class AtAGlanceTable(BaseModel):
@@ -54,3 +61,12 @@ class AtAGlanceTable(BaseModel):
             five=spending.five - revenues.five,
             ten=spending.ten - revenues.ten,
         )
+
+    def markdown(self) -> str:
+        """Write the table as markdown, as CBO lays the box out.
+
+        Returns:
+            The bill and its version, the table's four rows over its three
+            periods, then the basis of the figures.
+        """
+        return TEMPLATE.render(glance=self)

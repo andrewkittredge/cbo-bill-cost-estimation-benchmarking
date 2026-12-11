@@ -6,7 +6,6 @@ requires-python = ">=3.13"
 dependencies = [
     "formula-harness-agent",
     "page-fetch",
-    "jinja2>=3.1.6",
     "langchain>=1.5.2",
     "langsmith>=0.16.2",
     "openevals>=0.2.6",

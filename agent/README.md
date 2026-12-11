@@ -37,7 +37,7 @@ given middleware here: each has only what `deepagents` gives every agent.
 
 ## Files
 
-Only the agent itself and `prepare_estimate` are at the top of the folder. Everything else is in a
+Only the agent itself and `predict_cost_estimate` are at the top of the folder. Everything else is in a
 folder named for what it holds.
 
 | File | What it holds |
@@ -45,8 +45,10 @@ folder named for what it holds.
 | `build_deep_agent.py` | `build_deep_agent(fetch_tool)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
 | `subagents/estimator/` | The estimator subagent (`estimator_sub_agent.py`) and its system prompt (`instructions.md`) |
-| `prepare_estimate.py` | `prepare_estimate(question, fetch_tool)`, the way in: it runs the agent and returns its answer, a `Reply`. The caller makes the tool: the CBO eval's is a `FetchPage`, from the repo's `fetch/` package |
+| `predict_cost_estimate.py` | `predict_cost_estimate(question, fetch_tool)`, the way in: it runs the agent and returns its answer, a `Reply`. The caller makes the tool: the CBO eval's is a `FetchPage`, from the repo's `fetch/` package |
 | `models/at_a_glance_table.py` | `AtAGlanceTable`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
+| `models/at_a_glance_table.md.jinja` | The Jinja template `AtAGlanceTable.markdown()` fills: the table as a page of markdown, as CBO lays the box out |
+| `models/markdown/` | What that template and the eval's share: `template`, which loads one, its filter `amount_text`, and `ROWS`, the table's rows and their labels |
 | `models/reply.py` | `Reply`, the form of the agent's final answer: the reply and the table |
 | `llm/chat_model.py` | `chat_model()`, the Claude model (`model.py` beside it names it) |
 | `llm/llm_error.py` | `LLMError`, what a failed run raises |
@@ -80,7 +82,7 @@ the code checks the copy against the estimator's.
 from langchain_core.tools import StructuredTool
 
 from agent.llm.chat_model import chat_model
-from agent.prepare_estimate import prepare_estimate
+from agent.predict_cost_estimate import predict_cost_estimate
 from fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 
 question = "Predict the At a Glance table of ... H.R. 3168, ..."
@@ -90,7 +92,7 @@ fetch = FetchPage(question, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
     func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
 )
-response = prepare_estimate(question, tool)
+response = predict_cost_estimate(question, tool)
 print(response.glance.direct_spending.ten)
 print(response.glance.model_dump_json(indent=2))
 ```
@@ -115,7 +117,7 @@ deficit, is worked out in code: direct spending less revenues.
   answer that does not fit its form (Claude declined, the answer was cut
   off) fails with LangChain's
   `StructuredOutputValidationError`, from the estimator or the agent;
-  otherwise the error is the API's. `prepare_estimate` raises an `LLMError`
+  otherwise the error is the API's. `predict_cost_estimate` raises an `LLMError`
   when the agent answers without having the bill estimated.
 
 ## What uses it
@@ -133,5 +135,5 @@ not in the repo's. The folder is a member of the repo's uv workspace, so
 ## Seeing a run
 
 With `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` set, each run is one
-LangSmith trace named `prepare_estimate`, with the estimator nested under
+LangSmith trace named `predict_cost_estimate`, with the estimator nested under
 it.

@@ -7,10 +7,9 @@ from langsmith import get_current_run_tree
 from pydantic import TypeAdapter
 
 from agent.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
-from agent.prepare_estimate import prepare_estimate
+from agent.predict_cost_estimate import predict_cost_estimate
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.blocked import BLOCKED
-from evals.cbo.run_model.glance_markdown import glance_markdown
 from fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 
 log = logging.getLogger(__name__)
@@ -26,7 +25,7 @@ ANSWER_ADAPTER = TypeAdapter(Answer)
 def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
     """Predict the At a Glance table for one case's bill: the eval's target.
 
-    One run of the agent (`prepare_estimate`): its estimator subagent reads
+    One run of the agent (`predict_cost_estimate`): its estimator subagent reads
     the bill and works out the table. Its only way to the web is the fetch tool made
     here: it has no search. CBO's pages are blocked for it (see blocked.py),
     and any other page that Claude Haiku (the judge made here) finds to
@@ -72,8 +71,8 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
         description=TOOL_DESCRIPTION,
         args_schema=TOOL_ARGS,
     )
-    response = prepare_estimate(question, tool)
-    markdown = glance_markdown(response.glance)
+    response = predict_cost_estimate(question, tool)
+    markdown = response.glance.markdown()
     answer = Answer(
         markdown=markdown,
         reply=response.reply,

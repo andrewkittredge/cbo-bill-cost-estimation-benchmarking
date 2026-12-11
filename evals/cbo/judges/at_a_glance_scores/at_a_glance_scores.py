@@ -2,10 +2,10 @@ from typing import Any
 
 from pydantic import validate_call
 
+from agent.models.markdown.rows import ROWS
 from agent.models.windows import Windows
 from evals.cbo.dataset.glance_row import GlanceRow
 from evals.cbo.dataset.reference import Reference
-from evals.cbo.markdown.rows import ROWS
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.failed import Failed
 

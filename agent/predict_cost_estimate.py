@@ -11,7 +11,7 @@ log = logging.getLogger(__name__)
 
 
 @traceable
-def prepare_estimate(question: str, fetch_tool: BaseTool) -> Reply:
+def predict_cost_estimate(question: str, fetch_tool: BaseTool) -> Reply:
     """Have the agent predict the At a Glance table of CBO's cost estimate of a bill.
 
     One run of the deep agent: its `estimator` subagent reads the bill,
@@ -35,10 +35,10 @@ def prepare_estimate(question: str, fetch_tool: BaseTool) -> Reply:
             subagent is not in its form: Claude declined, or it was cut off.
         anthropic.APIError: If an API call fails.
     """
-    log.info("prepare_estimate: started: %s", question)
+    log.info("predict_cost_estimate: started: %s", question)
     deep_agent = build_deep_agent(fetch_tool)
     message = HumanMessage(question)
     result = deep_agent.invoke({"messages": [message]})  # pyright: ignore[reportUnknownMemberType]
     response: Reply = result["structured_response"]
-    log.info("prepare_estimate: %s: %s", response.glance.bill, response.reply)
+    log.info("predict_cost_estimate: %s: %s", response.glance.bill, response.reply)
     return response

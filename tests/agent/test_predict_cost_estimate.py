@@ -9,7 +9,7 @@ from langchain_core.tools import StructuredTool
 
 from agent import build_deep_agent as agent_module
 from agent.models.reply import Reply
-from agent.prepare_estimate import prepare_estimate
+from agent.predict_cost_estimate import predict_cost_estimate
 from tests.fake_chat_model import FakeChatModel
 from tests.sample_glance import sample_glance
 
@@ -41,12 +41,12 @@ def read(url: str) -> str:
     return url
 
 
-def prepared_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Reply:
+def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Reply:
     """Have the agent, on the model, predict the table."""
     shared = partial(same, model)
     monkeypatch.setattr(agent_module, "chat_model", shared)
     fetch = StructuredTool.from_function(read, name="web_fetch", description="Fetch a page.")
-    return prepare_estimate(QUESTION, fetch)
+    return predict_cost_estimate(QUESTION, fetch)
 
 
 def test_the_table_is_in_the_agent_s_answer(monkeypatch: pytest.MonkeyPatch):
@@ -56,7 +56,7 @@ def test_the_table_is_in_the_agent_s_answer(monkeypatch: pytest.MonkeyPatch):
     said = {"reply": "The bill would cost $100 million.", "glance": table}
     replies = [delegation("estimates_bill", QUESTION, "call_1"), reply(table), reply(said)]
     model = FakeChatModel(responses=replies, requests=[])
-    response = prepared_by(monkeypatch, model)
+    response = predicted_by(monkeypatch, model)
     assert response == Reply(reply="The bill would cost $100 million.", glance=glance)
     _, of_estimator, _ = model.requests
     assert of_estimator[-1].content == QUESTION
@@ -67,7 +67,7 @@ def test_the_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):
     replies = [delegation("estimates_bill", QUESTION, "call_1"), reply({}, "refusal")]
     model = FakeChatModel(responses=replies, requests=[])
     with pytest.raises(StructuredOutputValidationError):
-        prepared_by(monkeypatch, model)
+        predicted_by(monkeypatch, model)
 
 
 def test_an_answer_without_a_table_is_an_error(monkeypatch: pytest.MonkeyPatch):
@@ -75,4 +75,4 @@ def test_an_answer_without_a_table_is_an_error(monkeypatch: pytest.MonkeyPatch):
     said = {"reply": "It costs about $150 million."}
     model = FakeChatModel(responses=[reply(said)], requests=[])
     with pytest.raises(StructuredOutputValidationError):
-        prepared_by(monkeypatch, model)
+        predicted_by(monkeypatch, model)

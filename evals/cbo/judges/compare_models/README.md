@@ -23,6 +23,6 @@ A run that failed gets no feedback.
 |---|---|
 | `compare_models.py` | The evaluator |
 | `comparison_markdown.py`, `comparison.md.jinja` | The side-by-side table |
-| `../../markdown/` | The template loader, its `amount` filter and the table's rows (`ROWS`) |
+| `agent/models/markdown/` (at the repo root) | The template loader, its `amount` filter and the table's rows (`ROWS`) |
 
 Its tests are in `tests/evals/cbo/judges/compare_models/`.

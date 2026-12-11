@@ -2,8 +2,8 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, Template
 
-from evals.cbo.markdown.amount_text import amount_text
-from evals.cbo.markdown.rows import ROWS
+from agent.models.markdown.amount_text import amount_text
+from agent.models.markdown.rows import ROWS
 
 
 def template(path: Path) -> Template:

@@ -30,7 +30,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   the agent nor the subagent is given middleware here: each has the file
   tools `deepagents` gives by default and no limit on its requests.
 
-  `prepare_estimate` runs the agent once (`invoke`, so nothing is streamed
+  `predict_cost_estimate` runs the agent once (`invoke`, so nothing is streamed
   and no step is logged: a run's fetches are in its LangSmith
   trace) and returns the agent's answer, a `Reply`: the reply and the `AtAGlanceTable`.
   It is the agent's own answer (the run's
@@ -38,13 +38,17 @@ question; here the formula tree is gone and the agent's answer is the table.
   and nothing checks the copy.
   The table's fourth row is a computed field of `AtAGlanceTable`, `deficit`: direct
   spending less revenues. Written out (`model_dump`), a table has it too,
-  and it is worked out again when the table is read back. Nothing in
-  `agent/` lays the table out as a page: the eval does (`glance_markdown`).
+  and it is worked out again when the table is read back. The table
+  lays itself out as a page of markdown (`AtAGlanceTable.markdown`, which
+  fills the Jinja template `at_a_glance_table.md.jinja` beside it: the bill,
+  the table, then the basis). `models/markdown/` has what that template and the
+  eval's share: `template`, which loads one, its filter `amount_text` and
+  `ROWS`, the table's rows and their labels.
 
-  Only `build_deep_agent.py`, `prepare_estimate.py` and `instructions.md` are at the top of `agent/`: the rest
+  Only `build_deep_agent.py`, `predict_cost_estimate.py` and `instructions.md` are at the top of `agent/`: the rest
   is in folders. Also here: the model (`llm/`: `chat_model`, `LLMError`), and its sign-in (`credentials/`: `client`).
   The subagent's only web tool is the one the caller passes to
-  `prepare_estimate`: there is no search, Anthropic's or any other.
+  `predict_cost_estimate`: there is no search, Anthropic's or any other.
   The deep agent and its subagents use the API's prompt caching
   (`AnthropicPromptCachingMiddleware`, which `deepagents` adds), so a request reads what the one before it sent (tools, system
   prompt, earlier turns) at a fraction of the input price.
@@ -89,7 +93,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   whose one tool is the API's web fetch allowed on cbo.gov only (cbo.gov
   refuses a download from a script here): the page is the text the fetch
   returned (`page_text`), the box is Claude's copy of it. `reference_of`
-  keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`prepare_estimate`),
+  keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`predict_cost_estimate`),
   with the pages that publish CBO's estimates blocked for
   the subagent (`run_model/blocked.py`). The subagent fetches with the
   eval's own `web_fetch` tool (a `FetchPage`, in `fetch/`), which makes the
@@ -100,8 +104,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   quotes it, say. A page refused either way is listed in the run's `pages`,
   with the kind `blocked` or `withheld`, beside the ones read (`fetched`). The subagent has no search,
   so every page it read is in `pages`. Its output (`Answer`) is the table as markdown, for reading in
-  LangSmith (`glance_markdown`, which fills the Jinja template
-  `glance.md.jinja` beside it: the bill, the table, then the basis), the
+  LangSmith (`AtAGlanceTable.markdown`), the
   reply, the `AtAGlanceTable` (with its `deficit`) and the pages the subagent asked
   to fetch.
   There are three evaluators, of which the experiment runs one,
@@ -111,7 +114,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   its feedback `at_a_glance` has no score: its comment is the two boxes side by
   side as markdown (`comparison_markdown`, which fills the Jinja template
   `comparison.md.jinja` beside it), the agent's amounts taken from its
-  `AtAGlanceTable`. `amount_text` prints an
+  `AtAGlanceTable`. `amount_text` (in `agent/models/markdown/`) prints an
   amount under half a million dollars as `*`, as CBO does. `at_a_glance_scores` gives three scores
   per row of At a Glance (`direct_spending`, `revenues`, `deficit`,
   `spending_subject_to_appropriation`), in millions of dollars over the
@@ -126,9 +129,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   (the `Reference`'s `page`). Its feedback `deficit_difference` has the gap between the
   agent's deficit and CBO's, never negative, as its score (`deficit_error`, worked out in code, not
   by Claude) and the explanation as its comment, as markdown. Its system prompt
-  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from any of them. The eval's files are in four
-  folders: `markdown/` (what the two templates share: `template`, which loads one,
-  its filter `amount_text` and `ROWS`, the table's rows and their labels), `dataset/` (the cases, the example each becomes, with its
+  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from any of them. The eval's files are in three
+  folders: `dataset/` (the cases, the example each becomes, with its
   `Reference`, the page of CBO's estimate, and `sync_dataset`), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
   the outputs of a run that failed) and `judges/`, with a folder for each evaluator, named after it
