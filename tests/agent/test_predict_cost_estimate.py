@@ -14,6 +14,7 @@ from tests.fake_chat_model import FakeChatModel
 from tests.sample_glance import sample_glance
 
 QUESTION = "Predict the At a Glance table of CBO's cost estimate of H.R. 1, Sample Act."
+BILL_TEXT = "A BILL To appropriate $100,000,000 for samples."
 
 
 def same(model: FakeChatModel) -> FakeChatModel:
@@ -36,6 +37,14 @@ def delegation(subagent: str, description: str, call_id: str) -> AIMessageChunk:
     return AIMessageChunk(content=[block], tool_calls=[call])
 
 
+def reading(path: str, call_id: str) -> AIMessageChunk:
+    """A reply that reads this file."""
+    args = {"file_path": path}
+    block = {"type": "tool_use", "name": "read_file", "id": call_id, "input": args, "index": 0}
+    call = {"name": "read_file", "args": args, "id": call_id}
+    return AIMessageChunk(content=[block], tool_calls=[call])
+
+
 def read(url: str) -> str:
     """Stands in for the fetch: the page is its own address."""
     return url
@@ -46,7 +55,7 @@ def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Reply
     shared = partial(same, model)
     monkeypatch.setattr(agent_module, "chat_model", shared)
     fetch = StructuredTool.from_function(read, name="web_fetch", description="Fetch a page.")
-    return predict_cost_estimate(QUESTION, fetch)
+    return predict_cost_estimate(QUESTION, BILL_TEXT, fetch)
 
 
 def test_the_table_is_in_the_agent_s_answer(monkeypatch: pytest.MonkeyPatch):
@@ -60,6 +69,23 @@ def test_the_table_is_in_the_agent_s_answer(monkeypatch: pytest.MonkeyPatch):
     assert response == Reply(reply="The bill would cost $100 million.", glance=glance)
     _, of_estimator, _ = model.requests
     assert of_estimator[-1].content == QUESTION
+
+
+def test_the_estimator_reads_the_bill_s_text_from_its_file(monkeypatch: pytest.MonkeyPatch):
+    """The text the caller gave is what the estimator's `read_file` returns."""
+    glance = sample_glance()
+    table = glance.model_dump()
+    said = {"reply": "The bill would cost $100 million.", "glance": table}
+    replies = [
+        delegation("estimates_bill", QUESTION, "call_1"),
+        reading("/bill.md", "call_2"),
+        reply(table),
+        reply(said),
+    ]
+    model = FakeChatModel(responses=replies, requests=[])
+    predicted_by(monkeypatch, model)
+    _, _, after_reading, _ = model.requests
+    assert BILL_TEXT in after_reading[-1].content
 
 
 def test_the_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):

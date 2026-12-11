@@ -1,6 +1,6 @@
 # agent
 
-The deep agent. Given a bill and its version, one run predicts the At a
+The deep agent. Given a bill, its version and its text, one run predicts the At a
 Glance table of the cost estimate CBO would publish for it: direct spending,
 revenues, the deficit and spending subject to appropriation, each over the
 first fiscal year, the first five and the first ten, in millions of dollars.
@@ -13,7 +13,8 @@ and runs in the caller's own process.
 1. The agent hands the request, word for word, to the **estimator** subagent
    (`estimates_bill`) through its `task` tool. The agent does no research or
    arithmetic itself.
-2. The estimator reads the bill, researches what it changes in the budget
+2. The estimator reads the bill (the file `/bill.md`, which the run starts
+   with: the text the caller gave), researches what it changes in the budget
    and answers with an `AtAGlanceTable`: the bill, its version, the first
    fiscal year, three rows and the basis of the figures. Its only way to the
    web is the `web_fetch` tool the caller passes in: it has no search, and
@@ -39,7 +40,8 @@ fetch = FetchPage(question, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
     func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
 )
-response = predict_cost_estimate(question, tool)
+bill_text = "A BILL To ..."
+response = predict_cost_estimate(question, bill_text, tool)
 print(response.reply)
 print(response.glance.markdown())
 ```
@@ -50,7 +52,7 @@ The CBO eval (`evals/cbo/run_model/run_model.py`) is its one caller.
 
 | File | What it holds |
 |---|---|
-| `predict_cost_estimate.py` | `predict_cost_estimate(question, fetch_tool)`, the way in: one run of the agent, returning its `Reply` |
+| `predict_cost_estimate.py` | `predict_cost_estimate(question, bill_text, fetch_tool)`, the way in: one run of the agent, returning its `Reply` |
 | `build_deep_agent.py` | `build_deep_agent(fetch_tool)`, which builds the agent |
 | `instructions.md` | The agent's system prompt |
 | `subagents/estimator/` | The estimator and its system prompt |

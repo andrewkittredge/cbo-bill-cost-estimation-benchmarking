@@ -1,5 +1,6 @@
 import logging
 
+from deepagents.backends.utils import create_file_data
 from langchain_core.messages import HumanMessage
 from langchain_core.tools import BaseTool
 from langsmith import traceable  # pyright: ignore[reportUnknownVariableType]
@@ -9,19 +10,25 @@ from agent.models.reply import Reply
 
 log = logging.getLogger(__name__)
 
+# The file the bill's text is put in, among the files the agent and its
+# subagent read with their file tools. The estimator's instructions.md names it.
+BILL_PATH = "/bill.md"
+
 
 @traceable
-def predict_cost_estimate(question: str, fetch_tool: BaseTool) -> Reply:
+def predict_cost_estimate(question: str, bill_text: str, fetch_tool: BaseTool) -> Reply:
     """Have the agent predict the At a Glance table of CBO's cost estimate of a bill.
 
-    One run of the deep agent: its `estimator` subagent reads the bill,
-    researches its effects on the budget and answers with the table.
+    One run of the deep agent: its `estimator` subagent reads the bill (the
+    file BILL_PATH, which the run starts with), researches its effects on
+    the budget and answers with the table.
 
     The call is one LangSmith trace when tracing is on (LANGSMITH_TRACING and
     LANGSMITH_API_KEY in the environment). With those unset nothing is traced.
 
     Args:
         question: What to estimate: the bill and its version.
+        bill_text: The text of the bill, in that version.
         fetch_tool: The tool the subagent fetches web pages with (a
             `FetchPage` as a tool), its only way to the web: it has no search.
 
@@ -38,7 +45,9 @@ def predict_cost_estimate(question: str, fetch_tool: BaseTool) -> Reply:
     log.info("predict_cost_estimate: started: %s", question)
     deep_agent = build_deep_agent(fetch_tool)
     message = HumanMessage(question)
-    result = deep_agent.invoke({"messages": [message]})  # pyright: ignore[reportUnknownMemberType]
+    bill_file = create_file_data(bill_text)
+    state = {"messages": [message], "files": {BILL_PATH: bill_file}}
+    result = deep_agent.invoke(state)  # pyright: ignore[reportUnknownMemberType]
     response: Reply = result["structured_response"]
     log.info("predict_cost_estimate: %s: %s", response.glance.bill, response.reply)
     return response

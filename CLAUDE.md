@@ -30,7 +30,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   the agent nor the subagent is given middleware here: each has the file
   tools `deepagents` gives by default and no limit on its requests.
 
-  `predict_cost_estimate` runs the agent once (`invoke`, so nothing is streamed
+  `predict_cost_estimate` is given the request and the bill's text, which it
+  puts in the file `/bill.md` (`BILL_PATH`) among the files the run starts
+  with: the subagent reads it with `read_file`. It runs the agent once (`invoke`, so nothing is streamed
   and no step is logged: a run's fetches are in its LangSmith
   trace) and returns the agent's answer, a `Reply`: the reply and the `AtAGlanceTable`.
   It is the agent's own answer (the run's
@@ -89,12 +91,18 @@ question; here the formula tree is gone and the agent's answer is the table.
 - `evals/cbo/`: an evaluation of the whole pipeline against the Congressional
   Budget Office's cost estimates, run as a LangSmith experiment
   (`python -m evals.cbo`). `dataset/cases/cases.json` holds the cases: for each, a
-  request for the At a Glance table of a cost estimate of a bill in the version CBO scored, and the
+  request for the At a Glance table of a cost estimate of a bill in the version CBO scored, where
+  the bill's text is published on govinfo.gov (`bill_url`: that version, or
+  the nearest one published) and the
   page of CBO's estimate (`cbo_url`). Each also has CBO's headline figure
   (`cbo_millions`, `period`), which the eval does not use.
   `sync_dataset` (run on its own: see Commands) makes the LangSmith dataset
   `cbo-estimate-replication` match the file (not `formula-harness-cbo`, which
-  is formula-harness's). Each example's reference output (`Reference`) is
+  is formula-harness's). Each example's inputs are the question, the
+  `bill_url` and the bill's text (`bill_text`), which `bill_text_of` reads
+  from there with one request from this machine (`requests`, then
+  `markitdown`), unless the example already holds it, so a
+  bill is fetched once. Each example's reference output (`Reference`) is
   CBO's estimate: its `cbo_url`, the whole `page` as Markdown and its At a
   Glance box, `cbo` (a `CboGlance`: the three column headings as printed and
   four rows, a `GlanceRow` each; an asterisk is 0, "not estimated" is null).
@@ -103,7 +111,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   refuses a download from a script here): the page is the text the fetch
   returned (`page_text`), the box is Claude's copy of it. `reference_of`
   keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`predict_cost_estimate`),
-  with the pages that publish CBO's estimates blocked for
+  given the example's question and bill text, with the pages that publish CBO's estimates blocked for
   the subagent (`run_model/blocked.py`). The subagent fetches with the
   eval's own `web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
   request from this machine (`requests`), turns the page or PDF into
@@ -129,8 +137,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   agent's deficit and CBO's, never negative, as its score (`deficit_error`, worked out in code, not
   by Claude) and the explanation as its comment, as markdown. Its system prompt
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in three
-  folders: `dataset/` (`sync_dataset` and four folders: `cases/`, the cases and
-  `load_cases`; `reference/`, the `Reference` with its `CboGlance`, and `reference_of`;
+  folders: `dataset/` (`sync_dataset` and five folders: `cases/`, the cases and
+  `load_cases`; `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`, and `reference_of`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
   case becomes), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
@@ -169,7 +177,8 @@ uv run pytest
 # (a repetition is the first run's replies again, from the response cache)
 uv run --env-file .env python -m evals.cbo
 
-# build the eval's LangSmith dataset from cases.json: reads CBO's estimate
+# build the eval's LangSmith dataset from cases.json: reads the bill's text
+# from govinfo.gov and CBO's estimate
 # from cbo.gov (a Claude call) for each new case: the whole page, as Markdown,
 # and its At a Glance box. Run it after changing
 # cases.json; the experiment no longer syncs the dataset itself

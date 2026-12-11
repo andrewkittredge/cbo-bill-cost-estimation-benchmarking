@@ -16,6 +16,7 @@ CASE = Case(
     id="sample",
     bill="H.R. 1, Sample Act",
     question="?",
+    bill_url="https://www.govinfo.gov/content/pkg/BILLS-119hr1ih/html/BILLS-119hr1ih.htm",
     cbo_millions=130,
     period="2027-2036",
     cbo_url=CBO_URL,

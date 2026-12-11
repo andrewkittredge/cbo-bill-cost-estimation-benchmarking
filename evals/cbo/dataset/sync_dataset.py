@@ -4,6 +4,7 @@ from typing import Any
 from langsmith import Client
 from tqdm import tqdm
 
+from evals.cbo.dataset.bill_text.bill_text_of import bill_text_of
 from evals.cbo.dataset.cases.case import Case
 from evals.cbo.dataset.cases.load_cases import load_cases
 from evals.cbo.dataset.example.example_of import NAMESPACE, example_of
@@ -13,7 +14,7 @@ from evals.cbo.dataset.reference.reference_of import reference_of
 DATASET = "cbo-estimate-replication"
 DESCRIPTION = """\
 Requests for the At a Glance table of a cost estimate of a bill, each with \
-the Congressional Budget Office's own. Synced from evals/cbo/dataset/cases/cases.json."""
+the bill's text and the Congressional Budget Office's own estimate. Synced from evals/cbo/dataset/cases/cases.json."""
 
 
 def sync_dataset(client: Client, cases: list[Case]) -> None:
@@ -23,6 +24,10 @@ def sync_dataset(client: Client, cases: list[Case]) -> None:
     changed ones and deletes the examples whose case is gone. Unchanged
     examples are left alone, so a run that changes nothing makes no new
     dataset version.
+
+    Each example's inputs are the case's question and the text of its bill,
+    read from the case's `bill_url` the first time the case is synced, or
+    when its `bill_url` changes (`bill_text_of`).
 
     Each example's reference output is CBO's estimate: the whole page, as
     the API's web fetch returned it, and its At a Glance box. Both are read
@@ -37,6 +42,10 @@ def sync_dataset(client: Client, cases: list[Case]) -> None:
     Raises:
         LLMError: If a case's estimate has to be read and could not be.
         anthropic.APIError: If an API call fails.
+        requests.RequestException: If a bill's text has to be read and the
+            request fails.
+        MarkItDownException: If a bill's text came back as something that
+            could not be read.
     """
     if client.has_dataset(dataset_name=DATASET):
         dataset = client.read_dataset(dataset_name=DATASET)
@@ -45,10 +54,12 @@ def sync_dataset(client: Client, cases: list[Case]) -> None:
     examples = client.list_examples(dataset_id=dataset.id)  # pyright: ignore[reportUnknownMemberType]
     saved = {example.id: example for example in examples}
     wanted: list[dict[str, Any]] = []
-    for case in tqdm(cases, desc="Reading CBO's estimates", unit="case"):
+    for case in tqdm(cases, desc="Reading bills and CBO's estimates", unit="case"):
         example_id = uuid.uuid5(NAMESPACE, case.id)
-        reference = reference_of(case, saved.get(example_id))
-        example = example_of(case, reference)
+        saved_example = saved.get(example_id)
+        bill_text = bill_text_of(case, saved_example)
+        reference = reference_of(case, saved_example)
+        example = example_of(case, bill_text, reference)
         wanted.append(example)
     wanted_ids = {example["id"] for example in wanted}
     new = [example for example in wanted if example["id"] not in saved]

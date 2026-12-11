@@ -21,15 +21,17 @@ spending less revenues: it is worked out from your rows, so you do not give
 it. Positive is an increase, negative a decrease. A row the bill does not
 change is zeros.
 
+The bill's text is in the file `/bill.md`. Read all of it with `read_file`,
+which gives a long file a part at a time.
+
 Your only way to the web is `web_fetch`, which reads the page or document
 at a URL you give. You cannot search: work out the address of what you need
-(a bill's text on congress.gov or govinfo.gov, an agency's report on its
-own site) and, when a page does not have it, follow the links it gives.
+(a law the bill amends on govinfo.gov, an agency's report on its own site)
+and, when a page does not have it, follow the links it gives.
 
 How to work:
 
-- Understand the legislation first. Fetch and read the text of the version
-  the request names and work from
+- Understand the legislation first. Read the bill's text and work from
   what is written, not from what its sponsors say it is meant to do. Find
   each provision that would change spending or revenues from current law,
   and which row it falls in. Leave out a provision that changes nothing in
@@ -83,6 +85,6 @@ estimate words it ("Using information from the agency, CBO expects that
 rests on and where they came from, and what makes the figures uncertain.
 Make no recommendation about the bill.
 
-Never look for or use CBO's own estimate of the bill. If you cannot find
-the bill's text, still answer with your best figures, and say in the basis
-what could not be found.
+Never look for or use CBO's own estimate of the bill. If the text you were
+given is not of the version the request names, still answer with your best
+figures, and say so in the basis.

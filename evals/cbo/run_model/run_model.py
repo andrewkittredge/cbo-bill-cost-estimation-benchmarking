@@ -31,7 +31,7 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     """Predict the At a Glance table for one case's bill: the eval's target.
 
     One run of the agent (`predict_cost_estimate`): its estimator subagent reads
-    the bill and works out the table. Its only way to the web is the fetch tool made
+    the bill, whose text the example holds, and works out the table. Its only way to the web is the fetch tool made
     here: it has no search. CBO's pages are blocked for it (see blocked.py),
     and any other page that Claude Haiku (the judge made here) finds to
     report CBO's estimate of the bill is withheld (see `FetchPage`).
@@ -41,7 +41,7 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     `run_model`.
 
     Args:
-        inputs: The example's inputs: the question.
+        inputs: The example's inputs: the question and the bill's text.
         metadata: The example's metadata, of which `case` is the case's id.
 
     Returns:
@@ -59,6 +59,7 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
         run.name = case_id
     log.info("%s: started", case_id)
     question = inputs["question"]
+    bill_text = inputs["bill_text"]
     # The judge's replies are kept out of the agent's stream (the tag), which
     # would otherwise take them for the replies of the subagent that fetched.
     judge = SharedClientChatAnthropic(
@@ -76,7 +77,7 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
         description=TOOL_DESCRIPTION,
         args_schema=TOOL_ARGS,
     )
-    response = predict_cost_estimate(question, tool)
+    response = predict_cost_estimate(question, bill_text, tool)
     markdown = response.glance.markdown()
     answer = Answer(
         markdown=markdown,

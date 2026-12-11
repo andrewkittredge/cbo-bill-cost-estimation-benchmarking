@@ -12,6 +12,9 @@ class Case:
     # What the agent is asked: the At a Glance table of a cost estimate of
     # the bill, in the version CBO scored.
     question: str
+    # Where the bill's text is published, on govinfo.gov: the version CBO
+    # scored, or the nearest one published.
+    bill_url: str
     # CBO's headline figure in millions of dollars: positive for a cost
     # (more spending or less revenue), negative for a saving. The eval does
     # not use it: the evaluator reads CBO's figures from the estimate itself.
