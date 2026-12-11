@@ -36,15 +36,16 @@ given middleware here: each has only what `deepagents` gives every agent.
 
 ## Files
 
-Only the agent itself is at the top of the folder. Everything else is in a
+Only the agent itself and `prepare_estimate` are at the top of the folder. Everything else is in a
 folder named for what it holds.
 
 | File | What it holds |
 |---|---|
-| `agent.py` | `build_deep_agent(fetch_tool)`, which builds the deep agent |
+| `build_deep_agent.py` | `build_deep_agent(fetch_tool)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
 | `subagents/estimator/` | The estimator subagent (`estimator_sub_agent.py`) and its system prompt (`instructions.md`) |
-| `estimate/prepare_estimate.py` | `prepare_estimate(question)`, which runs the agent and reads the table; `prepared.py` beside it is what it returns |
+| `prepare_estimate.py` | `prepare_estimate(question, fetch_tool)`, the way in: it runs the agent and reads the table |
+| `estimate/prepared.py` | `Prepared`, what `prepare_estimate` returns |
 | `estimate/subagent_answers.py` | `subagent_answers`, which reads a subagent's answers from the run's messages |
 | `models/at_a_glance_table.py` | `AtAGlanceTable`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
 | `models/reply.py` | `Reply`, the form of the agent's final answer |
@@ -107,7 +108,7 @@ deficit, is worked out in code: direct spending less revenues.
 - **Files.** The agent and the estimator have the file tools `deepagents`
   gives by default.
 - **General-purpose subagent.** `deepagents` adds one by default. It is
-  switched off in `agent.py`, so work can only go to the estimator.
+  switched off in `build_deep_agent.py`, so work can only go to the estimator.
 - **Failures.** If the estimator's run fails, the whole run fails. An
   answer that does not fit its form (Claude declined, the answer was cut
   off) fails with LangChain's

@@ -4,7 +4,7 @@ from langchain_core.messages import HumanMessage
 from langchain_core.tools import BaseTool
 from langsmith import traceable  # pyright: ignore[reportUnknownVariableType]
 
-from agent.agent import build_deep_agent
+from agent.build_deep_agent import build_deep_agent
 from agent.estimate.prepared import Prepared
 from agent.estimate.subagent_answers import subagent_answers
 from agent.llm.llm_error import LLMError

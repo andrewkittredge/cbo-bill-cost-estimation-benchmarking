@@ -7,10 +7,10 @@ from langchain.agents.structured_output import StructuredOutputValidationError
 from langchain_core.messages import AIMessageChunk
 from langchain_core.tools import StructuredTool
 
-from agent import agent as agent_module
-from agent.estimate.prepare_estimate import prepare_estimate
+from agent import build_deep_agent as agent_module
 from agent.estimate.prepared import Prepared
 from agent.llm.llm_error import LLMError
+from agent.prepare_estimate import prepare_estimate
 from tests.fake_chat_model import FakeChatModel
 from tests.sample_glance import sample_glance
 

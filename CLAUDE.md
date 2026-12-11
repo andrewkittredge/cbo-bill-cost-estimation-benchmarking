@@ -14,7 +14,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   deployed there. It has its own `pyproject.toml`, which lists the
   libraries it imports: it is a member of the repo's uv workspace (one
   `uv.lock`, one environment), and the root project depends on it. It is not built
-  or installed: the code is imported from the repo root. `agent.py` exports `build_deep_agent`, which builds it, and
+  or installed: the code is imported from the repo root. `build_deep_agent.py` has `build_deep_agent`, which builds it, and
   `instructions.md` is its system prompt. The agent does none of the work
   itself: through its `task` tool it hands the request to the estimator
   subagent (named `estimates_bill`), which reads the bill, researches its
@@ -40,8 +40,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   and it is worked out again when the table is read back. Nothing in
   `agent/` lays the table out as a page: the eval does (`glance_markdown`).
 
-  Only `agent.py` and `instructions.md` are at the top of `agent/`: the rest
-  is in folders. `estimate/` has `prepare_estimate`, `Prepared` and
+  Only `build_deep_agent.py`, `prepare_estimate.py` and `instructions.md` are at the top of `agent/`: the rest
+  is in folders. `estimate/` has `Prepared` and
   `subagent_answers`. Also here: the model (`llm/`: `chat_model`, `LLMError`), its sign-in (`credentials/`: `client`),
   and `fetch/` (`FetchPage`, which the caller makes into the subagent's only web tool
   (`StructuredTool.from_function`) and passes to `prepare_estimate`: there is no search, Anthropic's or
@@ -51,7 +51,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   The deep agent and its subagents use the API's prompt caching
   (`AnthropicPromptCachingMiddleware`, which `deepagents` adds), so a request reads what the one before it sent (tools, system
   prompt, earlier turns) at a fraction of the input price.
-  Apart from that, `agent/agent.py`, when imported, makes the file
+  Apart from that, `agent/build_deep_agent.py`, when imported, makes the file
   `formula-harness-responses.db` in the machine's temporary folder LangChain's
   global cache (`set_llm_cache`, a `SQLiteCache`): every reply of every chat
   model in the process is kept in it, and a request the same as an earlier
@@ -130,7 +130,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   they cover (`agent/` and `evals/cbo/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
-  off the response cache `agent/agent.py` sets. The helpers they share sit
+  off the response cache `agent/build_deep_agent.py` sets. The helpers they share sit
   at the top of `tests/`: `sample_glance` (a table with a figure in every row), `sample_answer`, `sample_cbo` and `sample_reference`.
 
 ## Commands
