@@ -40,9 +40,9 @@ def prepare_estimate(question: str, fetch_tool: BaseTool) -> Prepared:
         ValidationError: If the subagent's answer is not in its form.
     """
     log.info("prepare_estimate: started: %s", question)
-    preparing = build_deep_agent(fetch_tool)
+    deep_agent = build_deep_agent(fetch_tool)
     message = HumanMessage(question)
-    ended = preparing.invoke({"messages": [message]})
+    ended = deep_agent.invoke({"messages": [message]})  # pyright: ignore[reportUnknownMemberType]
     answers = subagent_answers(ended["messages"], estimator_sub_agent.NAME)
     if not answers:
         raise LLMError("The agent did not have the bill estimated.")

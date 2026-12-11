@@ -11,8 +11,8 @@ from deepagents import (
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_community.cache import SQLiteCache
 from langchain_core.globals import set_llm_cache
-from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
+from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
 from agent.llm.chat_model import chat_model
 from agent.models.reply import Reply
@@ -38,7 +38,9 @@ cache = SQLiteCache(str(CACHE_PATH))
 set_llm_cache(cache)
 
 
-def build_deep_agent(fetch_tool: BaseTool) -> Runnable[Any, Any]:
+def build_deep_agent(
+    fetch_tool: BaseTool,
+) -> CompiledStateGraph[Any, Any, Any, Any]:
     """The agent that predicts the At a Glance table of CBO's cost estimate of a bill.
 
     It is a deep agent that does none of the work itself: it hands the
@@ -54,9 +56,11 @@ def build_deep_agent(fetch_tool: BaseTool) -> Runnable[Any, Any]:
         reads from the run's messages.
     """
     bill_estimator = estimator_sub_agent(fetch_tool)
-    return create_deep_agent(  # pyright: ignore[reportUnknownVariableType]
-        model=chat_model(),
+    model = chat_model()
+    agent: CompiledStateGraph[Any, Any, Any, Any] = create_deep_agent(
+        model=model,
         system_prompt=INSTRUCTIONS,
         response_format=ProviderStrategy(Reply),
         subagents=[bill_estimator],
     )
+    return agent
