@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
-from evals.cbo.dataset.glance_row import GlanceRow
+from evals.cbo.dataset.reference.glance_row import GlanceRow
 
 
 class CboGlance(BaseModel):

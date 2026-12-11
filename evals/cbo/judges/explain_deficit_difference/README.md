@@ -1,7 +1,7 @@
 # explain_deficit_difference
 
-One of the eval's three evaluators (the others are `compare_models` and
-`at_a_glance_scores`, in the folders beside this one). It has Claude explain
+One of the eval's two evaluators (the other is
+`at_a_glance_scores`, in the folder beside this one). It has Claude explain
 why the agent's change in the deficit differs from CBO's: the row "Increase
 or Decrease (-) in the Deficit" of At a Glance, over the longest period CBO
 gives, which `at_a_glance_scores` scores as `deficit_error`. It is the only
@@ -34,7 +34,7 @@ A run that failed gets no feedback.
   side put under it what the other counted as direct spending or revenues.
 
 - Claude is sent the agent's table with its basis (the run's `markdown`),
-  the two tables side by side (as in `at_a_glance`) and the page of CBO's
+  the two tables side by side (`comparison_markdown`) and the page of CBO's
   estimate (the reference output's `page`). It sees none of the pages the
   agent fetched.
 - It is told to use only those, and to say a difference is unexplained when

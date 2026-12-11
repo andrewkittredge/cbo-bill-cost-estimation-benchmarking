@@ -8,7 +8,7 @@ from anthropic.types.beta import (
 
 from evals.cbo.dataset.read_cbo.cbo_answer import CboAnswer
 from evals.cbo.dataset.read_cbo.page_text import page_text
-from evals.cbo.dataset.reference import Reference
+from evals.cbo.dataset.reference.reference import Reference
 from llm.credentials.client import client
 from llm.llm_error import LLMError
 from llm.model import BETAS, FALLBACKS, MODEL

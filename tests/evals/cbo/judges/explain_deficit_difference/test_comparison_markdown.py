@@ -1,6 +1,8 @@
 import re
 
-from evals.cbo.judges.compare_models.comparison_markdown import comparison_markdown
+from evals.cbo.judges.explain_deficit_difference.comparison_markdown import (
+    comparison_markdown,
+)
 from tests.sample_cbo import sample_cbo
 from tests.sample_glance import sample_glance
 

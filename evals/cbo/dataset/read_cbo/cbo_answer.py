@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict
 
-from evals.cbo.dataset.cbo_glance import CboGlance
+from evals.cbo.dataset.reference.cbo_glance import CboGlance
 
 
 class CboAnswer(BaseModel):

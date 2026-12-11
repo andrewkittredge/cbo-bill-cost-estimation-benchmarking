@@ -1,6 +1,6 @@
 import pytest
 
-from evals.cbo.dataset.glance_row import GlanceRow
+from evals.cbo.dataset.reference.glance_row import GlanceRow
 from evals.cbo.judges.explain_deficit_difference.deficit_error import deficit_error
 from tests.sample_cbo import sample_cbo
 from tests.sample_glance import sample_glance

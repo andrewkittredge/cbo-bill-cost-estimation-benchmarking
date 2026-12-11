@@ -4,12 +4,12 @@ from unittest.mock import Mock
 import pytest
 from langsmith.schemas import Example
 
-from evals.cbo.dataset import reference_of as reference_of_module
-from evals.cbo.dataset.case import Case
-from evals.cbo.dataset.cbo_glance import CboGlance
-from evals.cbo.dataset.glance_row import GlanceRow
-from evals.cbo.dataset.reference import Reference
-from evals.cbo.dataset.reference_of import REFERENCE_ADAPTER, reference_of
+from evals.cbo.dataset.cases.case import Case
+from evals.cbo.dataset.reference import reference_of as reference_of_module
+from evals.cbo.dataset.reference.cbo_glance import CboGlance
+from evals.cbo.dataset.reference.glance_row import GlanceRow
+from evals.cbo.dataset.reference.reference import Reference
+from evals.cbo.dataset.reference.reference_of import REFERENCE_ADAPTER, reference_of
 
 CBO_URL = "https://www.cbo.gov/publication/1"
 CASE = Case(

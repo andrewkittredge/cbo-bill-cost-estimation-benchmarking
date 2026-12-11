@@ -1,6 +1,6 @@
 from pydantic.dataclasses import dataclass
 
-from evals.cbo.dataset.cbo_glance import CboGlance
+from evals.cbo.dataset.reference.cbo_glance import CboGlance
 
 
 @dataclass

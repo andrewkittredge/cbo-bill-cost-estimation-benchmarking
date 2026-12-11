@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from evals.cbo.dataset.case import Case
+from evals.cbo.dataset.cases.case import Case
 
 CASES_PATH = Path(__file__).parent / "cases.json"
 

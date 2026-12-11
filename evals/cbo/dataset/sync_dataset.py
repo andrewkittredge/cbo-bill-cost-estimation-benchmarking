@@ -4,16 +4,16 @@ from typing import Any
 from langsmith import Client
 from tqdm import tqdm
 
-from evals.cbo.dataset.case import Case
-from evals.cbo.dataset.example_of import NAMESPACE, example_of
-from evals.cbo.dataset.load_cases import load_cases
-from evals.cbo.dataset.reference_of import reference_of
-from evals.cbo.dataset.same_example import same_example
+from evals.cbo.dataset.cases.case import Case
+from evals.cbo.dataset.cases.load_cases import load_cases
+from evals.cbo.dataset.example.example_of import NAMESPACE, example_of
+from evals.cbo.dataset.example.same_example import same_example
+from evals.cbo.dataset.reference.reference_of import reference_of
 
 DATASET = "cbo-estimate-replication"
 DESCRIPTION = """\
 Requests for the At a Glance table of a cost estimate of a bill, each with \
-the Congressional Budget Office's own. Synced from evals/cbo/dataset/cases.json."""
+the Congressional Budget Office's own. Synced from evals/cbo/dataset/cases/cases.json."""
 
 
 def sync_dataset(client: Client, cases: list[Case]) -> None:

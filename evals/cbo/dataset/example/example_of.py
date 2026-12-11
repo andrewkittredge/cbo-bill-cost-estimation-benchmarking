@@ -1,9 +1,9 @@
 import uuid
 from typing import Any
 
-from evals.cbo.dataset.case import Case
-from evals.cbo.dataset.reference import Reference
-from evals.cbo.dataset.reference_of import REFERENCE_ADAPTER
+from evals.cbo.dataset.cases.case import Case
+from evals.cbo.dataset.reference.reference import Reference
+from evals.cbo.dataset.reference.reference_of import REFERENCE_ADAPTER
 
 # Example ids are derived from case ids under this namespace, so a case keeps
 # its example (and its history in LangSmith) from one sync to the next.

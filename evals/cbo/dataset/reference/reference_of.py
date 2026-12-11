@@ -1,9 +1,9 @@
 from langsmith.schemas import Example
 from pydantic import TypeAdapter
 
-from evals.cbo.dataset.case import Case
+from evals.cbo.dataset.cases.case import Case
 from evals.cbo.dataset.read_cbo.read_cbo import read_cbo
-from evals.cbo.dataset.reference import Reference
+from evals.cbo.dataset.reference.reference import Reference
 
 # Reads a reference from the dict LangSmith keeps, and writes one as it.
 REFERENCE_ADAPTER = TypeAdapter(Reference)

@@ -4,7 +4,7 @@ from typing import Any
 
 from langsmith import Client
 
-from evals.cbo.dataset.example_of import NAMESPACE
+from evals.cbo.dataset.example.example_of import NAMESPACE
 from evals.cbo.dataset.sync_dataset import DATASET
 from evals.cbo.judges.explain_deficit_difference.explain_deficit_difference import (
     explain_deficit_difference,
@@ -21,7 +21,7 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
     builds it from cases.json; this does not): has the agent prepare a cost
     estimate for each case's bill, and has Claude explain why its deficit
     differs from CBO's (`explain_deficit_difference`). That is the only evaluator
-    run: `compare_models` and `at_a_glance_scores` are not. LangSmith prints
+    run: `at_a_glance_scores` is not. LangSmith prints
     where to see the experiment.
 
     Args:

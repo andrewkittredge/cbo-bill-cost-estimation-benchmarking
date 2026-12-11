@@ -1,7 +1,7 @@
 from typing import Any
 
-from evals.cbo.dataset.reference import Reference
-from evals.cbo.dataset.reference_of import REFERENCE_ADAPTER
+from evals.cbo.dataset.reference.reference import Reference
+from evals.cbo.dataset.reference.reference_of import REFERENCE_ADAPTER
 from tests.sample_cbo import sample_cbo
 
 CBO_URL = "https://www.cbo.gov/publication/1"
