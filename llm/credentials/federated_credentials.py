@@ -2,7 +2,7 @@ import os
 
 from anthropic.lib.credentials import WorkloadIdentityCredentials
 
-from agent.credentials.aws_identity_token import aws_identity_token
+from llm.credentials.aws_identity_token import aws_identity_token
 
 
 def federated_credentials() -> WorkloadIdentityCredentials:

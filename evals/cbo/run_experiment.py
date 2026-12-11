@@ -4,7 +4,6 @@ from typing import Any
 
 from langsmith import Client
 
-from agent.llm.model import MODEL
 from evals.cbo.dataset.example_of import NAMESPACE
 from evals.cbo.dataset.sync_dataset import DATASET
 from evals.cbo.judges.explain_deficit_difference.explain_deficit_difference import (
@@ -12,6 +11,7 @@ from evals.cbo.judges.explain_deficit_difference.explain_deficit_difference impo
 )
 from evals.cbo.run_model.blocked import BLOCKED
 from evals.cbo.run_model.run_model import run_model
+from llm.model import MODEL
 
 
 def run_experiment(case_ids: list[str], repetitions: int) -> None:

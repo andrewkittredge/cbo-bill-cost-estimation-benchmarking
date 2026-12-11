@@ -11,6 +11,7 @@ resolution-markers = [
 [manifest]
 members = [
     "cbo-budget-estimation-replication",
+    "claude-llm",
     "formula-harness-agent",
     "leak-resistant-web-fetch",
 ]
@@ -303,6 +304,7 @@ name = "cbo-budget-estimation-replication"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "claude-llm" },
     { name = "formula-harness-agent" },
     { name = "langchain" },
     { name = "langgraph" },
@@ -325,6 +327,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "claude-llm", virtual = "llm" },
     { name = "formula-harness-agent", virtual = "agent" },
     { name = "langchain", specifier = ">=1.5.2" },
     { name = "langgraph", specifier = ">=1.3.0" },
@@ -543,6 +546,23 @@ wheels = [
 ]
 
 [[package]]
+name = "claude-llm"
+version = "0.1.0"
+source = { virtual = "llm" }
+dependencies = [
+    { name = "anthropic" },
+    { name = "boto3" },
+    { name = "langchain-anthropic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anthropic", specifier = ">=2.13" },
+    { name = "boto3", specifier = ">=1.44.10" },
+    { name = "langchain-anthropic", specifier = ">=1.9.0" },
+]
+
+[[package]]
 name = "click"
 version = "8.5.1"
 source = { registry = "https://pypi.org/simple" }
@@ -694,12 +714,10 @@ name = "formula-harness-agent"
 version = "0.1.0"
 source = { virtual = "agent" }
 dependencies = [
-    { name = "anthropic" },
-    { name = "boto3" },
+    { name = "claude-llm" },
     { name = "deepagents" },
     { name = "jinja2" },
     { name = "langchain" },
-    { name = "langchain-anthropic" },
     { name = "langchain-community" },
     { name = "langchain-core" },
     { name = "langgraph" },
@@ -708,12 +726,10 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "anthropic", specifier = ">=2.13" },
-    { name = "boto3", specifier = ">=1.44.10" },
+    { name = "claude-llm", virtual = "llm" },
     { name = "deepagents", specifier = ">=0.7.46" },
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "langchain", specifier = ">=1.5.2" },
-    { name = "langchain-anthropic", specifier = ">=1.9.0" },
     { name = "langchain-community", specifier = ">=0.4.2" },
     { name = "langchain-core" },
     { name = "langgraph", specifier = ">=1.3.0" },

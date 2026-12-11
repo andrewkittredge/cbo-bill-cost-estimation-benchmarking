@@ -6,7 +6,6 @@ from langgraph.constants import TAG_NOSTREAM
 from langsmith import get_current_run_tree
 from pydantic import TypeAdapter
 
-from agent.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
 from agent.predict_cost_estimate import predict_cost_estimate
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.blocked import BLOCKED
@@ -16,6 +15,7 @@ from leak_resistant_web_fetch.fetch_page import (
     TOOL_NAME,
     FetchPage,
 )
+from llm.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
 
 log = logging.getLogger(__name__)
 

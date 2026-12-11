@@ -3,7 +3,7 @@ from functools import cached_property
 import anthropic
 from langchain_anthropic import ChatAnthropic
 
-from agent.credentials.client import client
+from llm.credentials.client import client
 
 
 class SharedClientChatAnthropic(ChatAnthropic):

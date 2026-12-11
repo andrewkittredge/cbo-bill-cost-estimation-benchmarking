@@ -2,8 +2,8 @@ from functools import cache
 
 from langchain_anthropic import ChatAnthropic
 
-from agent.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
-from agent.llm.model import BETAS, FALLBACKS, MODEL
+from llm.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
+from llm.model import BETAS, FALLBACKS, MODEL
 
 
 @cache

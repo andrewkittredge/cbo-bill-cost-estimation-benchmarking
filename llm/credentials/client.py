@@ -3,7 +3,7 @@ from functools import cache
 
 import anthropic
 
-from agent.credentials.federated_credentials import federated_credentials
+from llm.credentials.federated_credentials import federated_credentials
 
 
 @cache

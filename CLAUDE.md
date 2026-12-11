@@ -46,7 +46,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `ROWS`, the table's rows and their labels.
 
   Only `build_deep_agent.py`, `predict_cost_estimate.py` and `instructions.md` are at the top of `agent/`: the rest
-  is in folders. Also here: the model (`llm/`: `chat_model`, `LLMError`), and its sign-in (`credentials/`: `client`).
+  is in folders.
   The subagent's only web tool is the one the caller passes to
   `predict_cost_estimate`: there is no search, Anthropic's or any other.
   The deep agent and its subagents use the API's prompt caching
@@ -58,11 +58,20 @@ question; here the formula tree is gone and the agent's answer is the table.
   model in the process is kept in it, and a request the same as an earlier
   one is answered from the file and not sent: the same reply every time,
   until the file is deleted. The model is LangChain's
-  `ChatAnthropic` (`chat_model`, on the SDK client from `credentials/`),
+  `ChatAnthropic` (`chat_model`, in `llm/`, on the SDK client from `llm/credentials/`),
   which records every API request under the call's LangSmith trace as an LLM
   run with the model that answered and its token counts, when
   `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` are set; with them unset
   nothing is traced.
+
+- `llm/`: a top-level package, the Claude model and its sign-in, which the
+  agent and the eval both use. Like `agent/` it has its own `pyproject.toml`
+  (the project `claude-llm`), is a member of the uv workspace, and is
+  imported from the repo root, not built or installed. It imports nothing of
+  `agent/`. `chat_model` is the chat model, `model.py` names it (`MODEL`,
+  `BETAS`, `FALLBACKS`), `LLMError` is what a failed call raises, and
+  `credentials/` has the signed-in SDK client (`client`) and
+  `SharedClientChatAnthropic`, a `ChatAnthropic` on it.
 
 - `leak_resistant_web_fetch/`: a top-level package, the web fetch tool the eval gives the
   subagent. Like `agent/` it has its own `pyproject.toml` (the project
@@ -151,10 +160,11 @@ question; here the formula tree is gone and the agent's answer is the table.
 # install / sync dependencies (pyproject.toml + uv.lock)
 uv sync
 
-# add a dependency (one that agent/ or leak_resistant_web_fetch/ imports goes in its own
-# pyproject.toml)
+# add a dependency (one that agent/, llm/ or leak_resistant_web_fetch/ imports
+# goes in its own pyproject.toml)
 uv add <package>
 uv add --package formula-harness-agent <package>
+uv add --package claude-llm <package>
 uv add --package leak-resistant-web-fetch <package>
 
 # run the unit tests (no AWS or Anthropic credentials needed)
@@ -176,7 +186,7 @@ uv run --env-file .env python -m evals.cbo.dataset.sync_dataset
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
 
-# type-check agent/, leak_resistant_web_fetch/ and evals/ (pyright strict mode: any violation fails).
+# type-check agent/, llm/, leak_resistant_web_fetch/ and evals/ (pyright strict mode: any violation fails).
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```
@@ -187,7 +197,7 @@ the Windows long-path limit.
 
 ## Credentials
 
-`client()` in `agent/credentials/client.py` signs in with workload
+`client()` in `llm/credentials/client.py` signs in with workload
 identity federation when `ANTHROPIC_FEDERATION_RULE_ID` is set: the process
 asks STS for a short-lived token naming its IAM role, and the SDK exchanges
 it with Anthropic. That is how the deployed formula-harness app signs in.

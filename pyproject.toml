@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Replicate CBO cost estimates with a deep agent, and evaluate the results."
 requires-python = ">=3.13"
 dependencies = [
+    "claude-llm",
     "formula-harness-agent",
     "leak-resistant-web-fetch",
     "langchain>=1.5.2",
@@ -13,12 +14,14 @@ dependencies = [
     "langgraph>=1.3.0",
 ]
 
-# agent/ and leak_resistant_web_fetch/ each have their own pyproject.toml, with the dependencies
-# of the deep agent and of its fetch tool.
+# agent/, llm/ and leak_resistant_web_fetch/ each have their own
+# pyproject.toml, with the dependencies of the deep agent, of the chat model
+# and of the fetch tool.
 [tool.uv.workspace]
-members = ["agent", "leak_resistant_web_fetch"]
+members = ["agent", "llm", "leak_resistant_web_fetch"]
 
 [tool.uv.sources]
+claude-llm = { workspace = true }
 formula-harness-agent = { workspace = true }
 leak-resistant-web-fetch = { workspace = true }
 
@@ -39,7 +42,7 @@ dev = [
 
 [tool.pyright]
 # Strict mode: every rule it turns on is an error, so any violation fails.
-include = ["agent", "leak_resistant_web_fetch", "evals"]
+include = ["agent", "llm", "leak_resistant_web_fetch", "evals"]
 typeCheckingMode = "strict"
 
 [tool.pytest.ini_options]

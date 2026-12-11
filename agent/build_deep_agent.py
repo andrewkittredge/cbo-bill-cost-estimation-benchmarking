@@ -14,9 +14,9 @@ from langchain_core.globals import set_llm_cache
 from langchain_core.tools import BaseTool
 from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
-from agent.llm.chat_model import chat_model
 from agent.models.reply import Reply
 from agent.subagents.estimator.estimator_sub_agent import estimator_sub_agent
+from llm.chat_model import chat_model
 
 # The agent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")

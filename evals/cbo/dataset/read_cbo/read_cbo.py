@@ -6,12 +6,12 @@ from anthropic.types.beta import (
     BetaWebFetchTool20250910Param,
 )
 
-from agent.credentials.client import client
-from agent.llm.llm_error import LLMError
-from agent.llm.model import BETAS, FALLBACKS, MODEL
 from evals.cbo.dataset.read_cbo.cbo_answer import CboAnswer
 from evals.cbo.dataset.read_cbo.page_text import page_text
 from evals.cbo.dataset.reference import Reference
+from llm.credentials.client import client
+from llm.llm_error import LLMError
+from llm.model import BETAS, FALLBACKS, MODEL
 
 # The system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")

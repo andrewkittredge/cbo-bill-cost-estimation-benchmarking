@@ -50,9 +50,6 @@ folder named for what it holds.
 | `models/at_a_glance_table.md.jinja` | The Jinja template `AtAGlanceTable.markdown()` fills: the table as a page of markdown, as CBO lays the box out |
 | `models/markdown/` | What that template and the eval's share: `template`, which loads one, its filter `amount_text`, and `ROWS`, the table's rows and their labels |
 | `models/reply.py` | `Reply`, the form of the agent's final answer: the reply and the table |
-| `llm/chat_model.py` | `chat_model()`, the Claude model (`model.py` beside it names it) |
-| `llm/llm_error.py` | `LLMError`, what a failed run raises |
-| `credentials/client.py` | `client()`, the signed-in SDK client, with `federated_credentials.py` and `aws_identity_token.py` beside it, and `shared_client_chat_anthropic.py`, which puts the model on it |
 
 The answer forms are pydantic models, all in `models/`. Each field's
 docstring is its description in the form Claude is given.
@@ -81,7 +78,7 @@ the code checks the copy against the estimator's.
 ```python
 from langchain_core.tools import StructuredTool
 
-from agent.llm.chat_model import chat_model
+from llm.chat_model import chat_model
 from agent.predict_cost_estimate import predict_cost_estimate
 from leak_resistant_web_fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 
@@ -126,7 +123,8 @@ The CBO eval (`evals/cbo/run_model/run_model.py`): one run per case.
 
 ## What it depends on
 
-Only itself and its libraries, which are listed in `pyproject.toml` here,
+The repo's `llm/` package (the Claude model, `chat_model()`, and its
+sign-in), itself and its libraries, which are listed in `pyproject.toml` here,
 not in the repo's. The folder is a member of the repo's uv workspace, so
 `uv sync` at the repo root installs them into the one environment, and
 `uv.lock` there pins them. To add one:
