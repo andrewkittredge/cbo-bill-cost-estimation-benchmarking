@@ -1,7 +1,7 @@
 from langchain_core.messages import AIMessage
 
-from fetch.leak import Leak
-from fetch.page_leak import page_leak
+from leak_resistant_web_fetch.leak import Leak
+from leak_resistant_web_fetch.page_leak import page_leak
 from tests.fake_chat_model import FakeChatModel
 
 QUESTION = "How much would H.R. 1 change direct spending?"

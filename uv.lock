@@ -12,7 +12,7 @@ resolution-markers = [
 members = [
     "cbo-budget-estimation-replication",
     "formula-harness-agent",
-    "page-fetch",
+    "leak-resistant-web-fetch",
 ]
 
 [[package]]
@@ -307,8 +307,8 @@ dependencies = [
     { name = "langchain" },
     { name = "langgraph" },
     { name = "langsmith" },
+    { name = "leak-resistant-web-fetch" },
     { name = "openevals" },
-    { name = "page-fetch" },
     { name = "tqdm" },
 ]
 
@@ -329,8 +329,8 @@ requires-dist = [
     { name = "langchain", specifier = ">=1.5.2" },
     { name = "langgraph", specifier = ">=1.3.0" },
     { name = "langsmith", specifier = ">=0.16.2" },
+    { name = "leak-resistant-web-fetch", virtual = "leak_resistant_web_fetch" },
     { name = "openevals", specifier = ">=0.2.6" },
-    { name = "page-fetch", virtual = "fetch" },
     { name = "tqdm", specifier = ">=4.70.1" },
 ]
 
@@ -1343,6 +1343,25 @@ wheels = [
 ]
 
 [[package]]
+name = "leak-resistant-web-fetch"
+version = "0.1.0"
+source = { virtual = "leak_resistant_web_fetch" }
+dependencies = [
+    { name = "langchain-core" },
+    { name = "markitdown", extra = ["pdf"] },
+    { name = "pydantic" },
+    { name = "requests" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "langchain-core" },
+    { name = "markitdown", extras = ["pdf"], specifier = ">=0.1.10" },
+    { name = "pydantic" },
+    { name = "requests", specifier = ">=2.34.2" },
+]
+
+[[package]]
 name = "magika"
 version = "1.0.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1868,25 +1887,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz", hash = "sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a", size = 355877, upload-time = "2026-11-23T21:44:11.152Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl", hash = "sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2", size = 140049, upload-time = "2026-11-23T21:44:09.531Z" },
-]
-
-[[package]]
-name = "page-fetch"
-version = "0.1.0"
-source = { virtual = "fetch" }
-dependencies = [
-    { name = "langchain-core" },
-    { name = "markitdown", extra = ["pdf"] },
-    { name = "pydantic" },
-    { name = "requests" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "langchain-core" },
-    { name = "markitdown", extras = ["pdf"], specifier = ">=0.1.10" },
-    { name = "pydantic" },
-    { name = "requests", specifier = ">=2.34.2" },
 ]
 
 [[package]]

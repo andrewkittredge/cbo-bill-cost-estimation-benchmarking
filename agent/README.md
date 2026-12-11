@@ -45,7 +45,7 @@ folder named for what it holds.
 | `build_deep_agent.py` | `build_deep_agent(fetch_tool)`, which builds the deep agent |
 | `instructions.md` | The agent's system prompt: the two steps above |
 | `subagents/estimator/` | The estimator subagent (`estimator_sub_agent.py`) and its system prompt (`instructions.md`) |
-| `predict_cost_estimate.py` | `predict_cost_estimate(question, fetch_tool)`, the way in: it runs the agent and returns its answer, a `Reply`. The caller makes the tool: the CBO eval's is a `FetchPage`, from the repo's `fetch/` package |
+| `predict_cost_estimate.py` | `predict_cost_estimate(question, fetch_tool)`, the way in: it runs the agent and returns its answer, a `Reply`. The caller makes the tool: the CBO eval's is a `FetchPage`, from the repo's `leak_resistant_web_fetch/` package |
 | `models/at_a_glance_table.py` | `AtAGlanceTable`, the form of the estimator's answer: three rows (a `Windows` each, `windows.py`), the basis, and `deficit`, a computed field |
 | `models/at_a_glance_table.md.jinja` | The Jinja template `AtAGlanceTable.markdown()` fills: the table as a page of markdown, as CBO lays the box out |
 | `models/markdown/` | What that template and the eval's share: `template`, which loads one, its filter `amount_text`, and `ROWS`, the table's rows and their labels |
@@ -83,7 +83,7 @@ from langchain_core.tools import StructuredTool
 
 from agent.llm.chat_model import chat_model
 from agent.predict_cost_estimate import predict_cost_estimate
-from fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
+from leak_resistant_web_fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 
 question = "Predict the At a Glance table of ... H.R. 3168, ..."
 # The chat model that says whether a page gives CBO's estimate away.

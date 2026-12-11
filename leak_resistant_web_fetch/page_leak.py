@@ -4,7 +4,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
 
-from fetch.leak import Leak
+from leak_resistant_web_fetch.leak import Leak
 
 INSTRUCTIONS = """\
 An analyst is estimating what a bill does to the federal budget without \

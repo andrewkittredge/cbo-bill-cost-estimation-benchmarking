@@ -6,10 +6,10 @@ import pytest
 import requests
 from langchain_core.language_models import BaseChatModel
 
-from fetch import fetch_page as module
-from fetch.fetch_page import BLOCKED_TEXT, WITHHELD_TEXT, FetchPage
-from fetch.leak import Leak
-from fetch.page import Page
+from leak_resistant_web_fetch import fetch_page as module
+from leak_resistant_web_fetch.fetch_page import BLOCKED_TEXT, WITHHELD_TEXT, FetchPage
+from leak_resistant_web_fetch.leak import Leak
+from leak_resistant_web_fetch.page import Page
 from tests.fake_chat_model import FakeChatModel
 
 QUESTION = "How much would H.R. 1 change direct spending?"

@@ -64,9 +64,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` are set; with them unset
   nothing is traced.
 
-- `fetch/`: a top-level package, the web fetch tool the eval gives the
+- `leak_resistant_web_fetch/`: a top-level package, the web fetch tool the eval gives the
   subagent. Like `agent/` it has its own `pyproject.toml` (the project
-  `page-fetch`), is a member of the uv workspace, and is imported from the
+  `leak-resistant-web-fetch`), is a member of the uv workspace, and is imported from the
   repo root, not built or installed. Nothing in `agent/` imports it, and it
   imports nothing of `agent/`: the chat model of its page judge is passed in
   (`FetchPage`'s `judge`), so the caller chooses the model and its sign-in.
@@ -96,7 +96,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`predict_cost_estimate`),
   with the pages that publish CBO's estimates blocked for
   the subagent (`run_model/blocked.py`). The subagent fetches with the
-  eval's own `web_fetch` tool (a `FetchPage`, in `fetch/`), which makes the
+  eval's own `web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
   request from this machine (`requests`), turns the page or PDF into
   Markdown (`markitdown`), refuses the blocked sites (`may_fetch`) and
   withholds any other page that Claude Haiku (the judge `run_model` makes and passes it) finds to report CBO's estimate
@@ -139,7 +139,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evals/cbo/`, laid out the same way.
 
 - `tests/`: pytest unit tests, in folders named after the packages
-  they cover (`agent/`, `fetch/` and `evals/cbo/`), one file per function
+  they cover (`agent/`, `leak_resistant_web_fetch/` and `evals/cbo/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/build_deep_agent.py` sets. The helpers they share sit
@@ -151,11 +151,11 @@ question; here the formula tree is gone and the agent's answer is the table.
 # install / sync dependencies (pyproject.toml + uv.lock)
 uv sync
 
-# add a dependency (one that agent/ or fetch/ imports goes in its own
+# add a dependency (one that agent/ or leak_resistant_web_fetch/ imports goes in its own
 # pyproject.toml)
 uv add <package>
 uv add --package formula-harness-agent <package>
-uv add --package page-fetch <package>
+uv add --package leak-resistant-web-fetch <package>
 
 # run the unit tests (no AWS or Anthropic credentials needed)
 uv run pytest
@@ -176,7 +176,7 @@ uv run --env-file .env python -m evals.cbo.dataset.sync_dataset
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
 
-# type-check agent/, fetch/ and evals/ (pyright strict mode: any violation fails).
+# type-check agent/, leak_resistant_web_fetch/ and evals/ (pyright strict mode: any violation fails).
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```

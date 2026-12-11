@@ -7,9 +7,9 @@ import requests
 from langchain_core.language_models import BaseChatModel
 from markitdown import MarkItDown, MarkItDownException
 
-from fetch.may_fetch import may_fetch
-from fetch.page import Page
-from fetch.page_leak import page_leak
+from leak_resistant_web_fetch.may_fetch import may_fetch
+from leak_resistant_web_fetch.page import Page
+from leak_resistant_web_fetch.page_leak import page_leak
 
 log = logging.getLogger(__name__)
 

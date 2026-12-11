@@ -1,6 +1,6 @@
 from functools import partial
 
-from fetch import may_fetch as module
+from leak_resistant_web_fetch import may_fetch as module
 
 BLOCKED = ["cbo.gov", "congress.gov/congressional-report"]
 may_fetch = partial(module.may_fetch, blocked_domains=BLOCKED)

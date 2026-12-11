@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from agent.models.at_a_glance_table import AtAGlanceTable
-from fetch.page import Page
+from leak_resistant_web_fetch.page import Page
 
 
 @dataclass

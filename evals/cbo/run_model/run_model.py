@@ -10,7 +10,12 @@ from agent.credentials.shared_client_chat_anthropic import SharedClientChatAnthr
 from agent.predict_cost_estimate import predict_cost_estimate
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.blocked import BLOCKED
-from fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
+from leak_resistant_web_fetch.fetch_page import (
+    TOOL_ARGS,
+    TOOL_DESCRIPTION,
+    TOOL_NAME,
+    FetchPage,
+)
 
 log = logging.getLogger(__name__)
 
