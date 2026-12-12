@@ -1,4 +1,5 @@
 import logging
+from typing import Any
 
 from langchain_core.tools import BaseTool
 from langsmith import traceable  # pyright: ignore[reportUnknownVariableType]
@@ -11,7 +12,12 @@ log = logging.getLogger(__name__)
 
 
 @traceable
-def predict_cost_estimate(question: str, bill_text: str, fetch_tool: BaseTool) -> AtAGlanceTable:
+def predict_cost_estimate(
+    question: str,
+    bill_text: str,
+    fetch_tool: BaseTool,
+    search_tool: dict[str, Any],
+) -> AtAGlanceTable:
     """Predict the At a Glance table of CBO's cost estimate of a bill.
 
     One run of the graph: its four subagents, in turn, read the bill (each
@@ -26,8 +32,11 @@ def predict_cost_estimate(question: str, bill_text: str, fetch_tool: BaseTool) -
         question: What to estimate: the bill and its version.
         bill_text: The text of the bill, in that version.
         fetch_tool: The tool the subagents that read the bill and research
-            it fetch web pages with (a `FetchPage` as a tool), their only
-            way to the web: they have no search.
+            it fetch web pages with (a `FetchPage` as a tool).
+        search_tool: The tool the subagent that researches the bill searches
+            the web with: the definition of the API's web search (its `type`
+            and `name`, and any `blocked_domains`), which Anthropic's servers
+            run.
 
     Returns:
         The table: the last subagent's answer, as it gave it.
@@ -40,7 +49,7 @@ def predict_cost_estimate(question: str, bill_text: str, fetch_tool: BaseTool) -
         anthropic.APIError: If an API call fails.
     """
     log.info("predict_cost_estimate: started: %s", question)
-    graph = build_graph(fetch_tool)
+    graph = build_graph(fetch_tool, search_tool)
     asked = EstimateState(question=question, bill_text=bill_text)
     result = graph.invoke(asked)  # pyright: ignore[reportUnknownMemberType]
     glance: AtAGlanceTable = result["glance"]

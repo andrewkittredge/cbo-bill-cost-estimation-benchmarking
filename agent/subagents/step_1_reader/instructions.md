@@ -19,7 +19,7 @@ The estimate's table, At a Glance, has three rows a provision can change:
 The bill's text is in the file `/bill.md`. Read all of it with `read_file`,
 which gives a long file a part at a time.
 
-Your only way to the web is `web_fetch`, which reads the page or document
+Your only way to the web is `leak_resistant_web_fetch`, which reads the page or document
 at a URL you give. You cannot search: work out the address of what you need
 (a law the bill amends on uscode.house.gov or govinfo.gov) and, when a page
 does not have it, follow the links it gives.

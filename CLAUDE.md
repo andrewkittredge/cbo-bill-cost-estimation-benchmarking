@@ -68,9 +68,10 @@ question; here the formula tree is gone and the agent's answer is the table.
 
   Only `build_graph.py` and `predict_cost_estimate.py` are at the top of `agent/`: the rest
   is in folders.
-  The reader's and the researcher's only web tool is the one the caller passes to
-  `predict_cost_estimate`: there is no search, Anthropic's or any other.
-  The analyst and the writer have no way to the web.
+  The reader's only web tool is the fetch tool the caller passes to
+  `predict_cost_estimate`. The researcher has it too, and the API's web
+  search (`web_search`, which Anthropic's servers run), whose definition the
+  caller also passes (`search_tool`). The analyst and the writer have no way to the web.
   The subagents use the API's prompt caching
   (`AnthropicPromptCachingMiddleware`, which `deepagents` adds), so a request reads what the one before it sent (tools, system
   prompt, earlier turns) at a fraction of the input price.
@@ -132,15 +133,15 @@ question; here the formula tree is gone and the agent's answer is the table.
   returned (`page_text`), the box is Claude's copy of it. `reference_of`
   keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`predict_cost_estimate`),
   given the example's question and bill text, with the pages that publish CBO's estimates blocked for
-  the subagents (`run_model/blocked.py`). They fetch with the
-  eval's own `web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
+  the subagents (`run_model/blocked.py`), in the researcher's web search too (its `blocked_domains`). They fetch with the
+  eval's own `leak_resistant_web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
   request from this machine (`requests`), turns the page or PDF into
   Markdown (`markitdown`), refuses the blocked sites (`may_fetch`) and
   withholds any other page that Claude Haiku (the judge `run_model` makes and passes it) finds to report CBO's estimate
   of the bill (`page_leak`, one call per page fetched): an article that
   quotes it, say. A page refused either way is listed in the run's `pages`,
-  with the kind `blocked` or `withheld`, beside the ones read (`fetched`). The subagents have no search,
-  so every page they read is in `pages`. Its output (`Answer`) is the table as markdown, for reading in
+  with the kind `blocked` or `withheld`, beside the ones read (`fetched`). What the researcher's
+  web search returned is not in `pages`, and no judge reads it: only the blocked sites are kept out of it. Its output (`Answer`) is the table as markdown, for reading in
   LangSmith (`AtAGlanceTable.markdown`), the
   `AtAGlanceTable` (with its `deficit`) and the pages the subagents asked
   to fetch.

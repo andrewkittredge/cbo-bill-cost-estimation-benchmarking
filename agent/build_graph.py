@@ -1,5 +1,6 @@
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from deepagents import (
     GeneralPurposeSubagentProfile,
@@ -39,6 +40,7 @@ set_llm_cache(cache)
 
 def build_graph(
     fetch_tool: BaseTool,
+    search_tool: dict[str, Any],
 ) -> CompiledStateGraph[EstimateState, None, EstimateState, EstimateState]:
     """The graph that predicts the At a Glance table of CBO's cost estimate of a bill.
 
@@ -54,8 +56,11 @@ def build_graph(
 
     Args:
         fetch_tool: The tool the reader and the researcher fetch web pages
-            with (a `FetchPage` as a tool), their only way to the web: they
-            have no search. The analyst and the writer have no way to it.
+            with (a `FetchPage` as a tool), the reader's only way to the web.
+            The analyst and the writer have no way to it.
+        search_tool: The tool the researcher searches the web with: the
+            definition of the API's web search, which Anthropic's servers
+            run. No other subagent has it.
 
     Returns:
         The graph, to run with `invoke` on an `EstimateState` that has the
@@ -64,7 +69,7 @@ def build_graph(
     """
     model = chat_model()
     reader = reader_sub_agent(model, fetch_tool)
-    researcher = researcher_sub_agent(model, fetch_tool)
+    researcher = researcher_sub_agent(model, fetch_tool, search_tool)
     analyst = analyst_sub_agent(model)
     writer = writer_sub_agent(model)
     reads = RunSubAgent(reader, [], "legislation")

@@ -21,6 +21,9 @@ from tests.sample_glance import sample_glance
 QUESTION = "Predict the At a Glance table of CBO's cost estimate of H.R. 1, Sample Act."
 BILL_TEXT = "A BILL To appropriate $100,000,000 for samples."
 
+# The definition of the API's web search, as a caller gives it.
+SEARCH: dict[str, Any] = {"type": "web_search_20260318", "name": "web_search"}
+
 # The answers of the first three steps' subagents.
 PROVISION = {
     "section": "Section 2, grants",
@@ -98,8 +101,8 @@ def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> AtAGl
     """Have the graph's subagents, on the model, predict the table."""
     shared = partial(same, model)
     monkeypatch.setattr(graph_module, "chat_model", shared)
-    fetch = StructuredTool.from_function(read, name="web_fetch", description="Fetch a page.")
-    return predict_cost_estimate(QUESTION, BILL_TEXT, fetch)
+    fetch = StructuredTool.from_function(read, name="leak_resistant_web_fetch", description="Fetch a page.")
+    return predict_cost_estimate(QUESTION, BILL_TEXT, fetch, SEARCH)
 
 
 def test_the_table_is_the_writer_s_answer(monkeypatch: pytest.MonkeyPatch):

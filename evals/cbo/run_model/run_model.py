@@ -23,6 +23,9 @@ log = logging.getLogger(__name__)
 # call per page and the question put to it is simple.
 JUDGE_MODEL = "claude-haiku-5-5"
 
+# The version of the API's web search the researcher is given.
+SEARCH_TYPE = "web_search_20260318"
+
 # Writes an answer as the dict LangSmith records.
 ANSWER_ADAPTER = TypeAdapter(Answer)
 
@@ -31,10 +34,11 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     """Predict the At a Glance table for one case's bill: the eval's target.
 
     One run of the agent (`predict_cost_estimate`): its subagents read
-    the bill, whose text the example holds, and work out the table. Their only way to the web is the fetch tool made
-    here: they have no search. CBO's pages are blocked for them (see blocked.py),
-    and any other page that Claude Haiku (the judge made here) finds to
-    report CBO's estimate of the bill is withheld (see `FetchPage`).
+    the bill, whose text the example holds, and work out the table. They read the web with the fetch tool made
+    here, and the researcher searches it with the API's web search. CBO's pages are blocked for both (see blocked.py),
+    and any other page fetched that Claude Haiku (the judge made here) finds to
+    report CBO's estimate of the bill is withheld (see `FetchPage`). No judge
+    reads what a search returns.
 
     The run's trace in LangSmith is named after the case, not this function.
     The name is sent when the run ends, so a run still in progress shows as
@@ -78,7 +82,12 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
         description=TOOL_DESCRIPTION,
         args_schema=TOOL_ARGS,
     )
-    glance = predict_cost_estimate(question, bill_text, tool)
+    search: dict[str, Any] = {
+        "type": SEARCH_TYPE,
+        "name": "web_search",
+        "blocked_domains": BLOCKED,
+    }
+    glance = predict_cost_estimate(question, bill_text, tool, search)
     markdown = glance.markdown()
     answer = Answer(markdown=markdown, glance=glance, pages=fetch.pages)
     log.info("%s: ended", case_id)

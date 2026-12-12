@@ -30,7 +30,7 @@ MAX_CHARS = 200_000
 # The name, description and arguments of the tool a `FetchPage` is given to
 # Claude as (`StructuredTool.from_function`). The arguments are a JSON schema:
 # LangChain cannot read them off a callable object's signature.
-TOOL_NAME = "web_fetch"
+TOOL_NAME = "leak_resistant_web_fetch"
 TOOL_DESCRIPTION = """\
 Fetches the web page or document (HTML, PDF) at a URL and returns its text \
 as Markdown. Give the full URL, with https://."""

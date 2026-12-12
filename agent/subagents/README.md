@@ -6,8 +6,8 @@ numbered in the order the graph runs them.
 
 | Folder | Step in CBO's paper | Name | Graph's node | Sent | Web | Answer |
 |---|---|---|---|---|---|---|
-| `step_1_reader/` | Understand the Legislative Language | `understands_legislation` | `reader` | the request | `web_fetch` | `Legislation` |
-| `step_2_researcher/` | Research Potential Effects | `researches_effects` | `researcher` | the request, the legislation | `web_fetch` | `Research` |
+| `step_1_reader/` | Understand the Legislative Language | `understands_legislation` | `reader` | the request | `leak_resistant_web_fetch` | `Legislation` |
+| `step_2_researcher/` | Research Potential Effects | `researches_effects` | `researcher` | the request, the legislation | `leak_resistant_web_fetch`, `web_search` | `Research` |
 | `step_3_analyst/` | Analyze and Quantify Effects | `quantifies_effects` | `analyst` | the request, the legislation, the research | none | `Effects` |
 | `step_4_writer/` | Communicate Results | `communicates_results` | `writer` | the request, the legislation, the effects | none | `AtAGlanceTable` |
 
@@ -28,14 +28,15 @@ rule of the estimator's prompt was dropped; each went to one step.
 
 | Step | From the paper | From the estimator's prompt |
 |---|---|---|
-| 1 | Study the text and how it changes current law; go by what is written, not intent, because the text governs how an agency carries it out; find the provisions that might change the budget, the less obvious ones too (conveying property that earns income, leases, loan terms), and those that change nothing | Read the bill's text; the three rows; the timing rule that sets `first_year`; no search, only `web_fetch` |
+| 1 | Study the text and how it changes current law; go by what is written, not intent, because the text governs how an agency carries it out; find the provisions that might change the budget, the less obvious ones too (conveying property that earns income, leases, loan terms), and those that change nothing | Read the bill's text; the three rows; the timing rule that sets `first_year`; no search, only `leak_resistant_web_fetch` |
 | 2 | Whom analysts ask (agencies, committee and sponsors' staff, states, industry, interest groups, think tanks, academia) and what they read (academic research, historical data, public government data) | Agency sources first, then similar programs and research; what an amount turns on in each row (caseloads, take-up, unit costs, appropriations, how fast money is spent) |
 | 3 | The factors to account for: dates of enactment and whether schedules are feasible, benefit formulas and eligibility, how states, industries and people respond, whether authority is sufficient, triggers, unintended effects; point estimates at the middle of the range | Measure against current law; year by year for ten years, then the three periods; "such sums" and the spend-out of appropriations; the 25 percent offset on fees and penalties; what CBO leaves out by convention |
 | 4 | Clear and concise; the basis gives the probable timing, data sources, key elements of the analysis and significant sources of uncertainty | The table's form; the basis worded as a cost estimate words it; no recommendation |
 
 **What the paper has that these do not.** An analyst asks people: agency
 staff, the bill's sponsors, outside experts. These subagents can only read
-what has been published, and only pages whose address they can work out.
+what has been published: the reader only pages whose address it can work
+out, the researcher also what a web search finds.
 The paper's step three also covers mandates on state, local and tribal
 governments and the private sector, which At a Glance does not show, so
 they are left out. Step four here writes the table and its basis, not a
@@ -76,18 +77,21 @@ that account. Step four does not read it: it estimates nothing. A subagent
 starts with that one file: what another wrote to its own files does not
 reach it.
 
-**The tools.** Steps one and two are given the caller's `web_fetch` tool,
-their only way to the web. Steps three and four are given no tools but the
+**The tools.** Steps one and two are given the caller's `leak_resistant_web_fetch` tool,
+step one's only way to the web. Step two is also given the caller's
+`web_search`, the API's web search, which Anthropic's servers run: it
+searches to find a page, then fetches it. Steps three and four are given no tools but the
 file tools, so the analyst works only from the bill's text and what the
 first two found. Step two is told to report only what it read on a page it
-fetched; where that falls short, step three uses its own judgment and says
+fetched, not what a search result says; where that falls short, step three uses its own judgment and says
 so in its `method`.
 
 **The code.** Each is a deep agent of its own (`create_deep_agent`): a
 name, the system prompt (the `instructions.md` beside it), its tools and
 the response format. Each is built by a function of the chat model
 (`reader_sub_agent`, `researcher_sub_agent`, `analyst_sub_agent`,
-`writer_sub_agent`); the first two take the fetch tool as well.
+`writer_sub_agent`); the first two take the fetch tool as well, and the
+researcher's the search tool.
 `../build_graph.py` builds all four on one model and gives each to a node.
 None is given middleware: each has what `deepagents` adds by default. None
 can hand work on: `../build_graph.py` turns off the general-purpose

@@ -42,9 +42,10 @@ JSON, the answers of the earlier steps it needs) and its files, of which
 The writer's table is the run's answer.
 
 The researcher and the analyst read the parts of `/bill.md` that a
-provision's account leaves unclear. The reader's and the researcher's only
-way to the web is the `web_fetch` tool the caller passes in: they have no
-search. The analyst and the writer have no way to it. No subagent can hand
+provision's account leaves unclear. The reader's only
+way to the web is the `leak_resistant_web_fetch` tool the caller passes in. The researcher
+has it too, and the `web_search` tool the caller passes in (the API's web
+search). The analyst and the writer have no way to the web. No subagent can hand
 work on.
 
 An answer reaches a later step as the JSON of what its subagent answered,
@@ -67,8 +68,9 @@ fetch = FetchPage(question, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
     func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
 )
+search = {"type": "web_search_20260318", "name": "web_search", "blocked_domains": ["cbo.gov"]}
 bill_text = "A BILL To ..."
-glance = predict_cost_estimate(question, bill_text, tool)
+glance = predict_cost_estimate(question, bill_text, tool, search)
 print(glance.markdown())
 ```
 
@@ -78,8 +80,8 @@ The CBO eval (`evals/cbo/run_model/run_model.py`) is its one caller.
 
 | File | What it holds |
 |---|---|
-| `predict_cost_estimate.py` | `predict_cost_estimate(question, bill_text, fetch_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
-| `build_graph.py` | `build_graph(fetch_tool)`, which builds the graph: the four subagents, and which answers each is sent |
+| `predict_cost_estimate.py` | `predict_cost_estimate(question, bill_text, fetch_tool, search_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
+| `build_graph.py` | `build_graph(fetch_tool, search_tool)`, which builds the graph: the four subagents, and which answers each is sent |
 | `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
 | `models/` | The answer forms (`Legislation`, `Research`, `Effects`, `AtAGlanceTable` and their parts), the graph's state (`EstimateState`) and the table's markdown template |
 

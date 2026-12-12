@@ -1,9 +1,11 @@
 # leak_resistant_web_fetch
 
 A web fetch tool for an agent that must not be shown the answer it is asked
-to work out. The CBO eval gives it to the agent's subagents as their only way
-to the web, so they cannot read the Congressional Budget Office's
-own estimate of the bill it is estimating.
+to work out. The CBO eval gives it to the agent's subagents as their way to read
+the web, so they cannot read the Congressional Budget Office's
+own estimate of the bill it is estimating. (The researcher also has the
+API's web search, which this tool does not cover: the eval blocks the same
+sites in it, and no judge reads its results.)
 
 `FetchPage` fetches a page from this machine and returns its text as
 Markdown, unless the page would give the answer away:

@@ -20,13 +20,15 @@ NAME = "researches_effects"
 def researcher_sub_agent(
     model: BaseChatModel,
     fetch_tool: BaseTool,
+    search_tool: dict[str, Any],
 ) -> CompiledStateGraph[Any, Any, Any, Any]:
     """The subagent of step two: it researches the potential effects.
 
     Args:
         model: The chat model it runs on.
-        fetch_tool: The tool it fetches web pages with (a `FetchPage` as a tool),
-            its only way to the web: it has no search.
+        fetch_tool: The tool it reads web pages with (a `FetchPage` as a tool).
+        search_tool: The tool it searches the web with: the definition of
+            the API's web search, which Anthropic's servers run.
 
     Returns:
         The subagent, a deep agent named NAME, to run with `invoke`. Its
@@ -35,7 +37,7 @@ def researcher_sub_agent(
     form = ProviderStrategy(Research)
     subagent: CompiledStateGraph[Any, Any, Any, Any] = create_deep_agent(
         model=model,
-        tools=[fetch_tool],
+        tools=[fetch_tool, search_tool],
         system_prompt=INSTRUCTIONS,
         response_format=form,
         name=NAME,
