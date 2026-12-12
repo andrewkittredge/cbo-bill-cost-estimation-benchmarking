@@ -4,11 +4,16 @@ from typing import Any
 
 import pytest
 from langchain.agents.structured_output import StructuredOutputValidationError
+from langchain_core.exceptions import ModelRefusalError
 from langchain_core.messages import AIMessageChunk
 from langchain_core.tools import StructuredTool
+from pydantic import BaseModel
 
-from agent import build_deep_agent as agent_module
-from agent.models.reply import Reply
+from agent import build_graph as graph_module
+from agent.models.at_a_glance_table import AtAGlanceTable
+from agent.models.effects import Effects
+from agent.models.legislation import Legislation
+from agent.models.research import Research
 from agent.predict_cost_estimate import predict_cost_estimate
 from tests.fake_chat_model import FakeChatModel
 from tests.sample_glance import sample_glance
@@ -50,19 +55,24 @@ def same(model: FakeChatModel) -> FakeChatModel:
     return model
 
 
-def reply(fields: dict[str, Any], stop_reason: str = "end_turn") -> AIMessageChunk:
-    """A reply of one text block, the fields as JSON, that stopped for this reason."""
+def reply(fields: dict[str, Any]) -> AIMessageChunk:
+    """A reply of one text block, the fields as JSON."""
     text = json.dumps(fields)
     block = {"type": "text", "text": text, "index": 0}
-    return AIMessageChunk(content=[block], response_metadata={"stop_reason": stop_reason})
+    return AIMessageChunk(content=[block], response_metadata={"stop_reason": "end_turn"})
 
 
-def delegation(subagent: str, description: str, call_id: str) -> AIMessageChunk:
-    """A reply of the agent that hands this to a subagent."""
-    task = {"description": description, "subagent_type": subagent}
-    block = {"type": "tool_use", "name": "task", "id": call_id, "input": task, "index": 0}
-    call = {"name": "task", "args": task, "id": call_id}
-    return AIMessageChunk(content=[block], tool_calls=[call])
+def refusal() -> AIMessageChunk:
+    """A reply Claude declined to write, as the Anthropic API reports one."""
+    metadata = {"stop_reason": "refusal", "model_provider": "anthropic"}
+    return AIMessageChunk(content=[], response_metadata=metadata)
+
+
+def answers() -> list[AIMessageChunk]:
+    """The answers of the four steps' subagents, in the order the steps run."""
+    glance = sample_glance()
+    table = glance.model_dump()
+    return [reply(LEGISLATION), reply(RESEARCH), reply(EFFECTS), reply(table)]
 
 
 def reading(path: str, call_id: str) -> AIMessageChunk:
@@ -78,66 +88,79 @@ def read(url: str) -> str:
     return url
 
 
-def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> Reply:
-    """Have the agent, on the model, predict the table."""
+def sent(name: str, answer: BaseModel) -> str:
+    """An answer as a later step is sent it: its JSON, in tags named for it."""
+    written = answer.model_dump_json(indent=2)
+    return f"<{name}>\n{written}\n</{name}>"
+
+
+def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> AtAGlanceTable:
+    """Have the graph's subagents, on the model, predict the table."""
     shared = partial(same, model)
-    monkeypatch.setattr(agent_module, "chat_model", shared)
+    monkeypatch.setattr(graph_module, "chat_model", shared)
     fetch = StructuredTool.from_function(read, name="web_fetch", description="Fetch a page.")
     return predict_cost_estimate(QUESTION, BILL_TEXT, fetch)
 
 
-def test_the_table_is_in_the_agent_s_answer(monkeypatch: pytest.MonkeyPatch):
-    """Each step's subagent is called in turn, and the table is read from the agent's answer."""
-    glance = sample_glance()
-    table = glance.model_dump()
-    said = {"reply": "The bill would cost $100 million.", "glance": table}
-    replies = [
-        delegation("understands_legislation", QUESTION, "call_1"),
-        reply(LEGISLATION),
-        delegation("researches_effects", QUESTION, "call_2"),
-        reply(RESEARCH),
-        delegation("quantifies_effects", QUESTION, "call_3"),
-        reply(EFFECTS),
-        delegation("communicates_results", QUESTION, "call_4"),
-        reply(table),
-        reply(said),
+def test_the_table_is_the_writer_s_answer(monkeypatch: pytest.MonkeyPatch):
+    """Each step's subagent is run once, and the table is the last one's answer."""
+    model = FakeChatModel(responses=answers(), requests=[])
+    glance = predicted_by(monkeypatch, model)
+    assert glance == sample_glance()
+    assert len(model.requests) == 4
+
+
+def test_each_step_is_sent_the_request_and_the_answers_it_needs(monkeypatch: pytest.MonkeyPatch):
+    """An answer goes on as the JSON of what its subagent answered, not as a model's copy."""
+    model = FakeChatModel(responses=answers(), requests=[])
+    predicted_by(monkeypatch, model)
+    answered = Legislation.model_validate(LEGISLATION)
+    legislation = sent("legislation", answered)
+    found = Research.model_validate(RESEARCH)
+    research = sent("research", found)
+    worked_out = Effects.model_validate(EFFECTS)
+    effects = sent("effects", worked_out)
+    messages = [request[-1].content for request in model.requests]
+    assert messages == [
+        QUESTION,
+        f"{QUESTION}\n\n{legislation}",
+        f"{QUESTION}\n\n{legislation}\n\n{research}",
+        f"{QUESTION}\n\n{legislation}\n\n{effects}",
     ]
-    model = FakeChatModel(responses=replies, requests=[])
-    response = predicted_by(monkeypatch, model)
-    assert response == Reply(reply="The bill would cost $100 million.", glance=glance)
-    of_subagents = model.requests[1::2]
-    sent = [request[-1].content for request in of_subagents]
-    assert sent == [QUESTION, QUESTION, QUESTION, QUESTION]
-    # The agent is handed each step's answer, to pass on to the next.
-    after_reader = model.requests[2]
-    assert json.loads(after_reader[-1].content) == LEGISLATION
 
 
 def test_the_reader_reads_the_bill_s_text_from_its_file(monkeypatch: pytest.MonkeyPatch):
     """The text the caller gave is what the reader's `read_file` returns."""
-    replies = [
-        delegation("understands_legislation", QUESTION, "call_1"),
-        reading("/bill.md", "call_2"),
-        reply({}, "refusal"),
-    ]
+    replies = [reading("/bill.md", "call_1"), *answers()]
     model = FakeChatModel(responses=replies, requests=[])
-    with pytest.raises(StructuredOutputValidationError):
-        predicted_by(monkeypatch, model)
-    _, _, after_reading = model.requests
+    predicted_by(monkeypatch, model)
+    after_reading = model.requests[1]
     assert BILL_TEXT in after_reading[-1].content
 
 
-def test_the_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):
-    """An answer Claude declined to write is not handed back as an answer."""
-    replies = [delegation("understands_legislation", QUESTION, "call_1"), reply({}, "refusal")]
+def test_a_later_step_has_the_bill_s_text_too(monkeypatch: pytest.MonkeyPatch):
+    """Every subagent starts with the file, not only the first: here the analyst reads it."""
+    legislation, research, effects, table = answers()
+    replies = [legislation, research, reading("/bill.md", "call_1"), effects, table]
+    model = FakeChatModel(responses=replies, requests=[])
+    predicted_by(monkeypatch, model)
+    after_reading = model.requests[3]
+    assert BILL_TEXT in after_reading[-1].content
+
+
+def test_a_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):
+    """A request Claude declined stops the run: the steps after it are not run."""
+    model = FakeChatModel(responses=[refusal()], requests=[])
+    with pytest.raises(ModelRefusalError):
+        predicted_by(monkeypatch, model)
+    assert len(model.requests) == 1
+
+
+def test_an_answer_not_in_its_form_stops_the_run(monkeypatch: pytest.MonkeyPatch):
+    """Research with no `missing` does not fit the researcher's form, and the analyst is not run."""
+    incomplete = {"findings": [FINDING]}
+    replies = [reply(LEGISLATION), reply(incomplete)]
     model = FakeChatModel(responses=replies, requests=[])
     with pytest.raises(StructuredOutputValidationError):
         predicted_by(monkeypatch, model)
-
-
-def test_an_answer_without_a_table_is_an_error(monkeypatch: pytest.MonkeyPatch):
-    """A reply with no table does not fit the agent's answer form."""
-    said = {"reply": "It costs about $150 million."}
-    model = FakeChatModel(responses=[reply(said)], requests=[])
-    with pytest.raises(StructuredOutputValidationError):
-        predicted_by(monkeypatch, model)
+    assert len(model.requests) == 2

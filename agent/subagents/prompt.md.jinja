@@ -1,0 +1,8 @@
+{{ state.question }}
+{%- for name in given %}
+
+
+<{{ name }}>
+{{ (state | attr(name)).model_dump_json(indent=2) }}
+</{{ name }}>
+{%- endfor %}

@@ -1,0 +1,83 @@
+import tempfile
+from pathlib import Path
+
+from deepagents import (
+    GeneralPurposeSubagentProfile,
+    HarnessProfile,
+    register_harness_profile,
+)
+from langchain_community.cache import SQLiteCache
+from langchain_core.globals import set_llm_cache
+from langchain_core.tools import BaseTool
+from langgraph.graph import START, StateGraph  # pyright: ignore[reportMissingTypeStubs]
+from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
+
+from agent.models.estimate_state import EstimateState
+from agent.subagents.run_sub_agent import RunSubAgent
+from agent.subagents.step_1_reader.reader_sub_agent import reader_sub_agent
+from agent.subagents.step_2_researcher.researcher_sub_agent import researcher_sub_agent
+from agent.subagents.step_3_analyst.analyst_sub_agent import analyst_sub_agent
+from agent.subagents.step_4_writer.writer_sub_agent import writer_sub_agent
+from llm.chat_model import chat_model
+
+# A deep agent comes with a general-purpose subagent, which it hands work to
+# through a `task` tool. The subagents of the four steps get neither: each
+# does its own step, and none can hand work on.
+no_general_purpose = GeneralPurposeSubagentProfile(enabled=False)
+profile = HarnessProfile(general_purpose_subagent=no_general_purpose)
+register_harness_profile("anthropic", profile)
+
+# Claude's replies are kept in this file, in the machine's temporary folder:
+# a request the same as an earlier one (model, settings, tools and messages)
+# is answered from it and never sent. It is LangChain's global cache, so
+# every chat model of the process uses it. Delete the file for fresh answers.
+CACHE_FOLDER = Path(tempfile.gettempdir())
+CACHE_PATH = CACHE_FOLDER / "formula-harness-responses.db"
+cache = SQLiteCache(str(CACHE_PATH))
+set_llm_cache(cache)
+
+
+def build_graph(
+    fetch_tool: BaseTool,
+) -> CompiledStateGraph[EstimateState, None, EstimateState, EstimateState]:
+    """The graph that predicts the At a Glance table of CBO's cost estimate of a bill.
+
+    Four nodes in a row, one for each step by which CBO prepares a cost
+    estimate, and no model over them: the order is fixed here. Each node
+    runs its step's subagent, a deep agent of its own, on the request and
+    the answers of the steps before it that it needs, and keeps the answer
+    in the graph's state (see `RunSubAgent`). The reader understands the
+    legislation; the researcher, sent the legislation, researches its
+    effects; the analyst, sent the legislation and the research, quantifies
+    them; the writer, sent the legislation and the effects, writes the
+    table. None of them can hand work on.
+
+    Args:
+        fetch_tool: The tool the reader and the researcher fetch web pages
+            with (a `FetchPage` as a tool), their only way to the web: they
+            have no search. The analyst and the writer have no way to it.
+
+    Returns:
+        The graph, to run with `invoke` on an `EstimateState` that has the
+        request and the bill's text. The run ends with every answer in its
+        state: the table is its `glance`, the writer's answer.
+    """
+    model = chat_model()
+    reader = reader_sub_agent(model, fetch_tool)
+    researcher = researcher_sub_agent(model, fetch_tool)
+    analyst = analyst_sub_agent(model)
+    writer = writer_sub_agent(model)
+    reads = RunSubAgent(reader, [], "legislation")
+    researches = RunSubAgent(researcher, ["legislation"], "research")
+    quantifies = RunSubAgent(analyst, ["legislation", "research"], "effects")
+    writes = RunSubAgent(writer, ["legislation", "effects"], "glance")
+    steps = [
+        ("reader", reads),
+        ("researcher", researches),
+        ("analyst", quantifies),
+        ("writer", writes),
+    ]
+    graph = StateGraph(EstimateState)
+    graph.add_sequence(steps)
+    graph.add_edge(START, "reader")
+    return graph.compile()  # pyright: ignore[reportUnknownMemberType]

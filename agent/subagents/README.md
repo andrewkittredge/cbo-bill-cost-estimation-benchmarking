@@ -1,15 +1,15 @@
 # subagents
 
-The four subagents the deep agent calls, one for each step of the process
+The four subagents the graph runs, one for each step of the process
 the Congressional Budget Office says its analysts follow. The folders are
-numbered in the order the agent calls them.
+numbered in the order the graph runs them.
 
-| Folder | Step in CBO's paper | `task` name | Web | Answer |
-|---|---|---|---|---|
-| `step_1_reader/` | Understand the Legislative Language | `understands_legislation` | `web_fetch` | `Legislation` |
-| `step_2_researcher/` | Research Potential Effects | `researches_effects` | `web_fetch` | `Research` |
-| `step_3_analyst/` | Analyze and Quantify Effects | `quantifies_effects` | none | `Effects` |
-| `step_4_writer/` | Communicate Results | `communicates_results` | none | `AtAGlanceTable` |
+| Folder | Step in CBO's paper | Name | Graph's node | Sent | Web | Answer |
+|---|---|---|---|---|---|---|
+| `step_1_reader/` | Understand the Legislative Language | `understands_legislation` | `reader` | the request | `web_fetch` | `Legislation` |
+| `step_2_researcher/` | Research Potential Effects | `researches_effects` | `researcher` | the request, the legislation | `web_fetch` | `Research` |
+| `step_3_analyst/` | Analyze and Quantify Effects | `quantifies_effects` | `analyst` | the request, the legislation, the research | none | `Effects` |
+| `step_4_writer/` | Communicate Results | `communicates_results` | `writer` | the request, the legislation, the effects | none | `AtAGlanceTable` |
 
 ## How they were built
 
@@ -41,13 +41,24 @@ governments and the private sector, which At a Glance does not show, so
 they are left out. Step four here writes the table and its basis, not a
 whole cost estimate.
 
-**How one step reaches the next.** A subagent sees only the description of
-the `task` call that started it, so the deep agent carries the answers
-forward: each description is the person's request, word for word, then the
-JSON answers of the earlier steps that step needs (see
-`../instructions.md`). Step two is sent step one's answer; step three, the
-answers of one and two; step four, the answers of one and three. Each step
-runs once for the whole bill, not once for each provision.
+**How one step reaches the next.** A LangGraph graph
+(`../build_graph.py`) runs the four in a fixed order: a node for each, and
+no model that decides whom to call. The graph's state (`EstimateState`, in
+`../models/`) holds the request, the bill's text and each step's answer
+once it is given. A node (`RunSubAgent`, in `run_sub_agent.py`) runs its
+subagent on one message (`prompt.md.jinja`): the person's request, word for
+word, then the answers of the earlier steps that step needs, each as JSON
+in tags named for it (`<legislation>`, `<research>`, `<effects>`). The JSON
+is written out in code from the answer the earlier subagent gave, so no
+figure or word of it changes on the way. Step two is sent step one's
+answer; step three, the answers of one and two; step four, the answers of
+one and three. A subagent sees nothing else of the run. Each step runs once
+for the whole bill, not once for each provision.
+
+An earlier version had a deep agent over the four, which called each
+through its `task` tool and typed the answers of earlier steps into the
+next one's description. The graph replaced it: the order never varied, and
+nothing checked its copies.
 
 **The answer forms.** Each subagent answers in a pydantic model
 (`../models/`), given to it as its response format
@@ -56,32 +67,32 @@ description Claude sees of each field is the field's docstring. A
 provision's `row` is a `Row`, or null when it would not change the budget;
 a provision that changes two rows is listed twice.
 
-**The bill's text.** The caller gives the text, and
-`predict_cost_estimate` puts it in the file `/bill.md` among the files the
-run starts with, which every subagent has (`read_file` is one of the file
-tools `deepagents` gives each). Step one reads all of it, so it no longer
-fetches the bill. Steps two and three read the parts a provision's account
-leaves unclear, and step three goes by the text over that account. Step
-four does not read it: it estimates nothing.
+**The bill's text.** The caller gives the text, and each node puts it in
+the file `/bill.md` among the files its subagent starts with (`read_file`
+is one of the file tools `deepagents` gives each). Step one reads all of
+it, so it no longer fetches the bill. Steps two and three read the parts a
+provision's account leaves unclear, and step three goes by the text over
+that account. Step four does not read it: it estimates nothing. A subagent
+starts with that one file: what another wrote to its own files does not
+reach it.
 
 **The tools.** Steps one and two are given the caller's `web_fetch` tool,
-their only way to the web. Steps three and four are given no tools
-(`tools=[]`; left out, a subagent would take the agent's), so the analyst
-works only from the bill's text and what the first two found. Step two is told to report only
-what it read on a page it fetched; where that falls short, step three uses
-its own judgment and says so in its `method`.
+their only way to the web. Steps three and four are given no tools but the
+file tools, so the analyst works only from the bill's text and what the
+first two found. Step two is told to report only what it read on a page it
+fetched; where that falls short, step three uses its own judgment and says
+so in its `method`.
 
-**The code.** Each is a `deepagents` `SubAgent`: a name, the description the
-agent reads when choosing whom to call, the system prompt (the
-`instructions.md` beside it) and the response format. The first two are
-functions of the fetch tool (`reader_sub_agent`, `researcher_sub_agent`);
-the last two need nothing, so they are constants (`ANALYST_SUB_AGENT`,
-`WRITER_SUB_AGENT`). `../build_deep_agent.py` passes all four to
-`create_deep_agent`. None is given a model or middleware: each takes the
-agent's model and what `deepagents` adds by default, and none can hand work
-on.
+**The code.** Each is a deep agent of its own (`create_deep_agent`): a
+name, the system prompt (the `instructions.md` beside it), its tools and
+the response format. Each is built by a function of the chat model
+(`reader_sub_agent`, `researcher_sub_agent`, `analyst_sub_agent`,
+`writer_sub_agent`); the first two take the fetch tool as well.
+`../build_graph.py` builds all four on one model and gives each to a node.
+None is given middleware: each has what `deepagents` adds by default. None
+can hand work on: `../build_graph.py` turns off the general-purpose
+subagent a deep agent would otherwise have, and with it the `task` tool.
 
 ## What is not checked
 
-Nothing in the code checks a step's arithmetic, or the agent's copy of one
-step's answer into the next step's description.
+Nothing in the code checks a step's arithmetic.

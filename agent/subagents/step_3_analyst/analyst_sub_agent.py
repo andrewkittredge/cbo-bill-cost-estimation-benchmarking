@@ -1,7 +1,10 @@
 from pathlib import Path
+from typing import Any
 
-from deepagents import SubAgent
+from deepagents import create_deep_agent  # pyright: ignore[reportUnknownVariableType]
 from langchain.agents.structured_output import ProviderStrategy
+from langchain_core.language_models import BaseChatModel
+from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
 from agent.models.effects import Effects
 
@@ -9,27 +12,27 @@ from agent.models.effects import Effects
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 
-DESCRIPTION = """\
-Step three of a cost estimate: works out, from the provisions step one \
-found and the research of step two, the effect of each provision on its \
-row of At a Glance over the first fiscal year, the first five and the first \
-ten, with how it was worked out. Give it the person's request, word for \
-word, then the answers of understands_legislation and researches_effects, \
-copied exactly: it sees nothing else of this conversation, and it cannot \
-read the web.\
-"""
-
-# The subagent's name, which the agent calls it by (see the agent's
-# instructions.md).
+# The subagent's name, which its runs have in a trace.
 NAME = "quantifies_effects"
 
 
-# The subagent of step three: it analyzes and quantifies the effects. It has no way to
-# the web, and its answer is an `Effects`.
-ANALYST_SUB_AGENT = SubAgent(
-    name=NAME,
-    description=DESCRIPTION,
-    system_prompt=INSTRUCTIONS,
-    tools=[],
-    response_format=ProviderStrategy(Effects),
-)
+def analyst_sub_agent(model: BaseChatModel) -> CompiledStateGraph[Any, Any, Any, Any]:
+    """The subagent of step three: it analyzes and quantifies the effects.
+
+    It has no way to the web: it is given no tool but the file tools.
+
+    Args:
+        model: The chat model it runs on.
+
+    Returns:
+        The subagent, a deep agent named NAME, to run with `invoke`. Its
+        answer (the run's `structured_response`) is an `Effects`.
+    """
+    form = ProviderStrategy(Effects)
+    subagent: CompiledStateGraph[Any, Any, Any, Any] = create_deep_agent(
+        model=model,
+        system_prompt=INSTRUCTIONS,
+        response_format=form,
+        name=NAME,
+    )
+    return subagent

@@ -1,8 +1,11 @@
 from pathlib import Path
+from typing import Any
 
-from deepagents import SubAgent
+from deepagents import create_deep_agent  # pyright: ignore[reportUnknownVariableType]
 from langchain.agents.structured_output import ProviderStrategy
+from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
+from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
 from agent.models.research import Research
 
@@ -10,35 +13,31 @@ from agent.models.research import Research
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 
-DESCRIPTION = """\
-Step two of a cost estimate: researches, on the web, the effects on the \
-budget of the provisions step one found, and answers with the figures and \
-facts found, each with its source, and what could not be found. Give it \
-the person's request, word for word, then the answer of \
-understands_legislation, copied exactly: it sees nothing else of this \
-conversation.\
-"""
-
-# The subagent's name, which the agent calls it by (see the agent's
-# instructions.md).
+# The subagent's name, which its runs have in a trace.
 NAME = "researches_effects"
 
 
-def researcher_sub_agent(fetch_tool: BaseTool) -> SubAgent:
+def researcher_sub_agent(
+    model: BaseChatModel,
+    fetch_tool: BaseTool,
+) -> CompiledStateGraph[Any, Any, Any, Any]:
     """The subagent of step two: it researches the potential effects.
 
     Args:
+        model: The chat model it runs on.
         fetch_tool: The tool it fetches web pages with (a `FetchPage` as a tool),
             its only way to the web: it has no search.
 
     Returns:
-        The subagent, named NAME, for `create_deep_agent`. Its answer is
-        a `Research`.
+        The subagent, a deep agent named NAME, to run with `invoke`. Its
+        answer (the run's `structured_response`) is a `Research`.
     """
-    return SubAgent(
-        name=NAME,
-        description=DESCRIPTION,
-        system_prompt=INSTRUCTIONS,
+    form = ProviderStrategy(Research)
+    subagent: CompiledStateGraph[Any, Any, Any, Any] = create_deep_agent(
+        model=model,
         tools=[fetch_tool],
-        response_format=ProviderStrategy(Research),
+        system_prompt=INSTRUCTIONS,
+        response_format=form,
+        name=NAME,
     )
+    return subagent

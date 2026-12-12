@@ -12,5 +12,5 @@ def sample_answer() -> dict[str, Any]:
     """What `run_model` returns for the sample table: the dict LangSmith passes an evaluator."""
     glance = sample_glance()
     markdown = glance.markdown()
-    answer = Answer(markdown=markdown, reply="", glance=glance, pages=[])
+    answer = Answer(markdown=markdown, glance=glance, pages=[])
     return ANSWER_ADAPTER.dump_python(answer)

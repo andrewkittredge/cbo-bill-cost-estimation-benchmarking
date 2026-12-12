@@ -1,7 +1,10 @@
 from pathlib import Path
+from typing import Any
 
-from deepagents import SubAgent
+from deepagents import create_deep_agent  # pyright: ignore[reportUnknownVariableType]
 from langchain.agents.structured_output import ProviderStrategy
+from langchain_core.language_models import BaseChatModel
+from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
 from agent.models.at_a_glance_table import AtAGlanceTable
 
@@ -9,27 +12,27 @@ from agent.models.at_a_glance_table import AtAGlanceTable
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 
-DESCRIPTION = """\
-Step four of a cost estimate: writes the At a Glance table from the effects \
-step three worked out: direct spending, revenues and spending subject to \
-appropriation, each over the first fiscal year, the first five and the \
-first ten, with the basis of the figures. Give it the person's request, \
-word for word, then the answers of understands_legislation and \
-quantifies_effects, copied exactly: it sees nothing else of this \
-conversation, and it cannot read the web.\
-"""
-
-# The subagent's name, which the agent calls it by (see the agent's
-# instructions.md).
+# The subagent's name, which its runs have in a trace.
 NAME = "communicates_results"
 
 
-# The subagent of step four: it communicates the results. It has no way to
-# the web, and its answer is an `AtAGlanceTable`.
-WRITER_SUB_AGENT = SubAgent(
-    name=NAME,
-    description=DESCRIPTION,
-    system_prompt=INSTRUCTIONS,
-    tools=[],
-    response_format=ProviderStrategy(AtAGlanceTable),
-)
+def writer_sub_agent(model: BaseChatModel) -> CompiledStateGraph[Any, Any, Any, Any]:
+    """The subagent of step four: it communicates the results.
+
+    It has no way to the web: it is given no tool but the file tools.
+
+    Args:
+        model: The chat model it runs on.
+
+    Returns:
+        The subagent, a deep agent named NAME, to run with `invoke`. Its
+        answer (the run's `structured_response`) is an `AtAGlanceTable`.
+    """
+    form = ProviderStrategy(AtAGlanceTable)
+    subagent: CompiledStateGraph[Any, Any, Any, Any] = create_deep_agent(
+        model=model,
+        system_prompt=INSTRUCTIONS,
+        response_format=form,
+        name=NAME,
+    )
+    return subagent

@@ -11,8 +11,6 @@ class Answer:
     # The table as markdown, with the basis of its figures: the same as
     # `glance`, for reading in LangSmith.
     markdown: str
-    # The agent's reply.
-    reply: str
     # The predicted At a Glance table, with the deficit's row worked out
     # from the others.
     glance: AtAGlanceTable

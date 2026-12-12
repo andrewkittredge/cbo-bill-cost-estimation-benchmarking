@@ -48,10 +48,11 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
         The `Answer`, as the dict LangSmith records as the run's outputs.
 
     Raises:
-        LLMError: If Claude declines or an answer is cut off. LangSmith
+        ModelRefusalError: If Claude declines to answer a subagent. LangSmith
             records the run as failed, and the evaluator gives it no feedback.
+        StructuredOutputValidationError: If a subagent's answer is not in
+            its form: it was cut off, say.
         anthropic.APIError: If an API call fails.
-        ValidationError: If the subagent's answer is not in its form.
     """
     case_id = metadata["case"]
     run = get_current_run_tree()
@@ -77,13 +78,8 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
         description=TOOL_DESCRIPTION,
         args_schema=TOOL_ARGS,
     )
-    response = predict_cost_estimate(question, bill_text, tool)
-    markdown = response.glance.markdown()
-    answer = Answer(
-        markdown=markdown,
-        reply=response.reply,
-        glance=response.glance,
-        pages=fetch.pages,
-    )
-    log.info("%s: ended: %s", case_id, response.reply)
+    glance = predict_cost_estimate(question, bill_text, tool)
+    markdown = glance.markdown()
+    answer = Answer(markdown=markdown, glance=glance, pages=fetch.pages)
+    log.info("%s: ended", case_id)
     return ANSWER_ADAPTER.dump_python(answer)

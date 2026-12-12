@@ -1,21 +1,25 @@
 # agent
 
-The deep agent. Given a bill, its version and its text, one run predicts the At a
+The agent. Given a bill, its version and its text, one run predicts the At a
 Glance table of the cost estimate CBO would publish for it: direct spending,
 revenues, the deficit and spending subject to appropriation, each over the
 first fiscal year, the first five and the first ten, in millions of dollars.
 
-It is built with [`deepagents`](https://docs.langchain.com/oss/python/deepagents/overview)
+It is a [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview)
+graph of four subagents, each a deep agent built with
+[`deepagents`](https://docs.langchain.com/oss/python/deepagents/overview),
 and runs in the caller's own process.
 
 ## How a run goes
 
-The agent does no research or arithmetic itself. Through its `task` tool it
-calls four subagents in turn, one for each step of CBO's
+The graph has four nodes in a row, one for each step of CBO's
 [How CBO Prepares Cost Estimates](https://www.cbo.gov/publication/53519)
-(2018). A subagent sees only what the agent sends it (the request, word for
-word, and the answers (JSON) of the earlier steps it needs) and the run's
-files, of which `/bill.md` is the bill's text, as the caller gave it.
+(2018), and no model over them: the order is fixed in code. A node runs its
+step's subagent once and keeps the subagent's answer in the graph's state
+(`EstimateState`), which carries it to the steps after. A subagent sees only
+the one message its node sends it (the request, word for word, then, as
+JSON, the answers of the earlier steps it needs) and its files, of which
+`/bill.md` is the bill's text, as the caller gave it.
 
 1. **Understand the legislative language.** The **reader**
    (`understands_legislation`) reads the bill's text, all of `/bill.md`, and
@@ -35,7 +39,7 @@ files, of which `/bill.md` is the bill's text, as the caller gave it.
    `AtAGlanceTable`: the bill, its version, the first fiscal year, three
    rows and the basis of the figures.
 
-The agent then answers with a `Reply`: a short reply and a copy of the table.
+The writer's table is the run's answer.
 
 The researcher and the analyst read the parts of `/bill.md` that a
 provision's account leaves unclear. The reader's and the researcher's only
@@ -43,9 +47,10 @@ way to the web is the `web_fetch` tool the caller passes in: they have no
 search. The analyst and the writer have no way to it. No subagent can hand
 work on.
 
-The deficit row is worked out in code (direct spending less revenues).
-Nothing else is checked: not the subagents' arithmetic, and not the agent's
-copies of their answers.
+An answer reaches a later step as the JSON of what its subagent answered,
+written out in code, so nothing can change on the way. The deficit row is
+worked out in code too (direct spending less revenues). The subagents'
+arithmetic is not checked.
 
 ## Using it
 
@@ -63,9 +68,8 @@ tool = StructuredTool.from_function(
     func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
 )
 bill_text = "A BILL To ..."
-response = predict_cost_estimate(question, bill_text, tool)
-print(response.reply)
-print(response.glance.markdown())
+glance = predict_cost_estimate(question, bill_text, tool)
+print(glance.markdown())
 ```
 
 The CBO eval (`evals/cbo/run_model/run_model.py`) is its one caller.
@@ -74,28 +78,31 @@ The CBO eval (`evals/cbo/run_model/run_model.py`) is its one caller.
 
 | File | What it holds |
 |---|---|
-| `predict_cost_estimate.py` | `predict_cost_estimate(question, bill_text, fetch_tool)`, the way in: one run of the agent, returning its `Reply` |
-| `build_deep_agent.py` | `build_deep_agent(fetch_tool)`, which builds the agent |
-| `instructions.md` | The agent's system prompt |
-| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt, and a README on how they were built |
-| `models/` | The answer forms (`Legislation`, `Research`, `Effects`, `AtAGlanceTable`, `Reply` and their parts) and the table's markdown template |
+| `predict_cost_estimate.py` | `predict_cost_estimate(question, bill_text, fetch_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
+| `build_graph.py` | `build_graph(fetch_tool)`, which builds the graph: the four subagents, and which answers each is sent |
+| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
+| `models/` | The answer forms (`Legislation`, `Research`, `Effects`, `AtAGlanceTable` and their parts), the graph's state (`EstimateState`) and the table's markdown template |
 
 ## Worth knowing
 
-- **Model.** The agent and its subagents all use `chat_model()` from the
-  repo's `llm/` package, which also signs in.
-- **Response cache.** Importing `build_deep_agent.py` makes
+- **Model.** The subagents all use `chat_model()` from the repo's `llm/`
+  package, which also signs in.
+- **Response cache.** Importing `build_graph.py` makes
   `formula-harness-responses.db`, in the machine's temporary folder,
   LangChain's global cache: a request the same as an earlier one is answered
   from the file and not sent. Delete the file for fresh answers.
-- **No limits.** Nothing limits anyone's API requests or the pages the
-  subagents fetch: a run is bounded only by LangGraph's limit on steps.
-- **Failures.** If a subagent fails, the run fails. An answer that does
-  not fit its form raises LangChain's `StructuredOutputValidationError`;
-  otherwise the error is the API's.
+- **No limits.** Nothing limits a subagent's API requests or the pages it
+  fetches: its run is bounded only by LangGraph's limit on steps.
+- **Failures.** If a subagent fails, the run fails, and the steps after it
+  are not run. A request Claude declines raises LangChain's
+  `ModelRefusalError`, and an answer that does not fit its form (one cut
+  off, say) its `StructuredOutputValidationError`; otherwise the error is
+  the API's.
 - **Traces.** With `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` set, a run is
-  one LangSmith trace named `predict_cost_estimate`. Nothing is streamed or
-  logged step by step, so the trace is where a run's fetches are.
+  one LangSmith trace named `predict_cost_estimate`, with a run for each
+  node (`reader`, `researcher`, `analyst`, `writer`) and its subagent's run
+  under it. Nothing is streamed or logged step by step, so the trace is
+  where a run's fetches are.
 - **Dependencies.** Listed in `pyproject.toml` here (the project
   `formula-harness-agent`), a member of the repo's uv workspace. To add one:
   `uv add --package formula-harness-agent <package>`.
