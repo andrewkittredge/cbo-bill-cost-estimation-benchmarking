@@ -838,5 +838,255 @@
     "period": "2026-2031",
     "cbo_url": "https://www.cbo.gov/publication/62729",
     "published": "2026-08-26"
+  },
+  {
+    "id": "ai-ready-federal-data-guidelines-act",
+    "bill": "H.R. 9341, AI-Ready Federal Data Guidelines Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 9341, AI-Ready Federal Data Guidelines Act, as ordered reported by the House Committee on Science, Space, and Technology on June 25, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr9341ih/html/BILLS-119hr9341ih.htm",
+    "cbo_millions": 2.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62723",
+    "published": "2026-08-25"
+  },
+  {
+    "id": "read-ai-models-act",
+    "bill": "H.R. 6461, READ AI Models Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 6461, READ AI Models Act, as ordered reported by the House Committee on Science, Space, and Technology on June 25, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6461ih/html/BILLS-119hr6461ih.htm",
+    "cbo_millions": 1.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62722",
+    "published": "2026-08-25"
+  },
+  {
+    "id": "small-business-health-options-awareness-act-of",
+    "bill": "H.R. 5498, Small Business Health Options Awareness Act of 2026",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 5498, Small Business Health Options Awareness Act of 2026, as reported by the House Committee on Small Business on June 29, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5498rh/html/BILLS-119hr5498rh.htm",
+    "cbo_millions": 1.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62721",
+    "published": "2026-08-25"
+  },
+  {
+    "id": "civil-rights-cold-case-records-collection-act-of",
+    "bill": "H.R. 3087, Civil Rights Cold Case Records Collection Reauthorization Act of 2026",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 3087, Civil Rights Cold Case Records Collection Reauthorization Act of 2026, as ordered reported by the House Committee on Oversight and Government Reform on May 20, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr3087ih/html/BILLS-119hr3087ih.htm",
+    "cbo_millions": 13.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62646",
+    "published": "2026-08-06"
+  },
+  {
+    "id": "nsf-ai-education-act-of-2026",
+    "bill": "H.R. 5351, NSF AI Education Act of 2026",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 5351, NSF AI Education Act of 2026, as ordered reported by the House Committee on Science, Space, and Technology on June 25, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5351ih/html/BILLS-119hr5351ih.htm",
+    "cbo_millions": 2775.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62640",
+    "published": "2026-08-04"
+  },
+  {
+    "id": "eliminate-prc-organized-crime-act",
+    "bill": "S. 4723, Eliminate PRC Organized Crime Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 4723, Eliminate PRC Organized Crime Act, as reported by the Senate Committee on Foreign Relations on July 27, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s4723rs/html/BILLS-119s4723rs.htm",
+    "cbo_millions": 25.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62636",
+    "published": "2026-08-04"
+  },
+  {
+    "id": "protect-college-sports-act-of-2026",
+    "bill": "S. 4668, Protect College Sports Act of 2026",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 4668, Protect College Sports Act of 2026, as reported by the Senate Committee on Commerce, Science, and Transportation on June 24, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s4668rs/html/BILLS-119s4668rs.htm",
+    "cbo_millions": 7.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62630",
+    "published": "2026-07-31"
+  },
+  {
+    "id": "modernizing-government-technology-reform-act",
+    "bill": "H.R. 2985, Modernizing Government Technology Reform Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 2985, Modernizing Government Technology Reform Act, as ordered reported by the House Committee on Oversight and Government Reform on February 4, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2985ih/html/BILLS-119hr2985ih.htm",
+    "cbo_millions": 300.0,
+    "period": "2026-2036",
+    "cbo_url": "https://www.cbo.gov/publication/62617",
+    "published": "2026-07-30"
+  },
+  {
+    "id": "american-decade-of-sports-act",
+    "bill": "S. 3676, American Decade of Sports Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 3676, American Decade of Sports Act, as reported by the Senate Committee on Foreign Relations on July 27, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s3676rs/html/BILLS-119s3676rs.htm",
+    "cbo_millions": 5.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62586",
+    "published": "2026-07-30"
+  },
+  {
+    "id": "united-states-commission-on-international-freedom",
+    "bill": "S. 3984, United States Commission on International Religious Freedom Reauthorization Act of 2026",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 3984, United States Commission on International Religious Freedom Reauthorization Act of 2026, as reported by the Senate Committee on Foreign Relations on July 27, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s3984rs/html/BILLS-119s3984rs.htm",
+    "cbo_millions": 8.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62585",
+    "published": "2026-07-29"
+  },
+  {
+    "id": "ralph-david-abernathy-sr-national-historic-site",
+    "bill": "S. 2102, Ralph David Abernathy, Sr., National Historic Site Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 2102, Ralph David Abernathy, Sr., National Historic Site Act, as reported by the Senate Committee on Energy and Natural Resources on July 23, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s2102rs/html/BILLS-119s2102rs.htm",
+    "cbo_millions": 3.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62612",
+    "published": "2026-07-29"
+  },
+  {
+    "id": "uyghur-policy-act-of-2026",
+    "bill": "S. 1542, Uyghur Policy Act of 2026",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 1542, Uyghur Policy Act of 2026, as reported by the Senate Committee on Foreign Relations on July 27, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s1542rs/html/BILLS-119s1542rs.htm",
+    "cbo_millions": 2.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62606",
+    "published": "2026-07-28"
+  },
+  {
+    "id": "health-records-enhancement-act",
+    "bill": "S. 2333, Health Records Enhancement Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 2333, Health Records Enhancement Act, as ordered reported by the Senate Committee on Veterans’ Affairs on March 18, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s2333is/html/BILLS-119s2333is.htm",
+    "cbo_millions": 4.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62587",
+    "published": "2026-07-27"
+  },
+  {
+    "id": "eastern-mediterranean-gateway-act",
+    "bill": "S. 4443, Eastern Mediterranean Gateway Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 4443, Eastern Mediterranean Gateway Act, as ordered reported by the Senate Committee on Foreign Relations on June 17, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s4443rs/html/BILLS-119s4443rs.htm",
+    "cbo_millions": 1.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62584",
+    "published": "2026-07-24"
+  },
+  {
+    "id": "duplication-scoring-act-of-2026",
+    "bill": "H.R. 8096, Duplication Scoring Act of 2026",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 8096, Duplication Scoring Act of 2026, as ordered reported by the House Committee on Oversight and Government Reform on May 20, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8096ih/html/BILLS-119hr8096ih.htm",
+    "cbo_millions": 3.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62599",
+    "published": "2026-07-23"
+  },
+  {
+    "id": "bis-strategic-talent-recruitment-to-enhance-for",
+    "bill": "H.R. 7003, BIS Strategic Talent Recruitment to Enhance National Guardrails for Technological Handling Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 7003, BIS Strategic Talent Recruitment to Enhance National Guardrails for Technological Handling Act, as ordered reported by the House Committee on Foreign Affairs on April 22, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7003ih/html/BILLS-119hr7003ih.htm",
+    "cbo_millions": 45.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62583",
+    "published": "2026-07-17"
+  },
+  {
+    "id": "fit-procurement-act",
+    "bill": "H.R. 4123, FIT Procurement Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 4123, FIT Procurement Act, as ordered reported by the House Committee on Oversight and Government Reform on February 4, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr4123ih/html/BILLS-119hr4123ih.htm",
+    "cbo_millions": 65.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62578",
+    "published": "2026-07-16"
+  },
+  {
+    "id": "ai-plan-act",
+    "bill": "H.R. 2152, AI PLAN Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 2152, AI PLAN Act, as reported by the House Committee on Financial Services on June 24, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2152rh/html/BILLS-119hr2152rh.htm",
+    "cbo_millions": 1.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62576",
+    "published": "2026-07-15"
+  },
+  {
+    "id": "recycling-infrastructure-and-accessibility-act-of",
+    "bill": "H.R. 2145, Recycling Infrastructure and Accessibility Act of 2025",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 2145, Recycling Infrastructure and Accessibility Act of 2025, as ordered reported by the House Committee on Energy and Commerce on May 21, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2145ih/html/BILLS-119hr2145ih.htm",
+    "cbo_millions": 113.0,
+    "period": "2026-2031",
+    "cbo_url": "https://www.cbo.gov/publication/62573",
+    "published": "2026-07-15"
+  },
+  {
+    "id": "safeguards-act-of-2026",
+    "bill": "S. 2378, SAFEGUARDS Act of 2026",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 2378, SAFEGUARDS Act of 2026, as ordered reported by the Senate Committee on Commerce, Science, and Transportation on April 14, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s2378rs/html/BILLS-119s2378rs.htm",
+    "cbo_millions": -1403.0,
+    "period": "2026-2036",
+    "cbo_url": "https://www.cbo.gov/publication/62571",
+    "published": "2026-07-14"
+  },
+  {
+    "id": "sunshine-for-regulatory-decrees-and-settlements",
+    "bill": "H.R. 6622, Sunshine for Regulatory Decrees and Settlements Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 6622, Sunshine for Regulatory Decrees and Settlements Act, as ordered reported by the House Committee on the Judiciary on January 8, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr6622ih/html/BILLS-119hr6622ih.htm",
+    "cbo_millions": 1.0,
+    "period": "2026-2036",
+    "cbo_url": "https://www.cbo.gov/publication/62569",
+    "published": "2026-07-14"
+  },
+  {
+    "id": "nasa-authorization-act-of-2026",
+    "bill": "S. 933, NASA Authorization Act of 2026",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of S. 933, NASA Authorization Act of 2026, as ordered reported by the Senate Committee on Commerce, Science, and Transportation on March 4, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119s933rs/html/BILLS-119s933rs.htm",
+    "cbo_millions": 102.0,
+    "period": "2026-2036",
+    "cbo_url": "https://www.cbo.gov/publication/62561",
+    "published": "2026-07-08"
+  },
+  {
+    "id": "veteran-opioid-emergency-treatment-act",
+    "bill": "H.R. 5999, Veteran Opioid Emergency Treatment Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 5999, Veteran Opioid Emergency Treatment Act, as ordered reported by the House Committee on Veterans’ Affairs on May 14, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr5999ih/html/BILLS-119hr5999ih.htm",
+    "cbo_millions": 1.0,
+    "period": "2026-2036",
+    "cbo_url": "https://www.cbo.gov/publication/62521",
+    "published": "2026-07-02"
+  },
+  {
+    "id": "centralized-reimbursement-for-upgraded-innovative",
+    "bill": "H.R. 7083, Centralized Reimbursement for Upgraded Innovative Service Equipment Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 7083, Centralized Reimbursement for Upgraded Innovative Service Equipment Act, as ordered reported by the House Committee on Veterans’ Affairs on May 14, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7083rh/html/BILLS-119hr7083rh.htm",
+    "cbo_millions": 7.0,
+    "period": "2026-2036",
+    "cbo_url": "https://www.cbo.gov/publication/62505",
+    "published": "2026-07-02"
+  },
+  {
+    "id": "va-fiscal-management-modernization-act",
+    "bill": "H.R. 7683, VA Fiscal Management Modernization Act",
+    "question": "Predict the At a Glance table of the Congressional Budget Office's cost estimate of H.R. 7683, VA Fiscal Management Modernization Act, as ordered reported by the House Committee on Veterans’ Affairs on May 14, 2026: its effects on direct spending, revenues, the deficit and spending subject to appropriation over the first fiscal year, the first five and the first ten, in millions of dollars. Estimate them yourself, the way a budget analyst would: from what the bill's text changes and public data on how many people or units it affects and what each costs. Do not look for or use the Congressional Budget Office's cost estimate of the bill.",
+    "bill_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr7683rh/html/BILLS-119hr7683rh.htm",
+    "cbo_millions": -11.0,
+    "period": "2026-2036",
+    "cbo_url": "https://www.cbo.gov/publication/62506",
+    "published": "2026-07-02"
   }
 ]
