@@ -155,8 +155,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   `markdown`), the two boxes side by side as markdown (`comparison_markdown`, beside it, which fills the Jinja template
   `comparison.md.jinja`, the agent's amounts taken from its `AtAGlanceTable`) and the page of CBO's estimate
   (the `Reference`'s `page`). Its feedback `deficit_difference` has the gap between the
-  agent's deficit and CBO's, never negative, as its score (`deficit_error`, worked out in code, not
-  by Claude) and the explanation as its comment, as markdown. Its system prompt
+  agent's deficit and CBO's, as a percentage of CBO's, never negative, as its score (`deficit_error`, worked out in code, not
+  by Claude; none where CBO's deficit is zero) and the explanation as its comment, as markdown. Its system prompt
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in four
   folders: `dataset/` (`sync_dataset` and six folders: `cases/`, the cases,
   `load_cases` and `save_cases`; `find_cases/`, which adds cases to cases.json from CBO's newest

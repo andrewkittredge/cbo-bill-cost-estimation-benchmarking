@@ -13,9 +13,9 @@ For now it is the only evaluator the experiment runs (`run_experiment`).
 ## What a run gets
 
 - `deficit_difference`: its score is the gap between the agent's deficit and
-  CBO's, never negative (so it does not say which is the larger), in
-  millions of dollars over the longest period CBO gives (`deficit_error`,
-  worked out in code; none where CBO gives no deficit). Its comment is
+  CBO's, never negative (so it does not say which is the larger), as a
+  percentage of CBO's, over the longest period CBO gives (`deficit_error`,
+  worked out in code; none where CBO gives no deficit, or gives zero). Its comment is
   Claude's explanation, as markdown:
   the two deficit figures and the main reason first, then each cause, with
   the figures on each side.

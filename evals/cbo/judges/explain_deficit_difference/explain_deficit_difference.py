@@ -45,7 +45,7 @@ def explain_deficit_difference(outputs: Answer | Failed, reference_outputs: Refe
     `comparison_markdown`) and the page of CBO's estimate, which is in the
     example's reference output. The feedback `deficit_difference` has the
     difference as its score (`deficit_error`: the gap between the agent's
-    deficit and CBO's, never negative, in millions of dollars, worked out
+    deficit and CBO's, never negative, as a percentage of CBO's, worked out
     here, not by Claude) and
     Claude's explanation (an `Explanation`) as its comment, as markdown.
     The judge gives no score of its own: it is asked for the explanation
