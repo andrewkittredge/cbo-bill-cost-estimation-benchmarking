@@ -33,9 +33,8 @@
   h1 { font-size: 1.4rem; }
   h2 { font-size: 1.1rem; margin: 2.5rem 0 0.25rem; }
   p { margin: 0.25rem 0; color: #555; }
-  .pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem; margin-top: 0.75rem; }
-  .pair > * { flex: 1 1 30rem; }
-  table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 2rem; margin-top: 0.75rem; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; width: 100%; }
   caption { text-align: left; font-weight: 600; padding-bottom: 0.4rem; }
   th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #ddd; text-align: right; }
   th:first-child { text-align: left; }
