@@ -27,14 +27,14 @@ def fake_model(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
 
 
 def test_the_feedback_is_the_difference_with_claude_s_explanation(monkeypatch: pytest.MonkeyPatch):
-    """Its score is the gap between the two deficits, its comment what Claude answered."""
+    """Its score is the gap between the two deficits as a percentage of CBO's, its comment what Claude answered."""
     fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
     feedback = explain_deficit_difference(outputs, reference)
     [difference] = feedback["results"]
     assert difference["key"] == "deficit_difference"
-    assert difference["score"] == pytest.approx(32)
+    assert difference["score"] == pytest.approx(100 * 32 / 130)
     assert difference["comment"] == EXPLANATION
 
 
