@@ -157,7 +157,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   (the `Reference`'s `page`). Its feedback `deficit_difference` has the gap between the
   agent's deficit and CBO's, never negative, as its score (`deficit_error`, worked out in code, not
   by Claude) and the explanation as its comment, as markdown. Its system prompt
-  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in three
+  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in four
   folders: `dataset/` (`sync_dataset` and five folders: `cases/`, the cases and
   `load_cases`; `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`, and `reference_of`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
@@ -166,7 +166,14 @@ question; here the formula tree is gone and the agent's answer is the table.
   the outputs of a run that failed) and `judges/`, with a folder for the evaluator, named after it
   (`judges/explain_deficit_difference/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
   on it builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
-  `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evals/cbo/`, laid out the same way.
+  `run_experiment`, `log_progress`) is at the top. When the experiment ends,
+  `run_experiment` writes a page of HTML in the working directory, named
+  after the experiment (`cbo-….html`, which git ignores): for each run, the
+  At a Glance box of CBO's estimate on the left and the agent's table on the
+  right, or that the run failed. `report/` has it: `comparison_of` reads a
+  `Comparison` from one of the experiment's results, and `comparison_html`
+  fills the Jinja template `comparison.html.jinja` with them (`template`
+  escapes what a template named `.html.jinja` is given). The eval's tests are in `tests/evals/cbo/`, laid out the same way.
 
 - `tests/`: pytest unit tests, in folders named after the packages
   they cover (`agent/`, `leak_resistant_web_fetch/` and `evals/cbo/`), one file per function

@@ -1,5 +1,7 @@
+import logging
 import uuid
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from langsmith import Client
@@ -9,9 +11,13 @@ from evals.cbo.dataset.sync_dataset import DATASET
 from evals.cbo.judges.explain_deficit_difference.explain_deficit_difference import (
     explain_deficit_difference,
 )
+from evals.cbo.report.comparison_html import comparison_html
+from evals.cbo.report.comparison_of import comparison_of
 from evals.cbo.run_model.blocked import BLOCKED
 from evals.cbo.run_model.run_model import run_model
 from llm.model import MODEL
+
+log = logging.getLogger(__name__)
 
 
 def run_experiment(case_ids: list[str], repetitions: int) -> None:
@@ -21,7 +27,10 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
     builds it from cases.json; this does not): has the agent prepare a cost
     estimate for each case's bill, and has Claude explain why its deficit
     differs from CBO's (`explain_deficit_difference`), the eval's one evaluator. LangSmith prints
-    where to see the experiment.
+    where to see the experiment. When it ends, writes a page of HTML with
+    CBO's At a Glance box beside the agent's table for each run
+    (`comparison_html`): a file in the working directory, named after the
+    experiment.
 
     Args:
         case_ids: The ids of the cases to run. Empty: every case.
@@ -34,7 +43,7 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
     else:
         data = DATASET
     evaluators: list[Callable[..., Any]] = [explain_deficit_difference]
-    client.evaluate(  # pyright: ignore[reportUnknownMemberType]
+    results = client.evaluate(  # pyright: ignore[reportUnknownMemberType]
         run_model,
         data=data,
         evaluators=evaluators,
@@ -43,3 +52,9 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
         num_repetitions=repetitions,
         max_concurrency=2,
     )
+    comparisons = [comparison_of(row) for row in results]
+    html = comparison_html(results.experiment_name, comparisons)
+    path = Path(f"{results.experiment_name}.html")
+    path.write_text(html, encoding="utf-8")
+    absolute = path.resolve()
+    log.info("wrote %s", absolute)
