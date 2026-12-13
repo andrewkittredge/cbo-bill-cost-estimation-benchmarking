@@ -32,7 +32,10 @@
   body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 78rem; padding: 0 1rem; color: #1a1a1a; }
   h1 { font-size: 1.4rem; }
   h2 { font-size: 1.1rem; margin: 2.5rem 0 0.25rem; }
+  h3 { font-size: 1rem; margin: 1.5rem 0 0.25rem; }
   p { margin: 0.25rem 0; color: #555; }
+  .explanation { max-width: 50rem; line-height: 1.5; }
+  .explanation p { margin: 0.6rem 0; color: inherit; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 2rem; margin-top: 0.75rem; }
   table { border-collapse: collapse; font-variant-numeric: tabular-nums; width: 100%; }
   caption { text-align: left; font-weight: 600; padding-bottom: 0.4rem; }
@@ -62,6 +65,12 @@
     <p>The agent's run failed.</p>
     {% endif %}
   </div>
+  {% if comparison.explanation %}
+  <div class="explanation">
+    <h3>Why the deficits differ</h3>
+    {{ markdown.render(comparison.explanation) | safe }}
+  </div>
+  {% endif %}
 </section>
 {% endfor %}
 </body>

@@ -14,3 +14,6 @@ class Comparison:
     reference: Reference
     # The agent's table. None: the run failed.
     glance: AtAGlanceTable | None
+    # The judge's explanation of why the agent's deficit differs from CBO's,
+    # as markdown. None: it gave none, as for a run that failed.
+    explanation: str | None

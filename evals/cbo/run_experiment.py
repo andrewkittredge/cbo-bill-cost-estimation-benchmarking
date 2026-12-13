@@ -19,6 +19,9 @@ from llm.model import MODEL
 
 log = logging.getLogger(__name__)
 
+# Where an experiment's page is written: a folder in the working directory.
+OUTPUT = Path("output")
+
 
 def run_experiment(case_ids: list[str], repetitions: int) -> None:
     """Run the eval as one LangSmith experiment.
@@ -29,8 +32,8 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
     differs from CBO's (`explain_deficit_difference`), the eval's one evaluator. LangSmith prints
     where to see the experiment. When it ends, writes a page of HTML with
     CBO's At a Glance box beside the agent's table for each run
-    (`comparison_html`): a file in the working directory, named after the
-    experiment.
+    (`comparison_html`): a file in the folder `output` of the working directory,
+    named after the experiment.
 
     Args:
         case_ids: The ids of the cases to run. Empty: every case.
@@ -54,7 +57,8 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
     )
     comparisons = [comparison_of(row) for row in results]
     html = comparison_html(results.experiment_name, comparisons)
-    path = Path(f"{results.experiment_name}.html")
+    OUTPUT.mkdir(exist_ok=True)
+    path = OUTPUT / f"{results.experiment_name}.html"
     path.write_text(html, encoding="utf-8")
     absolute = path.resolve()
     log.info("wrote %s", absolute)

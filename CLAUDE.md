@@ -167,10 +167,12 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`judges/explain_deficit_difference/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
   on it builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. When the experiment ends,
-  `run_experiment` writes a page of HTML in the working directory, named
-  after the experiment (`cbo-….html`, which git ignores): for each run, the
+  `run_experiment` writes a page of HTML in the folder `output` of the working
+  directory (which git ignores), named after the experiment (`cbo-….html`): for each run, the
   At a Glance box of CBO's estimate on the left and the agent's table on the
-  right, or that the run failed. `report/` has it: `comparison_of` reads a
+  right, or that the run failed, then the judge's explanation (the comment
+  of the feedback `deficit_difference`, its markdown made HTML by
+  `markdown-it-py`). `report/` has it: `comparison_of` reads a
   `Comparison` from one of the experiment's results, and `comparison_html`
   fills the Jinja template `comparison.html.jinja` with them (`template`
   escapes what a template named `.html.jinja` is given). The eval's tests are in `tests/evals/cbo/`, laid out the same way.
