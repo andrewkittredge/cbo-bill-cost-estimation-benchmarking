@@ -16,12 +16,12 @@ COMMONMARK = MarkdownIt("commonmark", OPTIONS)
 MARKDOWN = COMMONMARK.enable("table")
 
 
-def comparison_html(experiment: str, comparisons: list[Comparison]) -> str:
-    """Write an experiment's results as a page of HTML.
+def comparison_html(title: str, comparisons: list[Comparison]) -> str:
+    """Write a case's runs in an experiment as a page of HTML.
 
     Args:
-        experiment: The experiment's name, the page's title.
-        comparisons: The experiment's runs.
+        title: The page's title: the case and the experiment.
+        comparisons: The case's runs.
 
     Returns:
         The page: for each run, the At a Glance box of CBO's estimate on
@@ -30,4 +30,4 @@ def comparison_html(experiment: str, comparisons: list[Comparison]) -> str:
         differ, where there is one. CBO's columns are headed as its box prints them, the
         agent's by the years counted from its own first fiscal year.
     """
-    return TEMPLATE.render(experiment=experiment, comparisons=comparisons, markdown=MARKDOWN)
+    return TEMPLATE.render(title=title, comparisons=comparisons, markdown=MARKDOWN)

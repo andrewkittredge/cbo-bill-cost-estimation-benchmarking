@@ -1,6 +1,8 @@
 import logging
 import uuid
 from collections.abc import Callable
+from itertools import groupby
+from operator import attrgetter
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +21,7 @@ from llm.model import MODEL
 
 log = logging.getLogger(__name__)
 
-# Where an experiment's page is written: a folder in the working directory.
+# Where an experiment's pages are written: a folder in the working directory.
 OUTPUT = Path("output")
 
 
@@ -30,10 +32,11 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
     builds it from cases.json; this does not): has the agent prepare a cost
     estimate for each case's bill, and has Claude explain why its deficit
     differs from CBO's (`explain_deficit_difference`), the eval's one evaluator. LangSmith prints
-    where to see the experiment. When it ends, writes a page of HTML with
-    CBO's At a Glance box beside the agent's table for each run
-    (`comparison_html`): a file in the folder `output` of the working directory,
-    named after the experiment.
+    where to see the experiment. When it ends, writes a page of HTML for
+    each case, with CBO's At a Glance box beside the agent's table for each
+    of its runs (`comparison_html`): a file in the folder `output` of the
+    working directory, named after the case, which is named after its bill,
+    then the experiment (`match-act-cbo-31c64a32.html`).
 
     Args:
         case_ids: The ids of the cases to run. Empty: every case.
@@ -56,9 +59,13 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
         max_concurrency=2,
     )
     comparisons = [comparison_of(row) for row in results]
-    html = comparison_html(results.experiment_name, comparisons)
+    of_case = attrgetter("case")
+    ordered = sorted(comparisons, key=of_case)
     OUTPUT.mkdir(exist_ok=True)
-    path = OUTPUT / f"{results.experiment_name}.html"
-    path.write_text(html, encoding="utf-8")
-    absolute = path.resolve()
-    log.info("wrote %s", absolute)
+    for case, runs in groupby(ordered, key=of_case):
+        title = f"{case}-{results.experiment_name}"
+        html = comparison_html(title, list(runs))
+        path = OUTPUT / f"{title}.html"
+        path.write_text(html, encoding="utf-8")
+        absolute = path.resolve()
+        log.info("wrote %s", absolute)
