@@ -158,8 +158,13 @@ question; here the formula tree is gone and the agent's answer is the table.
   agent's deficit and CBO's, never negative, as its score (`deficit_error`, worked out in code, not
   by Claude) and the explanation as its comment, as markdown. Its system prompt
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in four
-  folders: `dataset/` (`sync_dataset` and five folders: `cases/`, the cases and
-  `load_cases`; `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`, and `reference_of`;
+  folders: `dataset/` (`sync_dataset` and six folders: `cases/`, the cases,
+  `load_cases` and `save_cases`; `find_cases/`, which adds cases to cases.json from CBO's newest
+  estimates (`find_cases`, run on its own: see Commands): it reads CBO's list of the 119th Congress's
+  estimates (`read_feed`, one Claude Haiku call with the API's web fetch) and makes a case of each
+  estimate, newest first, that is of one bill, was published since July 2026 (after the agent's
+  model was trained), has its bill's text on govinfo.gov (`bill_url_of`) and a headline figure
+  that is not zero in its At a Glance box (`headline_of`, from `read_cbo`); `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`, and `reference_of`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
   case becomes), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
@@ -214,6 +219,11 @@ uv run --env-file .env python -m evals.cbo
 # and its At a Glance box. Run it after changing
 # cases.json; the experiment no longer syncs the dataset itself
 uv run --env-file .env python -m evals.cbo.dataset.sync_dataset
+
+# add cases to cases.json from CBO's newest cost estimates: one Claude Haiku
+# call reads CBO's list of them, then one Claude call reads each estimate
+# tried, and most are passed over (no budgetary effect). Sync the dataset after
+uv run --env-file .env python -m evals.cbo.dataset.find_cases.find_cases --count 10
 
 # lint (requires docstrings on public classes and functions)
 uv run ruff check

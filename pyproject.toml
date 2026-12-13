@@ -15,6 +15,7 @@ dependencies = [
     "requests>=2.34.2",
     "markitdown[pdf]>=0.1.10",
     "markdown-it-py>=4.3.0",
+    "python-slugify>=9.2.1",
 ]
 
 # agent/, llm/ and leak_resistant_web_fetch/ each have their own
