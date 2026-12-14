@@ -3,7 +3,7 @@ from typing import Any, cast
 from langsmith.evaluation._runner import ExperimentResultRow
 
 from agent.models.at_a_glance_table import AtAGlanceTable
-from build_dataset.reference.reference_of import REFERENCE_ADAPTER
+from build_dataset.reference.reference import REFERENCE_ADAPTER
 from evaluate.judges.explain_estimate_difference import KEY
 from evaluate.report.comparison import Comparison
 

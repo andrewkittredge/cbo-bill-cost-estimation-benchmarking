@@ -1,3 +1,4 @@
+from pydantic import TypeAdapter
 from pydantic.dataclasses import dataclass
 
 from build_dataset.reference.cbo_glance import CboGlance
@@ -14,3 +15,7 @@ class Reference:
     # The whole page, as the API's web fetch returned it: Markdown, under a
     # header of the page's metadata.
     page: str
+
+
+# Reads a reference from the dict LangSmith keeps, and writes one as it.
+REFERENCE_ADAPTER = TypeAdapter(Reference)

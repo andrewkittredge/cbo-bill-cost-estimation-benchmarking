@@ -115,43 +115,39 @@ question; here the formula tree is gone and the agent's answer is the table.
   estimates of them, and what builds and publishes it. Like `agent/` it has its own
   `pyproject.toml` (the project `build-dataset`), is a member of the uv workspace, and is
   imported from the repo root, not built or installed. It imports `llm/` and nothing of
-  `agent/` or `evaluate/`. `cases/cases.json` holds the cases: for each, a
-  request for the At a Glance table of a cost estimate of a bill in the version CBO scored, where
-  the bill's text is published on govinfo.gov (`bill_url`: that version, or
-  the nearest one published) and the
-  page of CBO's estimate (`cbo_url`). Each also has CBO's headline figure
-  (`cbo_millions`, `period`: the change in the deficit over ten years or, where that is zero, the
-  spending subject to appropriation over five), which the evaluator scores the agent against.
-  `sync_dataset` (run on its own: see Commands) makes the LangSmith dataset
-  `cbo-estimate-replication` match the file (not `formula-harness-cbo`, which
-  is formula-harness's). Each example's inputs are the question, the
+  `agent/` or `evaluate/`. No file holds the cases: the LangSmith
+  dataset `cbo-estimate-replication` does (not `formula-harness-cbo`, which
+  is formula-harness's), an example for each. `sync_dataset` (run on its own: see Commands) adds cases to it from
+  CBO's newest estimates, and leaves the examples it already holds as they are: it reads CBO's list of the 119th Congress's
+  estimates (`read_feed`, one Claude Haiku call with the API's web fetch) and makes a case of each
+  estimate, newest first, that is of one bill, was published since July 2026 (after the agent's
+  model was trained), is not in the dataset yet, has its bill's text on govinfo.gov (`bill_url_of`: the version CBO scored, or
+  the bill as introduced) and a headline figure
+  that is not zero in its At a Glance box (`headline_of`: the change in the deficit over ten years or, where that is zero, the
+  spending subject to appropriation over five). Each case is written as it is found (`example_of`). Its example's inputs are the question
+  (a request for the At a Glance table of a cost estimate of the bill in the version CBO scored, from `question.md`), the
   `bill_url` and the bill's text (`bill_text`), which `bill_text_of` reads
   from there with one request from this machine (`requests`, then
-  `markitdown`), unless the example already holds it, so a
-  bill is fetched once. Each example's reference output (`Reference`) is
+  `markitdown`). Its reference output (`Reference`) is
   CBO's estimate: its `cbo_url`, the whole `page` as Markdown and its At a
   Glance box, `cbo` (a `CboGlance`: the three column headings as printed and
   four rows, a `GlanceRow` each; an asterisk is 0, "not estimated" is null).
   `read_cbo` reads both with one Claude call through the Anthropic client,
   whose one tool is the API's web fetch allowed on cbo.gov only (cbo.gov
   refuses a download from a script here): the page is the text the fetch
-  returned (`page_text`), the box is Claude's copy of it. `reference_of`
-  keeps what an example already holds, so an estimate is read once. An example's outputs are an `Expected`
-  (`example/expected.py`, which `example_of` makes): the `Reference` and two keys more, `CBO_estimate`,
-  the case's `cbo_millions`, and `periods`, the box's three column headings.
-  Beside `sync_dataset` it has eight folders: `lang_chain/`, which copies the
+  returned (`page_text`), the box is Claude's copy of it. An example's outputs are an `Expected`
+  (`example/expected.py`): the `Reference` and two keys more, `CBO_estimate`,
+  the headline figure, which the evaluator scores the agent against, and `periods`, the box's three column headings. Its
+  metadata has the case's id (`case`, made from the bill's title: the example's id is derived from it), the `bill` and
+  the day CBO `published` the estimate.
+  Beside `sync_dataset` it has seven folders: `lang_chain/`, which copies the
   dataset's examples to a second LangSmith dataset, `cbo-cost-estimates`, and shares that one
   (`publish_dataset`, run on its own: see Commands), because a share link of a dataset shows
   its experiments too; `hugging_face/`, which publishes the
   LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
   Commands): a row for each example (`row_of`), in the split `test`, under the card `README.md`
-  beside it; `cases/`, the cases,
-  `load_cases` and `save_cases`; `find_cases/`, which adds cases to cases.json from CBO's newest
-  estimates (`find_cases`, run on its own: see Commands): it reads CBO's list of the 119th Congress's
-  estimates (`read_feed`, one Claude Haiku call with the API's web fetch) and makes a case of each
-  estimate, newest first, that is of one bill, was published since July 2026 (after the agent's
-  model was trained), has its bill's text on govinfo.gov (`bill_url_of`) and a headline figure
-  that is not zero in its At a Glance box (`headline_of`, from `read_cbo`); `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`, and `reference_of`;
+  beside it; `find_cases/`, what `sync_dataset` finds the cases with (`read_feed`, `is_candidate`,
+  `bill_url_of`, `headline_of`); `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
   case becomes. Its tests are in `tests/build_dataset/`, laid out the same way.
 
@@ -243,17 +239,12 @@ uv run pytest
 # llm/model.py); the judge's model stays MODEL
 uv run --env-file .env python -m evaluate
 
-# build the eval's LangSmith dataset from cases.json: reads the bill's text
-# from govinfo.gov and CBO's estimate
-# from cbo.gov (a Claude call) for each new case: the whole page, as Markdown,
-# and its At a Glance box. Run it after changing
-# cases.json; the experiment no longer syncs the dataset itself
-uv run --env-file .env python -m build_dataset.sync_dataset
-
-# add cases to cases.json from CBO's newest cost estimates: one Claude Haiku
-# call reads CBO's list of them, then one Claude call reads each estimate
-# tried, and most are passed over (no budgetary effect). Sync the dataset after
-uv run --env-file .env python -m build_dataset.find_cases.find_cases --count 10
+# add cases to the eval's LangSmith dataset from CBO's newest cost estimates:
+# one Claude Haiku call reads CBO's list of them, then one Claude call reads
+# each estimate tried (the whole page, as Markdown, and its At a Glance box),
+# and most are passed over (no budgetary effect). The bill's text of each case
+# added is read from govinfo.gov. The experiment does not sync the dataset itself
+uv run --env-file .env python -m build_dataset.sync_dataset --count 10
 
 # publish the LangSmith dataset as a public dataset on the Hugging Face Hub
 # (needs LANGSMITH_API_KEY in .env and a Hugging Face login that may write:

@@ -8,7 +8,7 @@ from build_dataset.reference.reference import Reference
 class Expected(Reference):
     """An example's reference outputs: CBO's estimate, and two columns read from it."""
 
-    # CBO's headline figure in millions of dollars, the case's `cbo_millions`:
+    # CBO's headline figure in millions of dollars:
     # what the evaluator scores the agent against.
     CBO_estimate: float
     # The headings of the three columns of CBO's At a Glance box.

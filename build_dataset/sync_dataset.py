@@ -1,49 +1,52 @@
+import argparse
 import uuid
-from typing import Any
 
 from langsmith import Client
+from slugify import slugify
 from tqdm import tqdm
 
 from build_dataset.bill_text.bill_text_of import bill_text_of
-from build_dataset.cases.case import Case
-from build_dataset.cases.load_cases import load_cases
 from build_dataset.example.example_of import NAMESPACE, example_of
-from build_dataset.example.same_example import same_example
-from build_dataset.reference.reference_of import reference_of
+from build_dataset.find_cases.bill_url_of import bill_url_of
+from build_dataset.find_cases.headline_of import headline_of
+from build_dataset.find_cases.is_candidate import is_candidate
+from build_dataset.find_cases.read_feed import read_feed
+from build_dataset.read_cbo.read_cbo import read_cbo
+from llm.llm_error import LLMError
 
 DATASET = "cbo-estimate-replication"
 DESCRIPTION = """\
 Requests for the At a Glance table of a cost estimate of a bill, each with \
-the bill's text and the Congressional Budget Office's own estimate. Synced from build_dataset/cases/cases.json."""
+the bill's text and the Congressional Budget Office's own estimate. Found in \
+CBO's list of its newest cost estimates."""
+
+# The longest a case's id may be, in characters.
+ID_LENGTH = 50
 
 
-def sync_dataset(client: Client, cases: list[Case]) -> None:
-    """Make the LangSmith dataset hold exactly the cases.
+def sync_dataset(client: Client, count: int) -> None:
+    """Add cases to the LangSmith dataset from CBO's newest cost estimates.
 
-    Creates the dataset on first use, then adds the new cases, updates the
-    changed ones and deletes the examples whose case is gone. Unchanged
-    examples are left alone, so a run that changes nothing makes no new
-    dataset version.
-
-    Each example's inputs are the case's question and the text of its bill,
-    read from the case's `bill_url` the first time the case is synced, or
-    when its `bill_url` changes (`bill_text_of`).
-
-    Each example's reference output is CBO's estimate: the whole page, as
-    the API's web fetch returned it, and its At a Glance box. Both are read
-    from the case's `cbo_url` with a Claude call (`read_cbo`) the first time
-    the case is synced, or when its `cbo_url` changes. After that what the
-    example already holds is kept (`reference_of`).
+    Creates the dataset on first use. Reads CBO's list of estimates
+    (`read_feed`) and goes down it, newest first, past the estimates the
+    dataset already holds. An estimate becomes a case when govinfo.gov
+    publishes its bill's text (`bill_url_of`), its page and At a Glance box
+    can be read (`read_cbo`, one Claude call for each estimate tried) and
+    the box has a headline figure that is not zero (`headline_of`). The
+    bill's text is then read (`bill_text_of`) and the case is written to
+    the dataset as an example (`example_of`), one at a time, so what was
+    found is kept if a later call fails. The examples the dataset already
+    holds are left as they are. A progress bar counts the cases added, and
+    each estimate added or passed over is listed above it.
 
     Args:
         client: The LangSmith client.
-        cases: The cases from cases.json.
+        count: How many cases to add. Fewer are added if the list runs out.
 
     Raises:
-        LLMError: If a case's estimate has to be read and could not be.
+        LLMError: If CBO's list could not be read.
         anthropic.APIError: If an API call fails.
-        requests.RequestException: If a bill's text has to be read and the
-            request fails.
+        requests.RequestException: If a request to govinfo.gov fails.
         MarkItDownException: If a bill's text came back as something that
             could not be read.
     """
@@ -52,34 +55,47 @@ def sync_dataset(client: Client, cases: list[Case]) -> None:
     else:
         dataset = client.create_dataset(DATASET, description=DESCRIPTION)  # pyright: ignore[reportUnknownMemberType]
     examples = client.list_examples(dataset_id=dataset.id)  # pyright: ignore[reportUnknownMemberType]
-    saved = {example.id: example for example in examples}
-    wanted: list[dict[str, Any]] = []
-    for case in tqdm(cases, desc="Reading bills and CBO's estimates", unit="case"):
-        example_id = uuid.uuid5(NAMESPACE, case.id)
-        saved_example = saved.get(example_id)
-        bill_text = bill_text_of(case, saved_example)
-        reference = reference_of(case, saved_example)
-        example = example_of(case, bill_text, reference)
-        wanted.append(example)
-    wanted_ids = {example["id"] for example in wanted}
-    new = [example for example in wanted if example["id"] not in saved]
-    changed = [
-        example
-        for example in wanted
-        if example["id"] in saved and not same_example(saved[example["id"]], example)
-    ]
-    gone = [example_id for example_id in saved if example_id not in wanted_ids]
-    if new:
-        client.create_examples(dataset_id=dataset.id, examples=new)  # pyright: ignore[reportUnknownMemberType]
-    if changed:
-        client.update_examples(dataset_id=dataset.id, updates=changed)  # pyright: ignore[reportUnknownMemberType]
-    if gone:
-        client.delete_examples(gone)
+    saved = list(examples)
+    saved_ids = {example.id for example in saved}
+    known_urls = {example.outputs["cbo_url"] for example in saved if example.outputs}
+    estimates = read_feed()
+    candidates = [estimate for estimate in estimates if is_candidate(estimate, known_urls)]
+    with tqdm(total=count, desc="Finding cases", unit="case") as progress:
+        for estimate in candidates:
+            if progress.n == count:
+                break
+            name = estimate.title.removeprefix(estimate.bill_number + ", ")
+            case_id = slugify(name, max_length=ID_LENGTH, word_boundary=True)
+            example_id = uuid.uuid5(NAMESPACE, case_id)
+            if example_id in saved_ids:
+                progress.write(f"skipped (a case is named {case_id}): {estimate.title}")
+                continue
+            bill_url = bill_url_of(estimate)
+            if bill_url is None:
+                progress.write(f"skipped (no text on govinfo.gov): {estimate.title}")
+                continue
+            try:
+                reference = read_cbo(estimate.title, estimate.cbo_url)
+            except LLMError as error:
+                progress.write(f"skipped ({error}): {estimate.title}")
+                continue
+            headline = headline_of(reference.cbo)
+            if headline is None:
+                progress.write(f"skipped (no budgetary effect): {estimate.title}")
+                continue
+            bill_text = bill_text_of(bill_url)
+            example = example_of(case_id, estimate, bill_url, bill_text, reference, headline.millions)
+            client.create_examples(dataset_id=dataset.id, examples=[example])  # pyright: ignore[reportUnknownMemberType]
+            saved_ids.add(example_id)
+            progress.update(1)
+            progress.write(f"added {case_id}: {headline.millions:,.0f} over {headline.period}")
 
 
 if __name__ == "__main__":
-    # `python -m build_dataset.sync_dataset`: sync the cases in cases.json.
-    # Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY.
+    # `python -m build_dataset.sync_dataset --count 5`: add five cases to the
+    # dataset. Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY.
+    parser = argparse.ArgumentParser(description="Add cases from CBO's newest cost estimates.")
+    parser.add_argument("--count", type=int, default=10, help="how many cases to add")
+    arguments = parser.parse_args()
     langsmith_client = Client()
-    file_cases = load_cases()
-    sync_dataset(langsmith_client, file_cases)
+    sync_dataset(langsmith_client, arguments.count)

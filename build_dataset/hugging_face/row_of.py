@@ -7,7 +7,7 @@ def row_of(example: Example) -> dict[str, Any]:
     """Turn an example of the LangSmith dataset into a row of the Hugging Face one.
 
     Args:
-        example: The example `example_of` made from a case.
+        example: The example `example_of` made of a case.
 
     Returns:
         The row: the case's id, its bill and the day CBO published its

@@ -6,7 +6,7 @@ from llm.model import MODEL
 
 DESCRIPTION = """\
 Run the CBO eval as a LangSmith experiment: have the agent prepare a cost \
-estimate for each case in cases.json with CBO's pages blocked, then have \
+estimate for each case in the dataset with CBO's pages blocked, then have \
 Claude copy the At a Glance box of CBO's estimate, which is set beside \
 its own. Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY."""
 

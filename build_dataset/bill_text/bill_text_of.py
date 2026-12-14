@@ -1,8 +1,5 @@
 import requests
-from langsmith.schemas import Example
 from markitdown import MarkItDown
-
-from build_dataset.cases.case import Case
 
 # Turns what the request brought (HTML or a PDF) into Markdown.
 CONVERTER = MarkItDown(enable_plugins=False)
@@ -15,30 +12,22 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; research-fetch/1.0)"}
 TIMEOUT = 30
 
 
-def bill_text_of(case: Case, saved: Example | None) -> str:
-    """The text of a case's bill.
+def bill_text_of(bill_url: str) -> str:
+    """The text of a bill.
 
     Args:
-        case: The case.
-        saved: The case's example in the LangSmith dataset, if it has one.
+        bill_url: Where govinfo.gov publishes the bill's text.
 
     Returns:
-        The text the saved example holds, when it was read from the case's
-        `bill_url`. Otherwise the whole text read from there now, as
-        Markdown, so each bill is fetched once: one request from this
+        The whole text read from there, as Markdown: one request from this
         machine (govinfo.gov answers a script, which congress.gov does not).
 
     Raises:
-        requests.RequestException: If the text has to be read and the
-            request fails or the site answers with an error.
+        requests.RequestException: If the request fails or the site answers
+            with an error.
         MarkItDownException: If what came back could not be read as text.
     """
-    inputs = saved.inputs if saved and saved.inputs else {}
-    match inputs:
-        case {"bill_url": case.bill_url, "bill_text": str(text)}:
-            return text
-        case _:
-            response = requests.get(case.bill_url, headers=HEADERS, timeout=TIMEOUT)
-            response.raise_for_status()
-            converted = CONVERTER.convert_response(response)
-            return converted.text_content
+    response = requests.get(bill_url, headers=HEADERS, timeout=TIMEOUT)
+    response.raise_for_status()
+    converted = CONVERTER.convert_response(response)
+    return converted.text_content

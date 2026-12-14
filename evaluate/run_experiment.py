@@ -29,7 +29,7 @@ def run_experiment(case_ids: list[str], repetitions: int, model_name: str) -> No
     """Run the eval as one LangSmith experiment.
 
     Over the LangSmith dataset as it stands (`python -m build_dataset.sync_dataset`
-    builds it from cases.json; this does not): has the agent, on the model
+    adds cases to it; this does not): has the agent, on the model
     named, prepare a cost
     estimate for each case's bill, and has Claude explain why its deficit
     differs from CBO's (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
