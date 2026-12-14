@@ -11,7 +11,7 @@ from langsmith import Client
 
 from build_dataset.example.example_of import NAMESPACE
 from build_dataset.sync_dataset import DATASET
-from evaluate.judges.explain_estimate_difference.explain_estimate_difference import (
+from evaluate.judges.explain_estimate_difference import (
     explain_estimate_difference,
 )
 from evaluate.report.comparison_html import comparison_html

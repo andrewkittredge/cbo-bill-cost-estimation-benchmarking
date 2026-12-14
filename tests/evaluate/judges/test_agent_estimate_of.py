@@ -1,6 +1,6 @@
 from build_dataset.reference.glance_row import GlanceRow
-from evaluate.judges.explain_estimate_difference.agent_estimate import AgentEstimate
-from evaluate.judges.explain_estimate_difference.agent_estimate_of import (
+from evaluate.judges.agent_estimate import AgentEstimate
+from evaluate.judges.agent_estimate_of import (
     agent_estimate_of,
 )
 from tests.sample_cbo import sample_cbo

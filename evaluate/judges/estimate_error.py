@@ -1,4 +1,4 @@
-from evaluate.judges.explain_estimate_difference.signed_log import signed_log
+from evaluate.judges.signed_log import signed_log
 
 
 def estimate_error(cbo_millions: float, agent_millions: float) -> float:

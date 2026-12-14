@@ -59,4 +59,4 @@ A run that failed gets no feedback.
 | `instructions.md` | Its system prompt |
 | `prompt.md` | The message that holds the two estimates |
 
-Its tests are in `tests/evaluate/judges/explain_estimate_difference/`.
+Its tests are in `tests/evaluate/judges/`.

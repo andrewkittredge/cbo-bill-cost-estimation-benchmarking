@@ -1,7 +1,7 @@
 from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.markdown.rows import ROWS
 from build_dataset.reference.cbo_glance import CboGlance
-from evaluate.judges.explain_estimate_difference.agent_estimate import AgentEstimate
+from evaluate.judges.agent_estimate import AgentEstimate
 
 
 def agent_estimate_of(cbo: CboGlance, glance: AtAGlanceTable) -> AgentEstimate:

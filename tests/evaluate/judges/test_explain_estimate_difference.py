@@ -4,10 +4,8 @@ from unittest.mock import Mock
 import pytest
 from langchain_core.messages import AIMessage
 
+from evaluate.judges import explain_estimate_difference as module
 from evaluate.judges.explain_estimate_difference import (
-    explain_estimate_difference as module,
-)
-from evaluate.judges.explain_estimate_difference.explain_estimate_difference import (
     explain_estimate_difference,
 )
 from tests.fake_chat_model import FakeChatModel
