@@ -5,12 +5,16 @@ from typing import Any
 from openevals.llm import create_llm_as_judge  # pyright: ignore[reportUnknownVariableType]
 from pydantic import validate_call
 
-from evals.cbo.dataset.reference.reference import Reference
-from evals.cbo.judges.explain_deficit_difference.comparison_markdown import (
+from agent.models.markdown.amount_text import amount_text
+from evals.cbo.dataset.example.expected import Expected
+from evals.cbo.judges.explain_estimate_difference.agent_estimate_of import (
+    agent_estimate_of,
+)
+from evals.cbo.judges.explain_estimate_difference.comparison_markdown import (
     comparison_markdown,
 )
-from evals.cbo.judges.explain_deficit_difference.deficit_error import deficit_error
-from evals.cbo.judges.explain_deficit_difference.explanation import Explanation
+from evals.cbo.judges.explain_estimate_difference.estimate_error import estimate_error
+from evals.cbo.judges.explain_estimate_difference.explanation import Explanation
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.failed import Failed
 from llm.chat_model import chat_model
@@ -25,7 +29,7 @@ PROMPT_PATH = Path(__file__).with_name("prompt.md")
 PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
 
 # The key of the feedback: its score is the difference, its comment the explanation.
-KEY = "deficit_difference"
+KEY = "estimate_difference"
 
 # How the judge's model is asked for its answer: the API's structured
 # output, since the model thinks, and a model that thinks cannot be made to
@@ -34,19 +38,21 @@ STRUCTURED_OUTPUT: dict[str, str] = {"method": "json_schema"}
 
 
 @validate_call
-def explain_deficit_difference(outputs: Answer | Failed, reference_outputs: Reference) -> dict[str, Any]:
-    """Have Claude explain why the agent's deficit differs from CBO's: an evaluator of the eval.
+def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Expected) -> dict[str, Any]:
+    """Have Claude explain why the agent's figure differs from CBO's headline figure: an evaluator of the eval.
 
-    The deficit is the row 'Increase or Decrease (-) in the Deficit', over
-    the longest period CBO gives.
+    CBO's figure is the example's `CBO_estimate`: the change in the deficit
+    over ten years or, where that is zero, the spending subject to
+    appropriation over five. The agent's is its figure for the same row and
+    column (`agent_estimate_of`).
 
     One Claude call, of `MODEL` whichever model the agent used, made by an openevals judge (`create_llm_as_judge`),
     which fetches nothing: Claude is sent the agent's table
     with the basis of its figures, the two tables side by side (see
-    `comparison_markdown`) and the page of CBO's estimate, which is in the
-    example's reference output. The feedback `deficit_difference` has the
-    difference as its score (`deficit_error`: the gap between the agent's
-    deficit and CBO's, never negative, as a percentage of CBO's, worked out
+    `comparison_markdown`), the two figures to explain and the page of CBO's estimate, which is in the
+    example's reference output. The feedback `estimate_difference` has the
+    difference as its score (`estimate_error`: the base-10 logarithm of
+    the factor between the agent's figure and CBO's, never negative, worked out
     here, not by Claude) and
     Claude's explanation (an `Explanation`) as its comment, as markdown.
     The judge gives no score of its own: it is asked for the explanation
@@ -57,7 +63,7 @@ def explain_deficit_difference(outputs: Answer | Failed, reference_outputs: Refe
 
     Args:
         outputs: What `run_model` returned, or `Failed` when it failed.
-        reference_outputs: CBO's estimate.
+        reference_outputs: CBO's estimate, with its headline figure.
 
     Returns:
         The feedback, as LangSmith's {"results": [...]}: none when the run
@@ -65,7 +71,7 @@ def explain_deficit_difference(outputs: Answer | Failed, reference_outputs: Refe
 
     Raises:
         ValidationError: If the outputs are neither an `Answer` nor a
-            `Failed`, or the reference outputs are not a `Reference`.
+            `Failed`, or the reference outputs are not an `Expected`.
         anthropic.APIError: If the Claude call fails.
         ValidationError: If Claude's answer is not an `Explanation`.
     """
@@ -81,12 +87,19 @@ def explain_deficit_difference(outputs: Answer | Failed, reference_outputs: Refe
         output_schema=Explanation,
         structured_output_kwargs=STRUCTURED_OUTPUT,
     )
+    agent_estimate = agent_estimate_of(reference_outputs.cbo, outputs.glance)
+    cbo_amount = amount_text(reference_outputs.CBO_estimate)
+    agent_amount = amount_text(agent_estimate.millions)
     answer: Explanation = judge(
         prediction=outputs.markdown,
         comparison=comparison,
+        row=agent_estimate.row,
+        period=agent_estimate.period,
+        cbo_amount=cbo_amount,
+        agent_amount=agent_amount,
         cbo_url=reference_outputs.cbo_url,
         page=reference_outputs.page,
     )
-    error = deficit_error(reference_outputs.cbo, outputs.glance)
+    error = estimate_error(reference_outputs.CBO_estimate, agent_estimate.millions)
     explanation = {"key": KEY, "score": error, "comment": answer.explanation}
     return {"results": [explanation]}

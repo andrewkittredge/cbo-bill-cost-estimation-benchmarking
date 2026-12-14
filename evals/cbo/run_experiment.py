@@ -11,8 +11,8 @@ from langsmith import Client
 
 from evals.cbo.dataset.example.example_of import NAMESPACE
 from evals.cbo.dataset.sync_dataset import DATASET
-from evals.cbo.judges.explain_deficit_difference.explain_deficit_difference import (
-    explain_deficit_difference,
+from evals.cbo.judges.explain_estimate_difference.explain_estimate_difference import (
+    explain_estimate_difference,
 )
 from evals.cbo.report.comparison_html import comparison_html
 from evals.cbo.report.comparison_of import comparison_of
@@ -32,7 +32,7 @@ def run_experiment(case_ids: list[str], repetitions: int, model_name: str) -> No
     builds it from cases.json; this does not): has the agent, on the model
     named, prepare a cost
     estimate for each case's bill, and has Claude explain why its deficit
-    differs from CBO's (`explain_deficit_difference`), the eval's one evaluator. LangSmith prints
+    differs from CBO's (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
     where to see the experiment. When it ends, writes a page of HTML for
     each case, with CBO's At a Glance box beside the agent's table for each
     of its runs (`comparison_html`): a file in the folder `output` of the
@@ -52,7 +52,7 @@ def run_experiment(case_ids: list[str], repetitions: int, model_name: str) -> No
         data = client.list_examples(dataset_name=DATASET, example_ids=example_ids)  # pyright: ignore[reportUnknownMemberType]
     else:
         data = DATASET
-    evaluators: list[Callable[..., Any]] = [explain_deficit_difference]
+    evaluators: list[Callable[..., Any]] = [explain_estimate_difference]
     target = partial(run_model, model_name)
     results = client.evaluate(  # pyright: ignore[reportUnknownMemberType]
         target,

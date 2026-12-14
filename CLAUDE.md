@@ -118,7 +118,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   the bill's text is published on govinfo.gov (`bill_url`: that version, or
   the nearest one published) and the
   page of CBO's estimate (`cbo_url`). Each also has CBO's headline figure
-  (`cbo_millions`, `period`), which the eval does not use.
+  (`cbo_millions`, `period`: the change in the deficit over ten years or, where that is zero, the
+  spending subject to appropriation over five), which the evaluator scores the agent against.
   `sync_dataset` (run on its own: see Commands) makes the LangSmith dataset
   `cbo-estimate-replication` match the file (not `formula-harness-cbo`, which
   is formula-harness's). Each example's inputs are the question, the
@@ -133,7 +134,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   whose one tool is the API's web fetch allowed on cbo.gov only (cbo.gov
   refuses a download from a script here): the page is the text the fetch
   returned (`page_text`), the box is Claude's copy of it. `reference_of`
-  keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
+  keeps what an example already holds, so an estimate is read once. An example's outputs are an `Expected`
+  (`dataset/example/expected.py`, which `example_of` makes): the `Reference` and two keys more, `CBO_estimate`,
+  the case's `cbo_millions`, and `periods`, the box's three column headings. `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
   on the model the experiment was started with (`--model`, which `run_experiment` binds
   to it with `partial`, names the experiment after and records in its metadata),
   given the example's question and bill text, with the pages that publish CBO's estimates blocked for
@@ -149,18 +152,21 @@ question; here the formula tree is gone and the agent's answer is the table.
   LangSmith (`AtAGlanceTable.markdown`), the
   `AtAGlanceTable` (with its `deficit`) and the pages the subagents asked
   to fetch.
-  There is one evaluator, `explain_deficit_difference`. CBO's estimate is the example's reference
+  There is one evaluator, `explain_estimate_difference`. CBO's estimate is the example's reference
   output, so it fetches nothing. `amount_text` (in `agent/models/markdown/`) prints an
-  amount under half a million dollars as `*`, as CBO does. `explain_deficit_difference` has Claude explain why the
-  agent's deficit differs from CBO's (the row `deficit`, over the longest
-  period CBO gives): one call of `MODEL`, whichever model the agent used
+  amount under half a million dollars as `*`, as CBO does. `explain_estimate_difference` has Claude explain why the
+  agent's figure differs from CBO's headline figure (the example's `CBO_estimate`; the agent's is its own for
+  the same row and column, which `agent_estimate_of` picks as `headline_of` picked CBO's: its `deficit` over
+  ten years where CBO's is not zero, otherwise its spending subject to appropriation over five): one call of `MODEL`, whichever model the agent used
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
   `Explanation` as its answer form, so it gives no score), sent the agent's table with its basis (the `Answer`'s
   `markdown`), the two boxes side by side as markdown (`comparison_markdown`, beside it, which fills the Jinja template
-  `comparison.md.jinja`, the agent's amounts taken from its `AtAGlanceTable`) and the page of CBO's estimate
-  (the `Reference`'s `page`). Its feedback `deficit_difference` has the gap between the
-  agent's deficit and CBO's, as a percentage of CBO's, never negative, as its score (`deficit_error`, worked out in code, not
-  by Claude; none where CBO's deficit is zero) and the explanation as its comment, as markdown. Its system prompt
+  `comparison.md.jinja`, the agent's amounts taken from its `AtAGlanceTable`), the figure to explain (its row, CBO's column and the two amounts) and the page of CBO's estimate
+  (the `Reference`'s `page`). Its feedback `estimate_difference` has the base-10 logarithm of the factor between the
+  agent's figure and `CBO_estimate` (the larger over the smaller, so never negative: 0.3 where one is twice the other, 1 where
+  ten times) as its score (`estimate_error`, worked out in code, not
+  by Claude; an amount under half a million dollars counts as half a million, and where one is an increase and
+  the other a decrease the logarithms of the two factors from half a million are added: `signed_log`, beside it) and the explanation as its comment, as markdown. Its system prompt
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in four
   folders: `dataset/` (`sync_dataset` and eight folders: `lang_chain/`, which copies the
   dataset's examples to a second LangSmith dataset, `cbo-cost-estimates`, and shares that one
@@ -179,15 +185,15 @@ question; here the formula tree is gone and the agent's answer is the table.
   case becomes), `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
   the outputs of a run that failed) and `judges/`, with a folder for the evaluator, named after it
-  (`judges/explain_deficit_difference/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
-  on it builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
+  (`judges/explain_estimate_difference/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
+  on it builds its `Answer` (or `Failed`) and `Expected` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. When the experiment ends,
   `run_experiment` writes a page of HTML for each case in the folder `output` of
   the working directory (which git ignores), named after the case, then the
   experiment (`match-act-cbo-claude-opus-5-5-….html`): for each of the case's runs, the
   At a Glance box of CBO's estimate on the left and the agent's table on the
   right, or that the run failed, then the judge's explanation (the comment
-  of the feedback `deficit_difference`, its markdown made HTML by
+  of the feedback `estimate_difference`, its markdown made HTML by
   `markdown-it-py`). `report/` has it: `comparison_of` reads a
   `Comparison` from one of the experiment's results, and `comparison_html`
   fills the Jinja template `comparison.html.jinja` with them (`template`

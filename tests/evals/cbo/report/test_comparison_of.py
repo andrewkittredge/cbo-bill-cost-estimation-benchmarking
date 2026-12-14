@@ -34,7 +34,7 @@ def test_a_failed_run_has_no_table():
 def test_the_explanation_is_the_comment_of_the_judge_s_feedback():
     """Feedback under another key is not it."""
     other = SimpleNamespace(key="other", comment="Not this.")
-    judged = SimpleNamespace(key="deficit_difference", comment="The agent is 32 under.")
+    judged = SimpleNamespace(key="estimate_difference", comment="The agent is 32 under.")
     result = row(sample_answer(), other, judged)
     comparison = comparison_of(result)
     assert comparison.explanation == "The agent is 32 under."

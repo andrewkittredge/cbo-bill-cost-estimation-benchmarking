@@ -1,13 +1,14 @@
+import math
 from unittest.mock import Mock
 
 import pytest
 from langchain_core.messages import AIMessage
 
-from evals.cbo.judges.explain_deficit_difference import (
-    explain_deficit_difference as module,
+from evals.cbo.judges.explain_estimate_difference import (
+    explain_estimate_difference as module,
 )
-from evals.cbo.judges.explain_deficit_difference.explain_deficit_difference import (
-    explain_deficit_difference,
+from evals.cbo.judges.explain_estimate_difference.explain_estimate_difference import (
+    explain_estimate_difference,
 )
 from tests.fake_chat_model import FakeChatModel
 from tests.sample_answer import sample_answer
@@ -27,14 +28,15 @@ def fake_model(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
 
 
 def test_the_feedback_is_the_difference_with_claude_s_explanation(monkeypatch: pytest.MonkeyPatch):
-    """Its score is the gap between the two deficits as a percentage of CBO's, its comment what Claude answered."""
+    """Its score is the logarithm of the factor between the agent's figure and `CBO_estimate`, its comment what Claude answered."""
     fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
-    feedback = explain_deficit_difference(outputs, reference)
+    feedback = explain_estimate_difference(outputs, reference)
     [difference] = feedback["results"]
-    assert difference["key"] == "deficit_difference"
-    assert difference["score"] == pytest.approx(100 * 32 / 130)
+    assert difference["key"] == "estimate_difference"
+    expected = math.log10(130 / 98)
+    assert difference["score"] == pytest.approx(expected)
     assert difference["comment"] == EXPLANATION
 
 
@@ -43,18 +45,35 @@ def test_claude_is_sent_both_estimates(monkeypatch: pytest.MonkeyPatch):
     model = fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
-    explain_deficit_difference(outputs, reference)
+    explain_estimate_difference(outputs, reference)
     (request,) = model.requests
     prompt = request[-1].text
     assert "Based on historical spending patterns." in prompt
     assert "| Direct Spending (Outlays) | 8 | 10 | 60 | 50 | 130 | 100 |" in prompt
+    assert "Increase or Decrease (-) in the Deficit, 2027-2036: CBO 130, the analyst 98" in prompt
     assert CBO_URL in prompt
     assert "# H.R. 1, Sample Act" in prompt
+
+
+def test_appropriated_spending_is_scored_where_cbo_s_deficit_is_zero(monkeypatch: pytest.MonkeyPatch):
+    """`CBO_estimate` is then CBO's 659 over five years, against the agent's 426."""
+    model = fake_model(monkeypatch)
+    outputs = sample_answer()
+    reference = sample_reference()
+    reference["cbo"]["deficit"] = {"first": 0, "five": 0, "ten": 0}
+    reference["CBO_estimate"] = 659
+    feedback = explain_estimate_difference(outputs, reference)
+    [difference] = feedback["results"]
+    expected = math.log10(659 / 426)
+    assert difference["score"] == pytest.approx(expected)
+    (request,) = model.requests
+    prompt = request[-1].text
+    assert "Spending Subject to Appropriation (Outlays), 2027-2031: CBO 659, the analyst 426" in prompt
 
 
 def test_a_failed_run_is_not_explained(monkeypatch: pytest.MonkeyPatch):
     """LangSmith's outputs for a failed run give no feedback, and Claude is not called."""
     model = fake_model(monkeypatch)
     reference = sample_reference()
-    assert explain_deficit_difference({"output": None}, reference) == {"results": []}
+    assert explain_estimate_difference({"output": None}, reference) == {"results": []}
     assert model.requests == []

@@ -43,8 +43,10 @@ ten. The model may research public data, but must not read CBO's estimate of
 the bill or anything that reports it: block cbo.gov, and pages that quote the
 estimate.
 
-A simple score is the gap between the predicted deficit and CBO's over the
-longest period CBO gives, as a percentage of CBO's.
+A simple score is the base-10 logarithm of the factor between a predicted
+figure and CBO's (the larger over the smaller): the deficit over the third
+period or, where CBO's is zero, the spending subject to appropriation over
+the second. 0.3 is a factor of two, 1 a factor of ten.
 
 ## Columns
 

@@ -16,8 +16,8 @@ class Case:
     # scored, or the nearest one published.
     bill_url: str
     # CBO's headline figure in millions of dollars: positive for a cost
-    # (more spending or less revenue), negative for a saving. The eval does
-    # not use it: the evaluator reads CBO's figures from the estimate itself.
+    # (more spending or less revenue), negative for a saving. The evaluator
+    # scores the agent against it (the example's `CBO_estimate`).
     cbo_millions: float
     # The fiscal years that figure covers, as '2027-2036'.
     period: str

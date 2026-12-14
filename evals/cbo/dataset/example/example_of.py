@@ -2,8 +2,8 @@ import uuid
 from typing import Any
 
 from evals.cbo.dataset.cases.case import Case
+from evals.cbo.dataset.example.expected import EXPECTED_ADAPTER, Expected
 from evals.cbo.dataset.reference.reference import Reference
-from evals.cbo.dataset.reference.reference_of import REFERENCE_ADAPTER
 
 # Example ids are derived from case ids under this namespace, so a case keeps
 # its example (and its history in LangSmith) from one sync to the next.
@@ -20,9 +20,18 @@ def example_of(case: Case, bill_text: str, reference: Reference) -> dict[str, An
 
     Returns:
         The example: its id, the question and the bill's text (with its
-        address) as inputs, CBO's estimate (its address, page and At a Glance
-        box) as outputs, and what else names the case as metadata.
+        address) as inputs, an `Expected` as outputs (CBO's estimate: its
+        address, page and At a Glance box; then `CBO_estimate`, the case's
+        headline figure, and `periods`, the headings of the box's three
+        columns), and what else names the case as metadata.
     """
+    expected = Expected(
+        cbo_url=reference.cbo_url,
+        cbo=reference.cbo,
+        page=reference.page,
+        CBO_estimate=case.cbo_millions,
+        periods=reference.cbo.periods,
+    )
     return {
         "id": uuid.uuid5(NAMESPACE, case.id),
         "inputs": {
@@ -30,6 +39,6 @@ def example_of(case: Case, bill_text: str, reference: Reference) -> dict[str, An
             "bill_url": case.bill_url,
             "bill_text": bill_text,
         },
-        "outputs": REFERENCE_ADAPTER.dump_python(reference),
+        "outputs": EXPECTED_ADAPTER.dump_python(expected),
         "metadata": {"case": case.id, "bill": case.bill, "published": case.published},
     }

@@ -4,7 +4,7 @@ from langsmith.evaluation._runner import ExperimentResultRow
 
 from agent.models.at_a_glance_table import AtAGlanceTable
 from evals.cbo.dataset.reference.reference_of import REFERENCE_ADAPTER
-from evals.cbo.judges.explain_deficit_difference.explain_deficit_difference import KEY
+from evals.cbo.judges.explain_estimate_difference.explain_estimate_difference import KEY
 from evals.cbo.report.comparison import Comparison
 
 
@@ -19,7 +19,7 @@ def comparison_of(row: ExperimentResultRow) -> Comparison:
         The case, CBO's estimate from the example's reference outputs,
         the agent's table from the run's outputs (None when the run failed)
         and the judge's explanation, the comment of the feedback
-        `deficit_difference`: None when there is none.
+        `estimate_difference`: None when there is none.
 
     Raises:
         ValidationError: If the example's reference outputs are not a

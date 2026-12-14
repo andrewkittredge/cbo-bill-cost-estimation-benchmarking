@@ -11,6 +11,12 @@ prints them:
 {comparison}
 </comparison>
 
+The figure to explain, in millions of dollars:
+
+<figure>
+{row}, {period}: CBO {cbo_amount}, the analyst {agent_amount}
+</figure>
+
 The page of CBO's estimate, from {cbo_url}:
 
 <cbo_page>
