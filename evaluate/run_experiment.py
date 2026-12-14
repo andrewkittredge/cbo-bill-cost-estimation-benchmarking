@@ -11,13 +11,13 @@ from langsmith import Client
 
 from build_dataset.example.example_of import NAMESPACE
 from build_dataset.sync_dataset import DATASET
-from evals.cbo.judges.explain_estimate_difference.explain_estimate_difference import (
+from evaluate.judges.explain_estimate_difference.explain_estimate_difference import (
     explain_estimate_difference,
 )
-from evals.cbo.report.comparison_html import comparison_html
-from evals.cbo.report.comparison_of import comparison_of
-from evals.cbo.run_model.blocked import BLOCKED
-from evals.cbo.run_model.run_model import run_model
+from evaluate.report.comparison_html import comparison_html
+from evaluate.report.comparison_of import comparison_of
+from evaluate.run_model.blocked import BLOCKED
+from evaluate.run_model.run_model import run_model
 
 log = logging.getLogger(__name__)
 

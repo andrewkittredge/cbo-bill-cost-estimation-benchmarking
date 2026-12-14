@@ -66,5 +66,5 @@ kind `fetched`, `blocked` or `withheld`. A fetch that failed is not listed.
 
 Its own libraries, listed in `pyproject.toml` here (the project
 `leak-resistant-web-fetch`, a member of the repo's uv workspace). It imports
-nothing from `agent/`, `llm/` or `evals/`. Its tests are in
+nothing from `agent/`, `llm/` or `evaluate/`. Its tests are in
 `tests/leak_resistant_web_fetch/`.

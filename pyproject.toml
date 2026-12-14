@@ -6,24 +6,22 @@ requires-python = ">=3.13"
 dependencies = [
     "build-dataset",
     "claude-llm",
+    "evaluate",
     "formula-harness-agent",
     "leak-resistant-web-fetch",
     "langchain>=1.5.2",
-    "langsmith>=0.16.2",
-    "openevals>=0.2.6",
-    "langgraph>=1.3.0",
-    "markdown-it-py>=4.3.0",
 ]
 
-# agent/, llm/, leak_resistant_web_fetch/ and build_dataset/ each have their own
-# pyproject.toml, with the dependencies of the deep agent, of the chat model,
-# of the fetch tool and of the eval's dataset.
+# agent/, llm/, leak_resistant_web_fetch/, build_dataset/ and evaluate/ each
+# have their own pyproject.toml, with the dependencies of the deep agent, of
+# the chat model, of the fetch tool, of the eval's dataset and of the eval.
 [tool.uv.workspace]
-members = ["agent", "llm", "leak_resistant_web_fetch", "build_dataset"]
+members = ["agent", "llm", "leak_resistant_web_fetch", "build_dataset", "evaluate"]
 
 [tool.uv.sources]
 build-dataset = { workspace = true }
 claude-llm = { workspace = true }
+evaluate = { workspace = true }
 formula-harness-agent = { workspace = true }
 leak-resistant-web-fetch = { workspace = true }
 
@@ -44,11 +42,11 @@ dev = [
 
 [tool.pyright]
 # Strict mode: every rule it turns on is an error, so any violation fails.
-include = ["agent", "llm", "leak_resistant_web_fetch", "build_dataset", "evals"]
+include = ["agent", "llm", "leak_resistant_web_fetch", "build_dataset", "evaluate"]
 typeCheckingMode = "strict"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# The repo root, so tests import `agent`, `build_dataset`, `evals` and the helpers in `tests`.
+# The repo root, so tests import `agent`, `build_dataset`, `evaluate` and the helpers in `tests`.
 pythonpath = ["."]
 addopts = "--import-mode=importlib"

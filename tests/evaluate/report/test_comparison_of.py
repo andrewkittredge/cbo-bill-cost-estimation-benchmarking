@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from typing import Any
 
-from evals.cbo.report.comparison_of import comparison_of
+from evaluate.report.comparison_of import comparison_of
 from tests.sample_answer import sample_answer
 from tests.sample_reference import CBO_URL, sample_reference
 

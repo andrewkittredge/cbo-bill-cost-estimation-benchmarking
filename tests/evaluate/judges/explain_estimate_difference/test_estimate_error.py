@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from evals.cbo.judges.explain_estimate_difference.estimate_error import estimate_error
+from evaluate.judges.explain_estimate_difference.estimate_error import estimate_error
 
 
 def test_it_is_the_logarithm_of_the_factor_between_the_two_figures():

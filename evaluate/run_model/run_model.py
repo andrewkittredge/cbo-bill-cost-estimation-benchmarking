@@ -7,8 +7,8 @@ from langsmith import get_current_run_tree
 from pydantic import TypeAdapter
 
 from agent.predict_cost_estimate import predict_cost_estimate
-from evals.cbo.run_model.answer import Answer
-from evals.cbo.run_model.blocked import BLOCKED
+from evaluate.run_model.answer import Answer
+from evaluate.run_model.blocked import BLOCKED
 from leak_resistant_web_fetch.fetch_page import (
     TOOL_ARGS,
     TOOL_DESCRIPTION,

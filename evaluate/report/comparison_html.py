@@ -3,7 +3,7 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 from agent.models.markdown.template import template
-from evals.cbo.report.comparison import Comparison
+from evaluate.report.comparison import Comparison
 
 # The page's layout, a Jinja template beside this file.
 PATH = Path(__file__).with_name("comparison.html.jinja")

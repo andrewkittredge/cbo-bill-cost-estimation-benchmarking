@@ -1,8 +1,8 @@
 import re
 
 from build_dataset.reference.reference import Reference
-from evals.cbo.report.comparison import Comparison
-from evals.cbo.report.comparison_html import comparison_html
+from evaluate.report.comparison import Comparison
+from evaluate.report.comparison_html import comparison_html
 from tests.sample_cbo import sample_cbo
 from tests.sample_glance import sample_glance
 

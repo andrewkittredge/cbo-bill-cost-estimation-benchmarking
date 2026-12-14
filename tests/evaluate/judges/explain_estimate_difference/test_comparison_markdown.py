@@ -1,6 +1,6 @@
 import re
 
-from evals.cbo.judges.explain_estimate_difference.comparison_markdown import (
+from evaluate.judges.explain_estimate_difference.comparison_markdown import (
     comparison_markdown,
 )
 from tests.sample_cbo import sample_cbo

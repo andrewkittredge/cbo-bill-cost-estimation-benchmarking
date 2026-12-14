@@ -74,7 +74,7 @@ glance = predict_cost_estimate(question, bill_text, "claude-opus-5-5", tool, sea
 print(glance.markdown())
 ```
 
-The CBO eval (`evals/cbo/run_model/run_model.py`) is its one caller.
+The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 
 ## Files
 

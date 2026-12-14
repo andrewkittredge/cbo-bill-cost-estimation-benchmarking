@@ -7,16 +7,16 @@ from pydantic import validate_call
 
 from agent.models.markdown.amount_text import amount_text
 from build_dataset.example.expected import Expected
-from evals.cbo.judges.explain_estimate_difference.agent_estimate_of import (
+from evaluate.judges.explain_estimate_difference.agent_estimate_of import (
     agent_estimate_of,
 )
-from evals.cbo.judges.explain_estimate_difference.comparison_markdown import (
+from evaluate.judges.explain_estimate_difference.comparison_markdown import (
     comparison_markdown,
 )
-from evals.cbo.judges.explain_estimate_difference.estimate_error import estimate_error
-from evals.cbo.judges.explain_estimate_difference.explanation import Explanation
-from evals.cbo.run_model.answer import Answer
-from evals.cbo.run_model.failed import Failed
+from evaluate.judges.explain_estimate_difference.estimate_error import estimate_error
+from evaluate.judges.explain_estimate_difference.explanation import Explanation
+from evaluate.run_model.answer import Answer
+from evaluate.run_model.failed import Failed
 from llm.chat_model import chat_model
 from llm.model import MODEL
 

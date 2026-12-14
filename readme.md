@@ -45,7 +45,7 @@ Dependencies are managed with [uv](https://docs.astral.sh/uv/). The eval needs
 ```powershell
 uv sync                                         # install dependencies
 uv run pytest                                   # unit tests (no credentials needed)
-uv run --env-file .env python -m evals.cbo      # run the evaluation
+uv run --env-file .env python -m evaluate      # run the evaluation
 ```
 
 The evaluation writes a page of HTML for each case to the `output` folder.

@@ -1,0 +1,28 @@
+[project]
+name = "evaluate"
+version = "0.1.0"
+description = "The evaluation of the agent's tables against CBO's cost estimates, run as a LangSmith experiment."
+requires-python = ">=3.13"
+dependencies = [
+    "build-dataset",
+    "claude-llm",
+    "formula-harness-agent",
+    "langchain-core",
+    "langgraph>=1.3.0",
+    "langsmith>=0.16.2",
+    "leak-resistant-web-fetch",
+    "markdown-it-py>=4.3.0",
+    "openevals>=0.2.6",
+    "pydantic",
+]
+
+[tool.uv]
+# Not built or installed: the code is imported as `evaluate` from the repo root.
+# Only the dependencies above are installed.
+package = false
+
+[tool.uv.sources]
+build-dataset = { workspace = true }
+claude-llm = { workspace = true }
+formula-harness-agent = { workspace = true }
+leak-resistant-web-fetch = { workspace = true }

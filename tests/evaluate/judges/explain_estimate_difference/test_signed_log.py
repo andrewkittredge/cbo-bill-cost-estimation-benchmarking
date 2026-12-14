@@ -1,6 +1,6 @@
 import pytest
 
-from evals.cbo.judges.explain_estimate_difference.signed_log import signed_log
+from evaluate.judges.explain_estimate_difference.signed_log import signed_log
 
 
 def test_it_is_the_logarithm_of_how_many_times_half_a_million_the_amount_is():

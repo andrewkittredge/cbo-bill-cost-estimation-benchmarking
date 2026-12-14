@@ -5,7 +5,7 @@
       "name": "Run CBO eval",
       "type": "debugpy",
       "request": "launch",
-      "module": "evals.cbo",
+      "module": "evaluate",
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "console": "integratedTerminal",

@@ -1,7 +1,7 @@
 import argparse
 
-from evals.cbo.log_progress import log_progress
-from evals.cbo.run_experiment import run_experiment
+from evaluate.log_progress import log_progress
+from evaluate.run_experiment import run_experiment
 from llm.model import MODEL
 
 DESCRIPTION = """\
@@ -12,8 +12,8 @@ its own. Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY."""
 
 
 def main() -> None:
-    """Run the eval as the command line asks: `python -m evals.cbo`."""
-    parser = argparse.ArgumentParser(prog="python -m evals.cbo", description=DESCRIPTION)
+    """Run the eval as the command line asks: `python -m evaluate`."""
+    parser = argparse.ArgumentParser(prog="python -m evaluate", description=DESCRIPTION)
     parser.add_argument(
         "--case",
         action="append",

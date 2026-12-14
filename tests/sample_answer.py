@@ -2,7 +2,7 @@ from typing import Any
 
 from pydantic import TypeAdapter
 
-from evals.cbo.run_model.answer import Answer
+from evaluate.run_model.answer import Answer
 from tests.sample_glance import sample_glance
 
 ANSWER_ADAPTER = TypeAdapter(Answer)

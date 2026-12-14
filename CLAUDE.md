@@ -115,7 +115,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   estimates of them, and what builds and publishes it. Like `agent/` it has its own
   `pyproject.toml` (the project `build-dataset`), is a member of the uv workspace, and is
   imported from the repo root, not built or installed. It imports `llm/` and nothing of
-  `agent/` or `evals/`. `cases/cases.json` holds the cases: for each, a
+  `agent/` or `evaluate/`. `cases/cases.json` holds the cases: for each, a
   request for the At a Glance table of a cost estimate of a bill in the version CBO scored, where
   the bill's text is published on govinfo.gov (`bill_url`: that version, or
   the nearest one published) and the
@@ -155,9 +155,11 @@ question; here the formula tree is gone and the agent's answer is the table.
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
   case becomes. Its tests are in `tests/build_dataset/`, laid out the same way.
 
-- `evals/cbo/`: an evaluation of the whole pipeline against the Congressional
+- `evaluate/`: a top-level package, an evaluation of the whole pipeline against the Congressional
   Budget Office's cost estimates, run as a LangSmith experiment
-  (`python -m evals.cbo`), over the LangSmith dataset `build_dataset/` builds: an example's inputs are the
+  (`python -m evaluate`). Like `agent/` it has its own `pyproject.toml` (the project
+  `evaluate`), is a member of the uv workspace, and is imported from the repo root, not
+  built or installed. It runs over the LangSmith dataset `build_dataset/` builds: an example's inputs are the
   question, the `bill_url` and the bill's text, and its outputs an `Expected` (CBO's estimate, a `Reference`, and
   the headline figure the evaluator scores the agent against, `CBO_estimate`). `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
   on the model the experiment was started with (`--model`, which `run_experiment` binds
@@ -206,10 +208,10 @@ question; here the formula tree is gone and the agent's answer is the table.
   `markdown-it-py`). `report/` has it: `comparison_of` reads a
   `Comparison` from one of the experiment's results, and `comparison_html`
   fills the Jinja template `comparison.html.jinja` with them (`template`
-  escapes what a template named `.html.jinja` is given). The eval's tests are in `tests/evals/cbo/`, laid out the same way.
+  escapes what a template named `.html.jinja` is given). The eval's tests are in `tests/evaluate/`, laid out the same way.
 
 - `tests/`: pytest unit tests, in folders named after the packages
-  they cover (`agent/`, `leak_resistant_web_fetch/`, `build_dataset/` and `evals/cbo/`), one file per function
+  they cover (`agent/`, `leak_resistant_web_fetch/`, `build_dataset/` and `evaluate/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/build_graph.py` sets. The helpers they share sit
@@ -221,13 +223,14 @@ question; here the formula tree is gone and the agent's answer is the table.
 # install / sync dependencies (pyproject.toml + uv.lock)
 uv sync
 
-# add a dependency (one that agent/, llm/, leak_resistant_web_fetch/ or build_dataset/ imports
+# add a dependency (one that agent/, llm/, leak_resistant_web_fetch/, build_dataset/ or evaluate/ imports
 # goes in its own pyproject.toml)
 uv add <package>
 uv add --package formula-harness-agent <package>
 uv add --package claude-llm <package>
 uv add --package leak-resistant-web-fetch <package>
 uv add --package build-dataset <package>
+uv add --package evaluate <package>
 
 # run the unit tests (no AWS or Anthropic credentials needed)
 uv run pytest
@@ -239,7 +242,7 @@ uv run pytest
 # (a repetition is the first run's replies again, from the response cache),
 # --model <id> has the agent use that Claude model (default: MODEL, in
 # llm/model.py); the judge's model stays MODEL
-uv run --env-file .env python -m evals.cbo
+uv run --env-file .env python -m evaluate
 
 # build the eval's LangSmith dataset from cases.json: reads the bill's text
 # from govinfo.gov and CBO's estimate
@@ -266,7 +269,7 @@ uv run --env-file .env python -m build_dataset.lang_chain.publish_dataset
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
 
-# type-check agent/, llm/, leak_resistant_web_fetch/, build_dataset/ and evals/ (pyright strict mode: any violation fails).
+# type-check agent/, llm/, leak_resistant_web_fetch/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```
