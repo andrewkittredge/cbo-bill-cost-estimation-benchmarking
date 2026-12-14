@@ -18,6 +18,25 @@ An evaluation runs the agent on bills CBO has already scored, with the pages
 that publish CBO's estimates blocked, and sets each predicted table beside
 CBO's own, with an explanation of why the deficits differ.
 
+## Sources
+
+Where the data comes from:
+
+- [CBO's cost estimates](https://www.cbo.gov/cost-estimates): the estimates
+  the agent's tables are compared with. Each case's page is its `cbo_url` in
+  [cases.json](evals/cbo/dataset/cases/cases.json).
+- [CBO's feed of the 119th Congress's cost estimates](https://www.cbo.gov/rss/119congress-cost-estimates.xml):
+  the list new cases are found in.
+- [Congressional bills on govinfo.gov](https://www.govinfo.gov/app/collection/bills):
+  the text of each bill (its `bill_url`).
+
+How CBO does it:
+
+- [How CBO Prepares Cost Estimates](https://www.cbo.gov/publication/53519)
+  (2018): the four steps the subagents follow.
+- [CBO's processes](https://www.cbo.gov/about/processes): how it prepares
+  cost estimates and its other work.
+
 ## Running it
 
 Dependencies are managed with [uv](https://docs.astral.sh/uv/). The eval needs
