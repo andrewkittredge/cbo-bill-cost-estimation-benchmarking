@@ -30,10 +30,10 @@ SEARCH_TYPE = "web_search_20260318"
 ANSWER_ADAPTER = TypeAdapter(Answer)
 
 
-def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
+def run_model(model_name: str, inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
     """Predict the At a Glance table for one case's bill: the eval's target.
 
-    One run of the agent (`predict_cost_estimate`): its subagents read
+    One run of the agent (`predict_cost_estimate`) on the model named: its subagents read
     the bill, whose text the example holds, and work out the table. They read the web with the fetch tool made
     here, and the researcher searches it with the API's web search. CBO's pages are blocked for both (see blocked.py),
     and any other page fetched that Claude Haiku (the judge made here) finds to
@@ -45,6 +45,7 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
     `run_model`.
 
     Args:
+        model_name: The id of the Claude model the agent's subagents use.
         inputs: The example's inputs: the question and the bill's text.
         metadata: The example's metadata, of which `case` is the case's id.
 
@@ -87,7 +88,7 @@ def run_model(inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any
         "name": "web_search",
         "blocked_domains": BLOCKED,
     }
-    glance = predict_cost_estimate(question, bill_text, tool, search)
+    glance = predict_cost_estimate(question, bill_text, model_name, tool, search)
     markdown = glance.markdown()
     answer = Answer(markdown=markdown, glance=glance, pages=fetch.pages)
     log.info("%s: ended", case_id)

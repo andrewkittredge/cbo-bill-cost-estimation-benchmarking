@@ -63,14 +63,14 @@ from leak_resistant_web_fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOO
 from llm.chat_model import chat_model
 
 question = "Predict the At a Glance table of ... H.R. 3168, ..."
-judge = chat_model()
+judge = chat_model("claude-haiku-5-5")
 fetch = FetchPage(question, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
     func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
 )
 search = {"type": "web_search_20260318", "name": "web_search", "blocked_domains": ["cbo.gov"]}
 bill_text = "A BILL To ..."
-glance = predict_cost_estimate(question, bill_text, tool, search)
+glance = predict_cost_estimate(question, bill_text, "claude-opus-5-5", tool, search)
 print(glance.markdown())
 ```
 
@@ -80,15 +80,16 @@ The CBO eval (`evals/cbo/run_model/run_model.py`) is its one caller.
 
 | File | What it holds |
 |---|---|
-| `predict_cost_estimate.py` | `predict_cost_estimate(question, bill_text, fetch_tool, search_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
-| `build_graph.py` | `build_graph(fetch_tool, search_tool)`, which builds the graph: the four subagents, and which answers each is sent |
+| `predict_cost_estimate.py` | `predict_cost_estimate(question, bill_text, model_name, fetch_tool, search_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
+| `build_graph.py` | `build_graph(model_name, fetch_tool, search_tool)`, which builds the graph: the four subagents, and which answers each is sent |
 | `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
 | `models/` | The answer forms (`Legislation`, `Research`, `Effects`, `AtAGlanceTable` and their parts), the graph's state (`EstimateState`) and the table's markdown template |
 
 ## Worth knowing
 
-- **Model.** The subagents all use `chat_model()` from the repo's `llm/`
-  package, which also signs in.
+- **Model.** The subagents all use the Claude model the caller names
+  (`model_name`): `chat_model(model_name)`, from the repo's `llm/` package,
+  which also signs in.
 - **Response cache.** Importing `build_graph.py` makes
   `formula-harness-responses.db`, in the machine's temporary folder,
   LangChain's global cache: a request the same as an earlier one is answered

@@ -39,6 +39,7 @@ set_llm_cache(cache)
 
 
 def build_graph(
+    model_name: str,
     fetch_tool: BaseTool,
     search_tool: dict[str, Any],
 ) -> CompiledStateGraph[EstimateState, None, EstimateState, EstimateState]:
@@ -55,6 +56,7 @@ def build_graph(
     table. None of them can hand work on.
 
     Args:
+        model_name: The id of the Claude model the four subagents use.
         fetch_tool: The tool the reader and the researcher fetch web pages
             with (a `FetchPage` as a tool), the reader's only way to the web.
             The analyst and the writer have no way to it.
@@ -67,7 +69,7 @@ def build_graph(
         request and the bill's text. The run ends with every answer in its
         state: the table is its `glance`, the writer's answer.
     """
-    model = chat_model()
+    model = chat_model(model_name)
     reader = reader_sub_agent(model, fetch_tool)
     researcher = researcher_sub_agent(model, fetch_tool, search_tool)
     analyst = analyst_sub_agent(model)

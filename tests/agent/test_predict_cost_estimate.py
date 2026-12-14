@@ -1,6 +1,6 @@
 import json
-from functools import partial
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 from langchain.agents.structured_output import StructuredOutputValidationError
@@ -53,9 +53,8 @@ EFFECT = {
 EFFECTS: dict[str, Any] = {"effects": [EFFECT]}
 
 
-def same(model: FakeChatModel) -> FakeChatModel:
-    """Stands in for `chat_model`: the model the test made."""
-    return model
+# The id of the model the subagents are asked to use.
+MODEL_NAME = "claude-sample-1"
 
 
 def reply(fields: dict[str, Any]) -> AIMessageChunk:
@@ -98,11 +97,16 @@ def sent(name: str, answer: BaseModel) -> str:
 
 
 def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> AtAGlanceTable:
-    """Have the graph's subagents, on the model, predict the table."""
-    shared = partial(same, model)
+    """Have the graph's subagents, on the model, predict the table.
+
+    The fake stands in for `chat_model`, which must be asked for `MODEL_NAME`.
+    """
+    shared = Mock(return_value=model)
     monkeypatch.setattr(graph_module, "chat_model", shared)
     fetch = StructuredTool.from_function(read, name="leak_resistant_web_fetch", description="Fetch a page.")
-    return predict_cost_estimate(QUESTION, BILL_TEXT, fetch, SEARCH)
+    glance = predict_cost_estimate(QUESTION, BILL_TEXT, MODEL_NAME, fetch, SEARCH)
+    shared.assert_called_once_with(MODEL_NAME)
+    return glance
 
 
 def test_the_table_is_the_writer_s_answer(monkeypatch: pytest.MonkeyPatch):

@@ -14,6 +14,7 @@ from evals.cbo.judges.explain_deficit_difference.explanation import Explanation
 from evals.cbo.run_model.answer import Answer
 from evals.cbo.run_model.failed import Failed
 from llm.chat_model import chat_model
+from llm.model import MODEL
 
 # The system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
@@ -39,7 +40,7 @@ def explain_deficit_difference(outputs: Answer | Failed, reference_outputs: Refe
     The deficit is the row 'Increase or Decrease (-) in the Deficit', over
     the longest period CBO gives.
 
-    One Claude call, made by an openevals judge (`create_llm_as_judge`),
+    One Claude call, of `MODEL` whichever model the agent used, made by an openevals judge (`create_llm_as_judge`),
     which fetches nothing: Claude is sent the agent's table
     with the basis of its figures, the two tables side by side (see
     `comparison_markdown`) and the page of CBO's estimate, which is in the
@@ -71,7 +72,7 @@ def explain_deficit_difference(outputs: Answer | Failed, reference_outputs: Refe
     if isinstance(outputs, Failed):
         return {"results": []}
     comparison = comparison_markdown(reference_outputs.cbo, outputs.glance)
-    model = chat_model()
+    model = chat_model(MODEL)
     judge: Callable[..., Any] = create_llm_as_judge(
         prompt=PROMPT_TEMPLATE,
         system=INSTRUCTIONS,

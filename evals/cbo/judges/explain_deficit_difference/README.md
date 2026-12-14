@@ -3,8 +3,8 @@
 The eval's evaluator. It has Claude explain
 why the agent's change in the deficit differs from CBO's: the row "Increase
 or Decrease (-) in the Deficit" of At a Glance, over the longest period CBO
-gives. It calls a model: one Claude call per run (`chat_model`, the
-agent's model), made by an openevals judge (`create_llm_as_judge`). It fetches nothing: the page of CBO's estimate is in the
+gives. It calls a model: one Claude call per run (`chat_model`, on `MODEL`
+whichever model the agent used), made by an openevals judge (`create_llm_as_judge`). It fetches nothing: the page of CBO's estimate is in the
 example's reference output, read from cbo.gov when the dataset was built
 (`evals/cbo/dataset/sync_dataset.py`).
 

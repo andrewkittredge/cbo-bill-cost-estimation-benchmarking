@@ -15,6 +15,7 @@ log = logging.getLogger(__name__)
 def predict_cost_estimate(
     question: str,
     bill_text: str,
+    model_name: str,
     fetch_tool: BaseTool,
     search_tool: dict[str, Any],
 ) -> AtAGlanceTable:
@@ -31,6 +32,8 @@ def predict_cost_estimate(
     Args:
         question: What to estimate: the bill and its version.
         bill_text: The text of the bill, in that version.
+        model_name: The id of the Claude model the subagents use:
+            "claude-opus-5-5", say.
         fetch_tool: The tool the subagents that read the bill and research
             it fetch web pages with (a `FetchPage` as a tool).
         search_tool: The tool the subagent that researches the bill searches
@@ -49,7 +52,7 @@ def predict_cost_estimate(
         anthropic.APIError: If an API call fails.
     """
     log.info("predict_cost_estimate: started: %s", question)
-    graph = build_graph(fetch_tool, search_tool)
+    graph = build_graph(model_name, fetch_tool, search_tool)
     asked = EstimateState(question=question, bill_text=bill_text)
     result = graph.invoke(asked)  # pyright: ignore[reportUnknownMemberType]
     glance: AtAGlanceTable = result["glance"]

@@ -2,6 +2,7 @@ import argparse
 
 from evals.cbo.log_progress import log_progress
 from evals.cbo.run_experiment import run_experiment
+from llm.model import MODEL
 
 DESCRIPTION = """\
 Run the CBO eval as a LangSmith experiment: have the agent prepare a cost \
@@ -25,6 +26,11 @@ def main() -> None:
         default=1,
         help="how many times to run each case (default: 1)",
     )
+    parser.add_argument(
+        "--model",
+        default=MODEL,
+        help=f"the id of the Claude model the agent uses (default: {MODEL})",
+    )
     args = parser.parse_args()
     log_progress()
-    run_experiment(args.case, args.repetitions)
+    run_experiment(args.case, args.repetitions, args.model)

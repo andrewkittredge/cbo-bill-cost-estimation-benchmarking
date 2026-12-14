@@ -50,7 +50,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   would otherwise have, and with it the `task` tool. No subagent is given middleware here: each has the file
   tools `deepagents` gives by default and no limit on its requests.
 
-  `predict_cost_estimate` is given the request and the bill's text. It runs
+  `predict_cost_estimate` is given the request, the bill's text and the id of
+  the Claude model its subagents use (`model_name`). It runs
   the graph once (`invoke`, so nothing is streamed
   and no step is logged: a run's fetches are in its LangSmith
   trace) and returns the writer's answer, the `AtAGlanceTable`, as the
@@ -81,7 +82,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   model in the process is kept in it, and a request the same as an earlier
   one is answered from the file and not sent: the same reply every time,
   until the file is deleted. The model is LangChain's
-  `ChatAnthropic` (`chat_model`, in `llm/`, on the SDK client from `llm/credentials/`),
+  `ChatAnthropic` (`chat_model`, in `llm/`, given the model's id, on the SDK client from `llm/credentials/`),
   which records every API request under the call's LangSmith trace as an LLM
   run with the model that answered and its token counts, when
   `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` are set; with them unset
@@ -91,8 +92,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   agent and the eval both use. Like `agent/` it has its own `pyproject.toml`
   (the project `claude-llm`), is a member of the uv workspace, and is
   imported from the repo root, not built or installed. It imports nothing of
-  `agent/`. `chat_model` is the chat model, `model.py` names it (`MODEL`,
-  `BETAS`, `FALLBACKS`), `LLMError` is what a failed call raises, and
+  `agent/`. `chat_model` is the chat model of the Claude model it is given, `model.py` names
+  the eval's own (`MODEL`: its judge's, the one that reads CBO's estimates and the
+  agent's unless `--model` names another; with it `BETAS`, `FALLBACKS`), `LLMError` is what a failed call raises, and
   `credentials/` has the signed-in SDK client (`client`) and
   `SharedClientChatAnthropic`, a `ChatAnthropic` on it.
 
@@ -131,7 +133,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   whose one tool is the API's web fetch allowed on cbo.gov only (cbo.gov
   refuses a download from a script here): the page is the text the fetch
   returned (`page_text`), the box is Claude's copy of it. `reference_of`
-  keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`predict_cost_estimate`),
+  keeps what an example already holds, so an estimate is read once. `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
+  on the model the experiment was started with (`--model`, which `run_experiment` binds
+  to it with `partial`, names the experiment after and records in its metadata),
   given the example's question and bill text, with the pages that publish CBO's estimates blocked for
   the subagents (`run_model/blocked.py`), in the researcher's web search too (its `blocked_domains`). They fetch with the
   eval's own `leak_resistant_web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
@@ -149,7 +153,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   output, so it fetches nothing. `amount_text` (in `agent/models/markdown/`) prints an
   amount under half a million dollars as `*`, as CBO does. `explain_deficit_difference` has Claude explain why the
   agent's deficit differs from CBO's (the row `deficit`, over the longest
-  period CBO gives): one call of the agent's model
+  period CBO gives): one call of `MODEL`, whichever model the agent used
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
   `Explanation` as its answer form, so it gives no score), sent the agent's table with its basis (the `Answer`'s
   `markdown`), the two boxes side by side as markdown (`comparison_markdown`, beside it, which fills the Jinja template
@@ -180,7 +184,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `run_experiment`, `log_progress`) is at the top. When the experiment ends,
   `run_experiment` writes a page of HTML for each case in the folder `output` of
   the working directory (which git ignores), named after the case, then the
-  experiment (`match-act-cbo-….html`): for each of the case's runs, the
+  experiment (`match-act-cbo-claude-opus-5-5-….html`): for each of the case's runs, the
   At a Glance box of CBO's estimate on the left and the agent's table on the
   right, or that the run failed, then the judge's explanation (the comment
   of the feedback `deficit_difference`, its markdown made HTML by
@@ -216,7 +220,9 @@ uv run pytest
 # ANTHROPIC_API_KEY in .env; every case is one run of the agent: its four
 # subagents, then one Claude call that explains how its deficit differs from
 # CBO's). --case <id> runs one case, --repetitions <n> repeats each
-# (a repetition is the first run's replies again, from the response cache)
+# (a repetition is the first run's replies again, from the response cache),
+# --model <id> has the agent use that Claude model (default: MODEL, in
+# llm/model.py); the judge's model stays MODEL
 uv run --env-file .env python -m evals.cbo
 
 # build the eval's LangSmith dataset from cases.json: reads the bill's text

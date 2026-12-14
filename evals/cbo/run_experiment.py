@@ -1,6 +1,7 @@
 import logging
 import uuid
 from collections.abc import Callable
+from functools import partial
 from itertools import groupby
 from operator import attrgetter
 from pathlib import Path
@@ -17,7 +18,6 @@ from evals.cbo.report.comparison_html import comparison_html
 from evals.cbo.report.comparison_of import comparison_of
 from evals.cbo.run_model.blocked import BLOCKED
 from evals.cbo.run_model.run_model import run_model
-from llm.model import MODEL
 
 log = logging.getLogger(__name__)
 
@@ -25,22 +25,26 @@ log = logging.getLogger(__name__)
 OUTPUT = Path("output")
 
 
-def run_experiment(case_ids: list[str], repetitions: int) -> None:
+def run_experiment(case_ids: list[str], repetitions: int, model_name: str) -> None:
     """Run the eval as one LangSmith experiment.
 
     Over the LangSmith dataset as it stands (`python -m evals.cbo.dataset.sync_dataset`
-    builds it from cases.json; this does not): has the agent prepare a cost
+    builds it from cases.json; this does not): has the agent, on the model
+    named, prepare a cost
     estimate for each case's bill, and has Claude explain why its deficit
     differs from CBO's (`explain_deficit_difference`), the eval's one evaluator. LangSmith prints
     where to see the experiment. When it ends, writes a page of HTML for
     each case, with CBO's At a Glance box beside the agent's table for each
     of its runs (`comparison_html`): a file in the folder `output` of the
     working directory, named after the case, which is named after its bill,
-    then the experiment (`match-act-cbo-31c64a32.html`).
+    then the experiment, which is named after the model
+    (`match-act-cbo-claude-opus-5-5-31c64a32.html`).
 
     Args:
         case_ids: The ids of the cases to run. Empty: every case.
         repetitions: How many times to run each case.
+        model_name: The id of the Claude model the agent's subagents use.
+            The judge's model is `MODEL` whichever this is.
     """
     client = Client()
     if case_ids:
@@ -49,12 +53,13 @@ def run_experiment(case_ids: list[str], repetitions: int) -> None:
     else:
         data = DATASET
     evaluators: list[Callable[..., Any]] = [explain_deficit_difference]
+    target = partial(run_model, model_name)
     results = client.evaluate(  # pyright: ignore[reportUnknownMemberType]
-        run_model,
+        target,
         data=data,
         evaluators=evaluators,
-        experiment_prefix="cbo",
-        metadata={"model": MODEL, "blocked_domains": BLOCKED},
+        experiment_prefix=f"cbo-{model_name}",
+        metadata={"model": model_name, "blocked_domains": BLOCKED},
         num_repetitions=repetitions,
         max_concurrency=2,
     )
