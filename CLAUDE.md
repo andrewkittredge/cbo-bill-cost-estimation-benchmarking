@@ -116,7 +116,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `pyproject.toml` (the project `build-dataset`), is a member of the uv workspace, and is
   imported from the repo root, not built or installed. It imports `llm/` and nothing of
   `agent/` or `evaluate/`. No file holds the cases: the LangSmith
-  dataset `cbo-estimate-replication` does (not `formula-harness-cbo`, which
+  dataset `cbo-cost-estimates` does (not `formula-harness-cbo`, which
   is formula-harness's), an example for each. `sync_dataset` (run on its own: see Commands) adds cases to it from
   CBO's newest estimates, and leaves the examples it already holds as they are: it reads CBO's list of the 119th Congress's
   estimates (`read_feed`, one Claude Haiku call with the API's web fetch) and makes a case of each
@@ -140,10 +140,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   the headline figure, which the evaluator scores the agent against, and `periods`, the box's three column headings. Its
   metadata has the case's id (`case`, made from the bill's title: the example's id is derived from it), the `bill` and
   the day CBO `published` the estimate.
-  Beside `sync_dataset` it has seven folders: `lang_chain/`, which copies the
-  dataset's examples to a second LangSmith dataset, `cbo-cost-estimates`, and shares that one
-  (`publish_dataset`, run on its own: see Commands), because a share link of a dataset shows
-  its experiments too; `hugging_face/`, which publishes the
+  Beside `sync_dataset` it has six folders: `hugging_face/`, which publishes the
   LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
   Commands): a row for each example (`row_of`), in the split `test`, under the card `README.md`
   beside it; `find_cases/`, what `sync_dataset` finds the cases with (`read_feed`, `is_candidate`,
@@ -250,11 +247,6 @@ uv run --env-file .env python -m build_dataset.sync_dataset --count 10
 # (needs LANGSMITH_API_KEY in .env and a Hugging Face login that may write:
 # `uv run hf auth login`). Run it after syncing the dataset
 uv run --env-file .env python -m build_dataset.hugging_face.publish_dataset --repo <user>/cbo-cost-estimates
-
-# publish a copy of the LangSmith dataset that anyone with its link can read:
-# the dataset `cbo-cost-estimates`, with the examples and no experiments.
-# Prints its address. Run it after syncing the dataset
-uv run --env-file .env python -m build_dataset.lang_chain.publish_dataset
 
 # lint (requires docstrings on public classes and functions)
 uv run ruff check

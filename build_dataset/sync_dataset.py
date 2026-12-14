@@ -14,7 +14,7 @@ from build_dataset.find_cases.read_feed import read_feed
 from build_dataset.read_cbo.read_cbo import read_cbo
 from llm.llm_error import LLMError
 
-DATASET = "cbo-estimate-replication"
+DATASET = "cbo-cost-estimates"
 DESCRIPTION = """\
 Requests for the At a Glance table of a cost estimate of a bill, each with \
 the bill's text and the Congressional Budget Office's own estimate. Found in \
