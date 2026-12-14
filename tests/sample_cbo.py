@@ -1,5 +1,5 @@
-from evals.cbo.dataset.reference.cbo_glance import CboGlance
-from evals.cbo.dataset.reference.glance_row import GlanceRow
+from cbo_dataset.reference.cbo_glance import CboGlance
+from cbo_dataset.reference.glance_row import GlanceRow
 
 
 def sample_cbo() -> CboGlance:

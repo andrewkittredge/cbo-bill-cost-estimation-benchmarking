@@ -15,7 +15,7 @@
       "name": "Sync CBO dataset",
       "type": "debugpy",
       "request": "launch",
-      "module": "evals.cbo.dataset.sync_dataset",
+      "module": "cbo_dataset.sync_dataset",
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "console": "integratedTerminal",

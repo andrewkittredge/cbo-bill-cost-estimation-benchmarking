@@ -111,9 +111,11 @@ question; here the formula tree is gone and the agent's answer is the table.
   a web page a subagent asked it for: `FetchPage` keeps the list of them as
   `pages`.
 
-- `evals/cbo/`: an evaluation of the whole pipeline against the Congressional
-  Budget Office's cost estimates, run as a LangSmith experiment
-  (`python -m evals.cbo`). `dataset/cases/cases.json` holds the cases: for each, a
+- `cbo_dataset/`: a top-level package, the eval's dataset: its cases, CBO's
+  estimates of them, and what builds and publishes it. Like `agent/` it has its own
+  `pyproject.toml` (the project `cbo-dataset`), is a member of the uv workspace, and is
+  imported from the repo root, not built or installed. It imports `llm/` and nothing of
+  `agent/` or `evals/`. `cases/cases.json` holds the cases: for each, a
   request for the At a Glance table of a cost estimate of a bill in the version CBO scored, where
   the bill's text is published on govinfo.gov (`bill_url`: that version, or
   the nearest one published) and the
@@ -135,8 +137,29 @@ question; here the formula tree is gone and the agent's answer is the table.
   refuses a download from a script here): the page is the text the fetch
   returned (`page_text`), the box is Claude's copy of it. `reference_of`
   keeps what an example already holds, so an estimate is read once. An example's outputs are an `Expected`
-  (`dataset/example/expected.py`, which `example_of` makes): the `Reference` and two keys more, `CBO_estimate`,
-  the case's `cbo_millions`, and `periods`, the box's three column headings. `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
+  (`example/expected.py`, which `example_of` makes): the `Reference` and two keys more, `CBO_estimate`,
+  the case's `cbo_millions`, and `periods`, the box's three column headings.
+  Beside `sync_dataset` it has eight folders: `lang_chain/`, which copies the
+  dataset's examples to a second LangSmith dataset, `cbo-cost-estimates`, and shares that one
+  (`publish_dataset`, run on its own: see Commands), because a share link of a dataset shows
+  its experiments too; `hugging_face/`, which publishes the
+  LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
+  Commands): a row for each example (`row_of`), in the split `test`, under the card `README.md`
+  beside it; `cases/`, the cases,
+  `load_cases` and `save_cases`; `find_cases/`, which adds cases to cases.json from CBO's newest
+  estimates (`find_cases`, run on its own: see Commands): it reads CBO's list of the 119th Congress's
+  estimates (`read_feed`, one Claude Haiku call with the API's web fetch) and makes a case of each
+  estimate, newest first, that is of one bill, was published since July 2026 (after the agent's
+  model was trained), has its bill's text on govinfo.gov (`bill_url_of`) and a headline figure
+  that is not zero in its At a Glance box (`headline_of`, from `read_cbo`); `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`, and `reference_of`;
+  `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
+  case becomes. Its tests are in `tests/cbo_dataset/`, laid out the same way.
+
+- `evals/cbo/`: an evaluation of the whole pipeline against the Congressional
+  Budget Office's cost estimates, run as a LangSmith experiment
+  (`python -m evals.cbo`), over the LangSmith dataset `cbo_dataset/` builds: an example's inputs are the
+  question, the `bill_url` and the bill's text, and its outputs an `Expected` (CBO's estimate, a `Reference`, and
+  the headline figure the evaluator scores the agent against, `CBO_estimate`). `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
   on the model the experiment was started with (`--model`, which `run_experiment` binds
   to it with `partial`, names the experiment after and records in its metadata),
   given the example's question and bill text, with the pages that publish CBO's estimates blocked for
@@ -167,22 +190,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   ten times) as its score (`estimate_error`, worked out in code, not
   by Claude; an amount under half a million dollars counts as half a million, and where one is an increase and
   the other a decrease the logarithms of the two factors from half a million are added: `signed_log`, beside it) and the explanation as its comment, as markdown. Its system prompt
-  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in four
-  folders: `dataset/` (`sync_dataset` and eight folders: `lang_chain/`, which copies the
-  dataset's examples to a second LangSmith dataset, `cbo-cost-estimates`, and shares that one
-  (`publish_dataset`, run on its own: see Commands), because a share link of a dataset shows
-  its experiments too; `hugging_face/`, which publishes the
-  LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
-  Commands): a row for each example (`row_of`), in the split `test`, under the card `README.md`
-  beside it; `cases/`, the cases,
-  `load_cases` and `save_cases`; `find_cases/`, which adds cases to cases.json from CBO's newest
-  estimates (`find_cases`, run on its own: see Commands): it reads CBO's list of the 119th Congress's
-  estimates (`read_feed`, one Claude Haiku call with the API's web fetch) and makes a case of each
-  estimate, newest first, that is of one bill, was published since July 2026 (after the agent's
-  model was trained), has its bill's text on govinfo.gov (`bill_url_of`) and a headline figure
-  that is not zero in its At a Glance box (`headline_of`, from `read_cbo`); `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`, and `reference_of`;
-  `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
-  case becomes), `run_model/` (the target, its `Answer`,
+  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in three
+  folders: `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
   the outputs of a run that failed) and `judges/`, with a folder for the evaluator, named after it
   (`judges/explain_estimate_difference/`). LangSmith passes an evaluator dicts; pydantic's `validate_call`
@@ -200,7 +209,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   escapes what a template named `.html.jinja` is given). The eval's tests are in `tests/evals/cbo/`, laid out the same way.
 
 - `tests/`: pytest unit tests, in folders named after the packages
-  they cover (`agent/`, `leak_resistant_web_fetch/` and `evals/cbo/`), one file per function
+  they cover (`agent/`, `leak_resistant_web_fetch/`, `cbo_dataset/` and `evals/cbo/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/build_graph.py` sets. The helpers they share sit
@@ -212,12 +221,13 @@ question; here the formula tree is gone and the agent's answer is the table.
 # install / sync dependencies (pyproject.toml + uv.lock)
 uv sync
 
-# add a dependency (one that agent/, llm/ or leak_resistant_web_fetch/ imports
+# add a dependency (one that agent/, llm/, leak_resistant_web_fetch/ or cbo_dataset/ imports
 # goes in its own pyproject.toml)
 uv add <package>
 uv add --package formula-harness-agent <package>
 uv add --package claude-llm <package>
 uv add --package leak-resistant-web-fetch <package>
+uv add --package cbo-dataset <package>
 
 # run the unit tests (no AWS or Anthropic credentials needed)
 uv run pytest
@@ -236,27 +246,27 @@ uv run --env-file .env python -m evals.cbo
 # from cbo.gov (a Claude call) for each new case: the whole page, as Markdown,
 # and its At a Glance box. Run it after changing
 # cases.json; the experiment no longer syncs the dataset itself
-uv run --env-file .env python -m evals.cbo.dataset.sync_dataset
+uv run --env-file .env python -m cbo_dataset.sync_dataset
 
 # add cases to cases.json from CBO's newest cost estimates: one Claude Haiku
 # call reads CBO's list of them, then one Claude call reads each estimate
 # tried, and most are passed over (no budgetary effect). Sync the dataset after
-uv run --env-file .env python -m evals.cbo.dataset.find_cases.find_cases --count 10
+uv run --env-file .env python -m cbo_dataset.find_cases.find_cases --count 10
 
 # publish the LangSmith dataset as a public dataset on the Hugging Face Hub
 # (needs LANGSMITH_API_KEY in .env and a Hugging Face login that may write:
 # `uv run hf auth login`). Run it after syncing the dataset
-uv run --env-file .env python -m evals.cbo.dataset.hugging_face.publish_dataset --repo <user>/cbo-cost-estimates
+uv run --env-file .env python -m cbo_dataset.hugging_face.publish_dataset --repo <user>/cbo-cost-estimates
 
 # publish a copy of the LangSmith dataset that anyone with its link can read:
 # the dataset `cbo-cost-estimates`, with the examples and no experiments.
 # Prints its address. Run it after syncing the dataset
-uv run --env-file .env python -m evals.cbo.dataset.lang_chain.publish_dataset
+uv run --env-file .env python -m cbo_dataset.lang_chain.publish_dataset
 
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
 
-# type-check agent/, llm/, leak_resistant_web_fetch/ and evals/ (pyright strict mode: any violation fails).
+# type-check agent/, llm/, leak_resistant_web_fetch/, cbo_dataset/ and evals/ (pyright strict mode: any violation fails).
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```

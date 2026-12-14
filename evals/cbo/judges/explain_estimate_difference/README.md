@@ -8,7 +8,7 @@ Appropriation (Outlays)" over five. The agent's figure is its own for that
 row and column (`agent_estimate_of`). It calls a model: one Claude call per run (`chat_model`, on `MODEL`
 whichever model the agent used), made by an openevals judge (`create_llm_as_judge`). It fetches nothing: the page of CBO's estimate is in the
 example's reference output, read from cbo.gov when the dataset was built
-(`evals/cbo/dataset/sync_dataset.py`).
+(`cbo_dataset/sync_dataset.py`).
 
 For now it is the only evaluator the experiment runs (`run_experiment`).
 

@@ -1,6 +1,6 @@
 from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.markdown.rows import ROWS
-from evals.cbo.dataset.reference.cbo_glance import CboGlance
+from cbo_dataset.reference.cbo_glance import CboGlance
 from evals.cbo.judges.explain_estimate_difference.agent_estimate import AgentEstimate
 
 

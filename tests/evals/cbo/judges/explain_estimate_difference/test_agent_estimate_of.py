@@ -1,4 +1,4 @@
-from evals.cbo.dataset.reference.glance_row import GlanceRow
+from cbo_dataset.reference.glance_row import GlanceRow
 from evals.cbo.judges.explain_estimate_difference.agent_estimate import AgentEstimate
 from evals.cbo.judges.explain_estimate_difference.agent_estimate_of import (
     agent_estimate_of,

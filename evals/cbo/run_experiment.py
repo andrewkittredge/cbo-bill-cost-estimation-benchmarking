@@ -9,8 +9,8 @@ from typing import Any
 
 from langsmith import Client
 
-from evals.cbo.dataset.example.example_of import NAMESPACE
-from evals.cbo.dataset.sync_dataset import DATASET
+from cbo_dataset.example.example_of import NAMESPACE
+from cbo_dataset.sync_dataset import DATASET
 from evals.cbo.judges.explain_estimate_difference.explain_estimate_difference import (
     explain_estimate_difference,
 )
@@ -28,7 +28,7 @@ OUTPUT = Path("output")
 def run_experiment(case_ids: list[str], repetitions: int, model_name: str) -> None:
     """Run the eval as one LangSmith experiment.
 
-    Over the LangSmith dataset as it stands (`python -m evals.cbo.dataset.sync_dataset`
+    Over the LangSmith dataset as it stands (`python -m cbo_dataset.sync_dataset`
     builds it from cases.json; this does not): has the agent, on the model
     named, prepare a cost
     estimate for each case's bill, and has Claude explain why its deficit
