@@ -12,8 +12,8 @@ class Reference:
     cbo_url: str
     # The At a Glance box of that estimate, read from the page.
     cbo: CboGlance
-    # The whole page, as the API's web fetch returned it: Markdown, under a
-    # header of the page's metadata.
+    # The estimate in that page (its section "Estimate": the box and the
+    # text), as the API's web fetch returned it: Markdown.
     page: str
 
 

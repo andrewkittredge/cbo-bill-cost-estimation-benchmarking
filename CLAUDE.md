@@ -129,13 +129,13 @@ question; here the formula tree is gone and the agent's answer is the table.
   `bill_url` and the bill's text (`bill_text`), which `bill_text_of` reads
   from there with one request from this machine (`requests`, then
   `markitdown`). Its reference output (`Reference`) is
-  CBO's estimate: its `cbo_url`, the whole `page` as Markdown and its At a
+  CBO's estimate: its `cbo_url`, the estimate in its page as Markdown (`page`) and its At a
   Glance box, `cbo` (a `CboGlance`: the three column headings as printed and
   four rows, a `GlanceRow` each; an asterisk is 0, "not estimated" is null).
   `read_cbo` reads both with one Claude call through the Anthropic client,
   whose one tool is the API's web fetch allowed on cbo.gov only (cbo.gov
   refuses a download from a script here): the page is the text the fetch
-  returned (`page_text`), the box is Claude's copy of it. An example's outputs are an `Expected`
+  returned (`page_text`), cut down to its section "Estimate" (`estimate_section`: the At a Glance box and the estimate's text, without the site's menus and the sections after it), the box is Claude's copy of it. An example's outputs are an `Expected`
   (`example/expected.py`): the `Reference` and two keys more, `CBO_estimate`,
   the headline figure, which the evaluator scores the agent against, and `periods`, the box's three column headings. Its
   metadata has the case's id (`case`, made from the bill's title: the example's id is derived from it), the `bill` and
@@ -238,7 +238,7 @@ uv run --env-file .env python -m evaluate
 
 # add cases to the eval's LangSmith dataset from CBO's newest cost estimates:
 # one Claude Haiku call reads CBO's list of them, then one Claude call reads
-# each estimate tried (the whole page, as Markdown, and its At a Glance box),
+# each estimate tried (the estimate in its page, as Markdown, and its At a Glance box),
 # and most are passed over (no budgetary effect). The bill's text of each case
 # added is read from govinfo.gov. The experiment does not sync the dataset itself
 uv run --env-file .env python -m build_dataset.sync_dataset --count 10

@@ -61,7 +61,7 @@ the second. 0.3 is a factor of two, 1 a factor of ten.
 | `cbo_url` | The page of CBO's estimate. |
 | `periods` | The headings of the three columns of the At a Glance box, as printed, for example `2027`, `2027-2031`, `2027-2036`. |
 | `direct_spending`, `revenues`, `deficit`, `spending_subject_to_appropriation` | The four rows of the box. Each has `first`, `five` and `ten`: the amount in each column, in millions of dollars. |
-| `cbo_page` | The whole page of CBO's estimate, as Markdown, for explaining a difference. Never show it to the model being tested. |
+| `cbo_page` | CBO's estimate as its page gives it (the At a Glance box and the text), as Markdown, for explaining a difference. Never show it to the model being tested. |
 
 In the four rows an asterisk in CBO's box (under $500,000 either way) is 0,
 and "not estimated" is null.
@@ -77,7 +77,7 @@ bill has no budgetary effect.
 ## How the columns were made
 
 `bill_text` was downloaded from `bill_url` and converted to Markdown.
-`cbo_page` is the text of the page at `cbo_url`. The figures of the At a
+`cbo_page` is the estimate in the text of the page at `cbo_url`. The figures of the At a
 Glance box were copied from that page by a language model (Claude), not by
 hand: check a figure against `cbo_url` before relying on it.
 

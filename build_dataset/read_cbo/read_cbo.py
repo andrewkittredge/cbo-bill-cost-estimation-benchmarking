@@ -7,6 +7,7 @@ from anthropic.types.beta import (
 )
 
 from build_dataset.read_cbo.cbo_answer import CboAnswer
+from build_dataset.read_cbo.estimate_section import estimate_section
 from build_dataset.read_cbo.page_text import page_text
 from build_dataset.reference.reference import Reference
 from llm.credentials.client import client
@@ -25,7 +26,8 @@ PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
 # download from a script here): it may fetch from CBO's site only, the
 # estimate's page and the PDF it links to, with one fetch to spare. This
 # version of the tool puts each page it fetched in the reply whole, which is
-# where the page kept in the dataset comes from (`page_text`).
+# where the estimate kept in the dataset comes from (`page_text`, then
+# `estimate_section`).
 FETCH_TOOL: BetaWebFetchTool20250910Param = {
     "type": "web_fetch_20250910",
     "name": "web_fetch",
@@ -48,12 +50,14 @@ def read_cbo(bill: str, cbo_url: str) -> Reference:
         cbo_url: The estimate's page on cbo.gov.
 
     Returns:
-        The estimate's address, the page as the API's web fetch returned it
-        (Markdown) and the box Claude copied from it.
+        The estimate's address, the estimate in the page the API's web fetch
+        returned (Markdown: `estimate_section`) and the box Claude copied
+        from the page.
 
     Raises:
         LLMError: If Claude declines, its answer is cut off, or it could
-            not read the box, or no page came back as text.
+            not read the box, no page came back as text, or the page has no
+            estimate where one is looked for.
         anthropic.APIError: If an API call fails.
     """
     prompt = PROMPT_TEMPLATE.format(bill=bill, cbo_url=cbo_url)
@@ -83,7 +87,10 @@ def read_cbo(bill: str, cbo_url: str) -> Reference:
                 page = page_text(blocks)
                 if page is None:
                     raise LLMError(f"No page came back from {cbo_url} as text.")
-                return Reference(cbo_url=cbo_url, cbo=answer.glance, page=page)
+                estimate = estimate_section(page)
+                if estimate is None:
+                    raise LLMError(f"The page at {cbo_url} has no estimate where one is looked for.")
+                return Reference(cbo_url=cbo_url, cbo=answer.glance, page=estimate)
             case reason:
                 raise LLMError(f"Reading {cbo_url} stopped early: {reason}.")
     raise LLMError(f"Reading {cbo_url} was still paused after {RESUMES} resumes.")
