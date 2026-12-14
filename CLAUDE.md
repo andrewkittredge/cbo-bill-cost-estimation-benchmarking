@@ -158,7 +158,13 @@ question; here the formula tree is gone and the agent's answer is the table.
   agent's deficit and CBO's, as a percentage of CBO's, never negative, as its score (`deficit_error`, worked out in code, not
   by Claude; none where CBO's deficit is zero) and the explanation as its comment, as markdown. Its system prompt
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in four
-  folders: `dataset/` (`sync_dataset` and six folders: `cases/`, the cases,
+  folders: `dataset/` (`sync_dataset` and eight folders: `lang_chain/`, which copies the
+  dataset's examples to a second LangSmith dataset, `cbo-cost-estimates`, and shares that one
+  (`publish_dataset`, run on its own: see Commands), because a share link of a dataset shows
+  its experiments too; `hugging_face/`, which publishes the
+  LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
+  Commands): a row for each example (`row_of`), in the split `test`, under the card `README.md`
+  beside it; `cases/`, the cases,
   `load_cases` and `save_cases`; `find_cases/`, which adds cases to cases.json from CBO's newest
   estimates (`find_cases`, run on its own: see Commands): it reads CBO's list of the 119th Congress's
   estimates (`read_feed`, one Claude Haiku call with the API's web fetch) and makes a case of each
@@ -224,6 +230,16 @@ uv run --env-file .env python -m evals.cbo.dataset.sync_dataset
 # call reads CBO's list of them, then one Claude call reads each estimate
 # tried, and most are passed over (no budgetary effect). Sync the dataset after
 uv run --env-file .env python -m evals.cbo.dataset.find_cases.find_cases --count 10
+
+# publish the LangSmith dataset as a public dataset on the Hugging Face Hub
+# (needs LANGSMITH_API_KEY in .env and a Hugging Face login that may write:
+# `uv run hf auth login`). Run it after syncing the dataset
+uv run --env-file .env python -m evals.cbo.dataset.hugging_face.publish_dataset --repo <user>/cbo-cost-estimates
+
+# publish a copy of the LangSmith dataset that anyone with its link can read:
+# the dataset `cbo-cost-estimates`, with the examples and no experiments.
+# Prints its address. Run it after syncing the dataset
+uv run --env-file .env python -m evals.cbo.dataset.lang_chain.publish_dataset
 
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
