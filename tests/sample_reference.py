@@ -1,6 +1,6 @@
 from typing import Any
 
-from cbo_dataset.example.expected import EXPECTED_ADAPTER, Expected
+from build_dataset.example.expected import EXPECTED_ADAPTER, Expected
 from tests.sample_cbo import sample_cbo
 
 CBO_URL = "https://www.cbo.gov/publication/1"

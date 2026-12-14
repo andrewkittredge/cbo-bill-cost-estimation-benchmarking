@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from agent.models.at_a_glance_table import AtAGlanceTable
-from cbo_dataset.reference.reference import Reference
+from build_dataset.reference.reference import Reference
 
 
 @dataclass

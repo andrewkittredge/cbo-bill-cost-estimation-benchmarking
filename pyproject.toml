@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Replicate CBO cost estimates with a deep agent, and evaluate the results."
 requires-python = ">=3.13"
 dependencies = [
-    "cbo-dataset",
+    "build-dataset",
     "claude-llm",
     "formula-harness-agent",
     "leak-resistant-web-fetch",
@@ -15,14 +15,14 @@ dependencies = [
     "markdown-it-py>=4.3.0",
 ]
 
-# agent/, llm/, leak_resistant_web_fetch/ and cbo_dataset/ each have their own
+# agent/, llm/, leak_resistant_web_fetch/ and build_dataset/ each have their own
 # pyproject.toml, with the dependencies of the deep agent, of the chat model,
 # of the fetch tool and of the eval's dataset.
 [tool.uv.workspace]
-members = ["agent", "llm", "leak_resistant_web_fetch", "cbo_dataset"]
+members = ["agent", "llm", "leak_resistant_web_fetch", "build_dataset"]
 
 [tool.uv.sources]
-cbo-dataset = { workspace = true }
+build-dataset = { workspace = true }
 claude-llm = { workspace = true }
 formula-harness-agent = { workspace = true }
 leak-resistant-web-fetch = { workspace = true }
@@ -44,11 +44,11 @@ dev = [
 
 [tool.pyright]
 # Strict mode: every rule it turns on is an error, so any violation fails.
-include = ["agent", "llm", "leak_resistant_web_fetch", "cbo_dataset", "evals"]
+include = ["agent", "llm", "leak_resistant_web_fetch", "build_dataset", "evals"]
 typeCheckingMode = "strict"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# The repo root, so tests import `agent`, `cbo_dataset`, `evals` and the helpers in `tests`.
+# The repo root, so tests import `agent`, `build_dataset`, `evals` and the helpers in `tests`.
 pythonpath = ["."]
 addopts = "--import-mode=importlib"

@@ -24,7 +24,7 @@ Where the data comes from:
 
 - [CBO's cost estimates](https://www.cbo.gov/cost-estimates): the estimates
   the agent's tables are compared with. Each case's page is its `cbo_url` in
-  [cases.json](cbo_dataset/cases/cases.json).
+  [cases.json](build_dataset/cases/cases.json).
 - [CBO's feed of the 119th Congress's cost estimates](https://www.cbo.gov/rss/119congress-cost-estimates.xml):
   the list new cases are found in.
 - [Congressional bills on govinfo.gov](https://www.govinfo.gov/app/collection/bills):

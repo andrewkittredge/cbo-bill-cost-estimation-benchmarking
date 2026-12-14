@@ -6,7 +6,7 @@ from openevals.llm import create_llm_as_judge  # pyright: ignore[reportUnknownVa
 from pydantic import validate_call
 
 from agent.models.markdown.amount_text import amount_text
-from cbo_dataset.example.expected import Expected
+from build_dataset.example.expected import Expected
 from evals.cbo.judges.explain_estimate_difference.agent_estimate_of import (
     agent_estimate_of,
 )
