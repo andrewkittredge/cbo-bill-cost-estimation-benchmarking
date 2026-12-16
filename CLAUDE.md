@@ -27,14 +27,14 @@ question; here the formula tree is gone and the agent's answer is the table.
   `structured_response`) in the state. The JSON is written from the pydantic
   object the earlier subagent answered with (`model_dump_json`), so no model
   copies an answer from one step to the next.
-  The reader (named `understands_legislation`) reads the bill's text (the file `/bill.md`) and
+  The reader reads the bill's text (the file `/bill.md`) and
   answers with a `Legislation`: the bill, its version, the first fiscal year
   and its `Provision`s, each with the `Row` of the table it would change, or
-  none. The researcher (`researches_effects`), sent the legislation, answers with a `Research`: its
+  none. The researcher, sent the legislation, answers with a `Research`: its
   `Finding`s, each with the page it was read on, and what is missing. The
-  analyst (`quantifies_effects`), sent the legislation and the research, answers with an `Effects`: an `Effect` for
+  analyst, sent the legislation and the research, answers with an `Effects`: an `Effect` for
   each provision that changes a row, its amounts and how they were worked
-  out. The writer (`communicates_results`), sent the legislation and the effects, adds them up and answers with an
+  out. The writer, sent the legislation and the effects, adds them up and answers with an
   `AtAGlanceTable` (`models/at_a_glance_table.py`):
   the bill, its version, the first fiscal year, three rows (`direct_spending`,
   `revenues`, `spending_subject_to_appropriation`, each a `Windows`: the

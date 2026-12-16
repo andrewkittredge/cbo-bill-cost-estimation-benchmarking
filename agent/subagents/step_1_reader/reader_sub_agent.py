@@ -14,7 +14,7 @@ INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 
 # The subagent's name, which its runs have in a trace.
-NAME = "understands_legislation"
+NAME = "reader"
 
 
 def reader_sub_agent(

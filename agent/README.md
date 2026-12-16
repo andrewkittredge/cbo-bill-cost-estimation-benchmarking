@@ -22,19 +22,19 @@ JSON, the answers of the earlier steps it needs) and its files, of which
 `/bill.md` is the bill's text, as the caller gave it.
 
 1. **Understand the legislative language.** The **reader**
-   (`understands_legislation`) reads the bill's text, all of `/bill.md`, and
+   reads the bill's text, all of `/bill.md`, and
    answers with a `Legislation`: the bill, its version, the first fiscal
    year and its provisions, each with what it changes from current law and
    the row of the table it would change, if any.
-2. **Research potential effects.** The **researcher** (`researches_effects`)
+2. **Research potential effects.** The **researcher**
    is sent the legislation and answers with a `Research`: figures and facts,
    each with the provision it bears on and the page it was read on, and what
    it could not find.
-3. **Analyze and quantify effects.** The **analyst** (`quantifies_effects`)
+3. **Analyze and quantify effects.** The **analyst**
    is sent the legislation and the research and answers with an `Effects`:
    for each provision that changes a row, the amounts over the three periods
    and how they were worked out.
-4. **Communicate results.** The **writer** (`communicates_results`) is sent
+4. **Communicate results.** The **writer** is sent
    the legislation and the effects, adds the effects up and answers with an
    `AtAGlanceTable`: the bill, its version, the first fiscal year, three
    rows and the basis of the figures.

@@ -13,7 +13,7 @@ INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 
 # The subagent's name, which its runs have in a trace.
-NAME = "communicates_results"
+NAME = "writer"
 
 
 def writer_sub_agent(model: BaseChatModel) -> CompiledStateGraph[Any, Any, Any, Any]:

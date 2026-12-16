@@ -4,12 +4,12 @@ The four subagents the graph runs, one for each step of the process
 the Congressional Budget Office says its analysts follow. The folders are
 numbered in the order the graph runs them.
 
-| Folder | Step in CBO's paper | Name | Graph's node | Sent | Web | Answer |
-|---|---|---|---|---|---|---|
-| `step_1_reader/` | Understand the Legislative Language | `understands_legislation` | `reader` | the request | `leak_resistant_web_fetch` | `Legislation` |
-| `step_2_researcher/` | Research Potential Effects | `researches_effects` | `researcher` | the request, the legislation | `leak_resistant_web_fetch`, `web_search` | `Research` |
-| `step_3_analyst/` | Analyze and Quantify Effects | `quantifies_effects` | `analyst` | the request, the legislation, the research | none | `Effects` |
-| `step_4_writer/` | Communicate Results | `communicates_results` | `writer` | the request, the legislation, the effects | none | `AtAGlanceTable` |
+| Folder | Step in CBO's paper | Name (node and subagent) | Sent | Web | Answer |
+|---|---|---|---|---|---|
+| `step_1_reader/` | Understand the Legislative Language | `reader` | the request | `leak_resistant_web_fetch` | `Legislation` |
+| `step_2_researcher/` | Research Potential Effects | `researcher` | the request, the legislation | `leak_resistant_web_fetch`, `web_search` | `Research` |
+| `step_3_analyst/` | Analyze and Quantify Effects | `analyst` | the request, the legislation, the research | none | `Effects` |
+| `step_4_writer/` | Communicate Results | `writer` | the request, the legislation, the effects | none | `AtAGlanceTable` |
 
 ## How they were built
 
