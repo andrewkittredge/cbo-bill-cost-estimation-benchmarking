@@ -20,7 +20,8 @@ For now it is the only evaluator the experiment runs (`run_experiment`).
   0.3 where one is twice the other, 1 where one is ten times the other
   (`estimate_error`, worked out in code). An amount under half a million dollars counts
   as half a million, and where one is an increase and the other a decrease
-  the logarithms of the two factors from half a million are added (`signed_log`). Its comment is
+  the logarithms of the two factors from half a million are added (`signed_log`). Its value is
+  the two At a Glance tables side by side, as markdown (`comparison_markdown`). Its comment is
   Claude's explanation, as markdown:
   the row, the two figures and the main reason first, then each cause, with
   the figures on each side.

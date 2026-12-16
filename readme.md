@@ -48,6 +48,6 @@ uv run pytest                                   # unit tests (no credentials nee
 uv run --env-file .env python -m evaluate      # run the evaluation
 ```
 
-The evaluation writes a page of HTML for each case to the `output` folder.
+Each run's feedback `estimate_difference` in LangSmith has the two tables side by side as its value and the explanation as its comment.
 
 See [CLAUDE.md](CLAUDE.md) for how the code is laid out.

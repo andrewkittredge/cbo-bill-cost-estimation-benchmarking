@@ -184,23 +184,13 @@ question; here the formula tree is gone and the agent's answer is the table.
   agent's figure and `CBO_estimate` (the larger over the smaller, so never negative: 0.3 where one is twice the other, 1 where
   ten times) as its score (`estimate_error`, worked out in code, not
   by Claude; an amount under half a million dollars counts as half a million, and where one is an increase and
-  the other a decrease the logarithms of the two factors from half a million are added: `signed_log`, beside it) and the explanation as its comment, as markdown. Its system prompt
-  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in three
+  the other a decrease the logarithms of the two factors from half a million are added: `signed_log`, beside it), the two boxes side by side (the same markdown Claude is sent) as its value and the explanation as its comment, as markdown. Its system prompt
+  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in two
   folders: `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
   the outputs of a run that failed) and `judges/`, the evaluator and what it uses. LangSmith passes an evaluator dicts; pydantic's `validate_call`
   on it builds its `Answer` (or `Failed`) and `Expected` from them. Only what starts the experiment (`main`,
-  `run_experiment`, `log_progress`) is at the top. When the experiment ends,
-  `run_experiment` writes a page of HTML for each case in the folder `output` of
-  the working directory (which git ignores), named after the case, then the
-  experiment (`match-act-cbo-claude-opus-5-5-….html`): for each of the case's runs, the
-  At a Glance box of CBO's estimate on the left and the agent's table on the
-  right, or that the run failed, then the judge's explanation (the comment
-  of the feedback `estimate_difference`, its markdown made HTML by
-  `markdown-it-py`). `report/` has it: `comparison_of` reads a
-  `Comparison` from one of the experiment's results, and `comparison_html`
-  fills the Jinja template `comparison.html.jinja` with them (`template`
-  escapes what a template named `.html.jinja` is given). The eval's tests are in `tests/evaluate/`, laid out the same way.
+  `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evaluate/`, laid out the same way.
 
 - `tests/`: pytest unit tests, in folders named after the packages
   they cover (`agent/`, `leak_resistant_web_fetch/`, `build_dataset/` and `evaluate/`), one file per function
@@ -256,6 +246,14 @@ uv run ruff check
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```
+
+When Claude runs an experiment:
+
+- Never delete it from LangSmith, even a trial, partial or failed one.
+- Its name must start with `claude-run-`, so it can be told from the user's own
+  (`claude` alone is in every name, from the model's id). `run_experiment` adds
+  this when `CLAUDECODE` is set, as it is in Claude Code's shells. An
+  experiment started any other way must be given the prefix by hand.
 
 Dependencies are managed with uv. Don't `pip install` into the system Python:
 the Anthropic SDK does not install into the Microsoft Store Python because of

@@ -28,7 +28,8 @@ INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
 PROMPT_PATH = Path(__file__).with_name("prompt.md")
 PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
 
-# The key of the feedback: its score is the difference, its comment the explanation.
+# The key of the feedback: its score is the difference, its value the two tables
+# side by side, its comment the explanation.
 KEY = "estimate_difference"
 
 # How the judge's model is asked for its answer: the API's structured
@@ -53,7 +54,7 @@ def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Exp
     example's reference output. The feedback `estimate_difference` has the
     difference as its score (`estimate_error`: the base-10 logarithm of
     the factor between the agent's figure and CBO's, never negative, worked out
-    here, not by Claude) and
+    here, not by Claude), the two tables side by side as its value, as markdown, and
     Claude's explanation (an `Explanation`) as its comment, as markdown.
     The judge gives no score of its own: it is asked for the explanation
     alone.
@@ -101,5 +102,5 @@ def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Exp
         page=reference_outputs.page,
     )
     error = estimate_error(reference_outputs.CBO_estimate, agent_estimate.millions)
-    explanation = {"key": KEY, "score": error, "comment": answer.explanation}
+    explanation = {"key": KEY, "score": error, "value": comparison, "comment": answer.explanation}
     return {"results": [explanation]}
