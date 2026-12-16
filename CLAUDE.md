@@ -17,11 +17,11 @@ question; here the formula tree is gone and the agent's answer is the table.
   or installed: the code is imported from the repo root. `build_graph.py` has `build_graph`, which builds it.
   No model is over the four: the graph's nodes (`reader`, `researcher`,
   `analyst`, `writer`) run in that order, fixed in code, and its state
-  (`EstimateState`, in `models/estimate_state.py`: the request, the bill's
+  (`EstimateState`, in `models/estimate_state.py`: the bill, its version, its
   text and each step's answer, None until it is given) carries the answers
   from one step to the next. A node is a `RunSubAgent`
   (`subagents/run_sub_agent.py`): it runs its step's subagent once, on one
-  message (the Jinja template `prompt.md.jinja` beside it: the request,
+  message (the Jinja template `prompt.md.jinja` beside it: the bill and its version,
   then, as JSON in tags named for them, the answers of the steps before it
   that it needs), and keeps the subagent's answer (its run's
   `structured_response`) in the state. The JSON is written from the pydantic
@@ -50,7 +50,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   would otherwise have, and with it the `task` tool. No subagent is given middleware here: each has the file
   tools `deepagents` gives by default and no limit on its requests.
 
-  `predict_cost_estimate` is given the request, the bill's text and the id of
+  `predict_cost_estimate` is given the bill (its number and title), its version, its text and the id of
   the Claude model its subagents use (`model_name`). It runs
   the graph once (`invoke`, so nothing is streamed
   and no step is logged: a run's fetches are in its LangSmith
@@ -116,7 +116,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `pyproject.toml` (the project `build-dataset`), is a member of the uv workspace, and is
   imported from the repo root, not built or installed. It imports `llm/` and nothing of
   `agent/` or `evaluate/`. No file holds the cases: the LangSmith
-  dataset `cbo-cost-estimates` does (not `formula-harness-cbo`, which
+  dataset `cbo-cost-estimates-v2` does (not `formula-harness-cbo`, which
   is formula-harness's), an example for each. `sync_dataset` (run on its own: see Commands) adds cases to it from
   CBO's newest estimates, and leaves the examples it already holds as they are: it reads CBO's list of the 119th Congress's
   estimates (`read_feed`, one Claude Haiku call with the API's web fetch) and makes a case of each
@@ -124,8 +124,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   model was trained), is not in the dataset yet, has its bill's text on govinfo.gov (`bill_url_of`: the version CBO scored, or
   the bill as introduced) and a headline figure
   that is not zero in its At a Glance box (`headline_of`: the change in the deficit over ten years or, where that is zero, the
-  spending subject to appropriation over five). Each case is written as it is found (`example_of`). Its example's inputs are the question
-  (a request for the At a Glance table of a cost estimate of the bill in the version CBO scored, from `question.md`), the
+  spending subject to appropriation over five). Each case is written as it is found (`example_of`). Its example's inputs are the `bill` (its number and title), the `version` CBO scored, the
   `bill_url` and the bill's text (`bill_text`), which `bill_text_of` reads
   from there with one request from this machine (`requests`, then
   `markitdown`). Its reference output (`Reference`) is
@@ -153,11 +152,11 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`python -m evaluate`). Like `agent/` it has its own `pyproject.toml` (the project
   `evaluate`), is a member of the uv workspace, and is imported from the repo root, not
   built or installed. It runs over the LangSmith dataset `build_dataset/` builds: an example's inputs are the
-  question, the `bill_url` and the bill's text, and its outputs an `Expected` (CBO's estimate, a `Reference`, and
+  `bill`, its `version`, the `bill_url` and the bill's text, and its outputs an `Expected` (CBO's estimate, a `Reference`, and
   the headline figure the evaluator scores the agent against, `CBO_estimate`). `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
   on the model the experiment was started with (`--model`, which `run_experiment` binds
   to it with `partial`, names the experiment after and records in its metadata),
-  given the example's question and bill text, with the pages that publish CBO's estimates blocked for
+  given the example's bill, version and bill text, with the pages that publish CBO's estimates blocked for
   the subagents (`run_model/blocked.py`), in the researcher's web search too (its `blocked_domains`). They fetch with the
   eval's own `leak_resistant_web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
   request from this machine (`requests`), turns the page or PDF into

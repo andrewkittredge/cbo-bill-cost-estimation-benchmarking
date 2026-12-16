@@ -30,13 +30,13 @@ from leak_resistant_web_fetch.fetch_page import (
     FetchPage,
 )
 
-fetch = FetchPage(question, blocked_domains=["cbo.gov"], judge=judge)
+fetch = FetchPage(bill, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
     func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
 )
 ```
 
-- `question` names the bill, so the judge knows whose estimate to look for.
+- `bill` is the bill's number and title, so the judge knows whose estimate to look for.
 - `blocked_domains` are domains (`cbo.gov`) or domains with a path
   (`congress.gov/congressional-report`). Subdomains are blocked too.
 - `judge` is any LangChain chat model. The eval passes Claude Haiku.

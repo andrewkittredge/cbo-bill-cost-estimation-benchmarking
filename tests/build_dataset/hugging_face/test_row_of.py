@@ -30,7 +30,7 @@ def test_row_holds_the_case_the_bill_and_cbos_estimate() -> None:
         "id": "sample",
         "bill": "H.R. 1, Sample Act",
         "published": "2026-07-17",
-        "question": wanted["inputs"]["question"],
+        "version": "As passed by the House",
         "bill_url": BILL_URL,
         "bill_text": "A BILL",
         "cbo_url": CBO_URL,

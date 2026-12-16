@@ -14,10 +14,10 @@ from build_dataset.find_cases.read_feed import read_feed
 from build_dataset.read_cbo.read_cbo import read_cbo
 from llm.llm_error import LLMError
 
-DATASET = "cbo-cost-estimates"
+DATASET = "cbo-cost-estimates-v2"
 DESCRIPTION = """\
-Requests for the At a Glance table of a cost estimate of a bill, each with \
-the bill's text and the Congressional Budget Office's own estimate. Found in \
+Bills to predict the At a Glance table of a cost estimate of, each with \
+its version, its text and the Congressional Budget Office's own estimate. Found in \
 CBO's list of its newest cost estimates."""
 
 # The longest a case's id may be, in characters.

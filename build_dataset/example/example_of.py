@@ -1,5 +1,4 @@
 import uuid
-from pathlib import Path
 from typing import Any
 
 from build_dataset.example.expected import EXPECTED_ADAPTER, Expected
@@ -8,11 +7,7 @@ from build_dataset.reference.reference import Reference
 
 # Example ids are derived from case ids under this namespace, so a case's
 # example can be found from its id (the experiment's `--case`).
-NAMESPACE = uuid.UUID("a9a07482-067b-4c92-a8fa-b82aca950e3f")
-
-# What the agent is asked, with the bill and the version CBO scored to fill in.
-QUESTION_PATH = Path(__file__).with_name("question.md")
-QUESTION_TEMPLATE = QUESTION_PATH.read_text(encoding="utf-8").strip()
+NAMESPACE = uuid.UUID("b19a452e-7a95-47cc-82f5-00f6ca8f6989")
 
 
 def example_of(
@@ -35,14 +30,12 @@ def example_of(
             for a cost, negative for a saving.
 
     Returns:
-        The example: its id, the question (the At a Glance table of a cost
-        estimate of the bill, in the version CBO scored) and the bill's text
-        (with its address) as inputs, an `Expected` as outputs (CBO's
+        The example: its id, the bill, the version CBO scored and the
+        bill's text (with its address) as inputs, an `Expected` as outputs (CBO's
         estimate: its address, page and At a Glance box; then
         `CBO_estimate`, the headline figure, and `periods`, the headings of
         the box's three columns), and what else names the case as metadata.
     """
-    version = estimate.description[0].lower() + estimate.description[1:]
     expected = Expected(
         cbo_url=reference.cbo_url,
         cbo=reference.cbo,
@@ -53,7 +46,8 @@ def example_of(
     return {
         "id": uuid.uuid5(NAMESPACE, case_id),
         "inputs": {
-            "question": QUESTION_TEMPLATE.format(bill=estimate.title, version=version),
+            "bill": estimate.title,
+            "version": estimate.description,
             "bill_url": bill_url,
             "bill_text": bill_text,
         },

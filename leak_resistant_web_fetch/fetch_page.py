@@ -57,8 +57,8 @@ class FetchPage:
     the bill (see `page_leak`) is withheld.
     """
 
-    # The question the agent is answering, which names the bill.
-    question: str
+    # The bill the agent is estimating, its number and title.
+    bill: str
     # The sites that may not be fetched (see `may_fetch`).
     blocked_domains: Sequence[str]
     # The chat model that reads every page fetched and says whether it gives
@@ -105,7 +105,7 @@ class FetchPage:
             return f"The page could not be read: {error}"
         text = converted.text_content[:MAX_CHARS]
         title = converted.title or ""
-        leak = page_leak(self.judge, self.question, url, text)
+        leak = page_leak(self.judge, self.bill, url, text)
         if leak.reports_estimate:
             log.info("fetch withheld: %s: %s", url, leak.reason)
             withheld = Page(url, title, "withheld")

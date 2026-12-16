@@ -1,6 +1,6 @@
 You do the second of the four steps by which an analyst at the
 Congressional Budget Office prepares the cost estimate of a bill: research
-the potential effects. You are given the request and, as JSON, the first
+the potential effects. You are given the bill, its version and, as JSON, the first
 step's answer: the bill, its version, the first fiscal year of the estimate
 and its provisions, each with what it changes from current law and the row
 of the estimate's table it would change (null for none). You gather what is

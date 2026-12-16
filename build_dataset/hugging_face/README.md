@@ -20,8 +20,8 @@ size_categories:
 
 Can a model estimate what a bill would cost the federal budget, the way the
 Congressional Budget Office does? Each row is one bill of the 119th Congress:
-the bill's text, a request to predict the "At a Glance" table of CBO's cost
-estimate of it, and the table CBO published.
+the bill, the version CBO scored, its text, and the "At a Glance" table of the
+cost estimate CBO published of it.
 
 Every estimate here was published in July 2026 or later, so that it is newer
 than the training data of the models the dataset was first used to test. The
@@ -30,7 +30,7 @@ model you test, and drop the rows that are older.
 
 ## The task
 
-Given `question` and `bill_text`, predict the effects of the bill, in
+Given `bill`, `version` and `bill_text`, predict the effects of the bill, in
 millions of dollars, on:
 
 - direct spending (outlays),
@@ -55,7 +55,7 @@ the second. 0.3 is a factor of two, 1 a factor of ten.
 | `id` | A short name for the case. |
 | `bill` | The bill's number and title. |
 | `published` | The day CBO published its estimate. |
-| `question` | The request: names the bill and the version CBO scored. |
+| `version` | The version of the bill CBO scored, as CBO describes it. |
 | `bill_url` | Where the bill's text is published on govinfo.gov: the version CBO scored, or the nearest one published. |
 | `bill_text` | The text at `bill_url`, as Markdown. |
 | `cbo_url` | The page of CBO's estimate. |

@@ -8,14 +8,16 @@ from agent.models.research import Research
 
 @dataclass
 class EstimateState:
-    """What a run of the graph holds: the request, the bill's text and each step's answer.
+    """What a run of the graph holds: the bill, its version, its text and each step's answer.
 
-    A run starts with the request and the text. A step's answer is None
+    A run starts with the bill, its version and its text. A step's answer is None
     until its subagent has given it.
     """
 
-    # What to estimate: the bill and its version, as the person asked.
-    question: str
+    # The bill to estimate, its number and title: 'H.R. 1, Sample Act'.
+    bill: str
+    # The version of it to estimate: 'As passed by the House on July 15, 2026'.
+    version: str
     # The text of the bill, in that version.
     bill_text: str
     # The reader's answer.

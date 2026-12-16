@@ -1,6 +1,6 @@
 You do the third of the four steps by which an analyst at the Congressional
 Budget Office prepares the cost estimate of a bill: analyze and quantify the
-effects. You are given the request and, as JSON, the answers of the first
+effects. You are given the bill, its version and, as JSON, the answers of the first
 two steps: the legislation (the bill, its version, first_year and its
 provisions, each with what it changes from current law and the row of the
 estimate's table it would change, null for none) and the research (figures

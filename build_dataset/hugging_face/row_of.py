@@ -10,8 +10,8 @@ def row_of(example: Example) -> dict[str, Any]:
         example: The example `example_of` made of a case.
 
     Returns:
-        The row: the case's id, its bill and the day CBO published its
-        estimate, the example's inputs (`question`, `bill_url`, `bill_text`),
+        The row: the case's id and the day CBO published its estimate, the
+        example's inputs (`bill`, `version`, `bill_url`, `bill_text`),
         then CBO's estimate: its `cbo_url`, the At a Glance box (`periods`
         and its four rows, each with `first`, `five` and `ten`) and the
         estimate in its page as `cbo_page`.
@@ -21,7 +21,6 @@ def row_of(example: Example) -> dict[str, Any]:
     outputs = example.outputs or {}
     return {
         "id": metadata["case"],
-        "bill": metadata["bill"],
         "published": metadata["published"],
         **inputs,
         "cbo_url": outputs["cbo_url"],

@@ -17,7 +17,7 @@ The graph has four nodes in a row, one for each step of CBO's
 (2018), and no model over them: the order is fixed in code. A node runs its
 step's subagent once and keeps the subagent's answer in the graph's state
 (`EstimateState`), which carries it to the steps after. A subagent sees only
-the one message its node sends it (the request, word for word, then, as
+the one message its node sends it (the bill and its version, then, as
 JSON, the answers of the earlier steps it needs) and its files, of which
 `/bill.md` is the bill's text, as the caller gave it.
 
@@ -62,15 +62,16 @@ from agent.predict_cost_estimate import predict_cost_estimate
 from leak_resistant_web_fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 from llm.chat_model import chat_model
 
-question = "Predict the At a Glance table of ... H.R. 3168, ..."
+bill = "H.R. 3168, National Earthquake Hazards Reduction Program Reauthorization Act of 2026"
+version = "As ordered reported by the House Committee on ... on July 21, 2026"
 judge = chat_model("claude-haiku-5-5")
-fetch = FetchPage(question, blocked_domains=["cbo.gov"], judge=judge)
+fetch = FetchPage(bill, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
     func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
 )
 search = {"type": "web_search_20260318", "name": "web_search", "blocked_domains": ["cbo.gov"]}
 bill_text = "A BILL To ..."
-glance = predict_cost_estimate(question, bill_text, "claude-opus-5-5", tool, search)
+glance = predict_cost_estimate(bill, version, bill_text, "claude-opus-5-5", tool, search)
 print(glance.markdown())
 ```
 
@@ -80,7 +81,7 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 
 | File | What it holds |
 |---|---|
-| `predict_cost_estimate.py` | `predict_cost_estimate(question, bill_text, model_name, fetch_tool, search_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
+| `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, fetch_tool, search_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
 | `build_graph.py` | `build_graph(model_name, fetch_tool, search_tool)`, which builds the graph: the four subagents, and which answers each is sent |
 | `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
 | `models/` | The answer forms (`Legislation`, `Research`, `Effects`, `AtAGlanceTable` and their parts), the graph's state (`EstimateState`) and the table's markdown template |

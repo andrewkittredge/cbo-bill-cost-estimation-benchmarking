@@ -18,7 +18,8 @@ from agent.predict_cost_estimate import predict_cost_estimate
 from tests.fake_chat_model import FakeChatModel
 from tests.sample_glance import sample_glance
 
-QUESTION = "Predict the At a Glance table of CBO's cost estimate of H.R. 1, Sample Act."
+BILL = "H.R. 1, Sample Act"
+VERSION = "As ordered reported on July 21, 2026"
 BILL_TEXT = "A BILL To appropriate $100,000,000 for samples."
 
 # The definition of the API's web search, as a caller gives it.
@@ -104,7 +105,7 @@ def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> AtAGl
     shared = Mock(return_value=model)
     monkeypatch.setattr(graph_module, "chat_model", shared)
     fetch = StructuredTool.from_function(read, name="leak_resistant_web_fetch", description="Fetch a page.")
-    glance = predict_cost_estimate(QUESTION, BILL_TEXT, MODEL_NAME, fetch, SEARCH)
+    glance = predict_cost_estimate(BILL, VERSION, BILL_TEXT, MODEL_NAME, fetch, SEARCH)
     shared.assert_called_once_with(MODEL_NAME)
     return glance
 
@@ -117,7 +118,7 @@ def test_the_table_is_the_writer_s_answer(monkeypatch: pytest.MonkeyPatch):
     assert len(model.requests) == 4
 
 
-def test_each_step_is_sent_the_request_and_the_answers_it_needs(monkeypatch: pytest.MonkeyPatch):
+def test_each_step_is_sent_the_bill_its_version_and_the_answers_it_needs(monkeypatch: pytest.MonkeyPatch):
     """An answer goes on as the JSON of what its subagent answered, not as a model's copy."""
     model = FakeChatModel(responses=answers(), requests=[])
     predicted_by(monkeypatch, model)
@@ -128,11 +129,12 @@ def test_each_step_is_sent_the_request_and_the_answers_it_needs(monkeypatch: pyt
     worked_out = Effects.model_validate(EFFECTS)
     effects = sent("effects", worked_out)
     messages = [request[-1].content for request in model.requests]
+    named = f"Bill: {BILL}\nVersion: {VERSION}"
     assert messages == [
-        QUESTION,
-        f"{QUESTION}\n\n{legislation}",
-        f"{QUESTION}\n\n{legislation}\n\n{research}",
-        f"{QUESTION}\n\n{legislation}\n\n{effects}",
+        named,
+        f"{named}\n\n{legislation}",
+        f"{named}\n\n{legislation}\n\n{research}",
+        f"{named}\n\n{legislation}\n\n{effects}",
     ]
 
 

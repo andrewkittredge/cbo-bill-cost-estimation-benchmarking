@@ -46,7 +46,7 @@ def run_model(model_name: str, inputs: dict[str, Any], metadata: dict[str, Any])
 
     Args:
         model_name: The id of the Claude model the agent's subagents use.
-        inputs: The example's inputs: the question and the bill's text.
+        inputs: The example's inputs: the bill, its version and its text.
         metadata: The example's metadata, of which `case` is the case's id.
 
     Returns:
@@ -64,7 +64,8 @@ def run_model(model_name: str, inputs: dict[str, Any], metadata: dict[str, Any])
     if run is not None:
         run.name = case_id
     log.info("%s: started", case_id)
-    question = inputs["question"]
+    bill = inputs["bill"]
+    version = inputs["version"]
     bill_text = inputs["bill_text"]
     # The judge's replies are kept out of the agent's stream (the tag), which
     # would otherwise take them for the replies of the subagent that fetched.
@@ -76,7 +77,7 @@ def run_model(model_name: str, inputs: dict[str, Any], metadata: dict[str, Any])
         stop=None,
         tags=[TAG_NOSTREAM],
     )
-    fetch = FetchPage(question, BLOCKED, judge)
+    fetch = FetchPage(bill, BLOCKED, judge)
     tool = StructuredTool.from_function(
         func=fetch,
         name=TOOL_NAME,
@@ -88,7 +89,7 @@ def run_model(model_name: str, inputs: dict[str, Any], metadata: dict[str, Any])
         "name": "web_search",
         "blocked_domains": BLOCKED,
     }
-    glance = predict_cost_estimate(question, bill_text, model_name, tool, search)
+    glance = predict_cost_estimate(bill, version, bill_text, model_name, tool, search)
     markdown = glance.markdown()
     answer = Answer(markdown=markdown, glance=glance, pages=fetch.pages)
     log.info("%s: ended", case_id)

@@ -28,13 +28,15 @@ def sample_example() -> dict[str, Any]:
     return example_of("sample", ESTIMATE, BILL_URL, "A BILL", reference, 130)
 
 
-def test_the_question_names_the_bill_and_the_version_cbo_scored():
-    """The version starts in lower case, to follow the bill in the sentence."""
+def test_the_inputs_are_the_bill_the_version_cbo_scored_and_the_text():
+    """The version is as CBO's list describes it."""
     example = sample_example()
-    question = example["inputs"]["question"]
-    assert "H.R. 1, Sample Act, as reported by the House Committee on Ways and Means" in question
-    assert example["inputs"]["bill_url"] == BILL_URL
-    assert example["inputs"]["bill_text"] == "A BILL"
+    assert example["inputs"] == {
+        "bill": "H.R. 1, Sample Act",
+        "version": "As reported by the House Committee on Ways and Means on July 15, 2026",
+        "bill_url": BILL_URL,
+        "bill_text": "A BILL",
+    }
 
 
 def test_the_metadata_names_the_case():

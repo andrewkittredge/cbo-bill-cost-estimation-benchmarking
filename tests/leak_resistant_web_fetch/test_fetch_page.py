@@ -12,7 +12,7 @@ from leak_resistant_web_fetch.leak import Leak
 from leak_resistant_web_fetch.page import Page
 from tests.fake_chat_model import FakeChatModel
 
-QUESTION = "How much would H.R. 1 change direct spending?"
+BILL = "H.R. 1, Sample Act"
 URL = "https://example.com/article"
 HTML = b"<html><head><title>Veterans</title></head><body><p>54,000 veterans are affected.</p></body></html>"
 
@@ -44,7 +44,7 @@ class Judge:
     reports_estimate: bool
     read: list[str]
 
-    def __call__(self, model: BaseChatModel, question: str, url: str, text: str) -> Leak:
+    def __call__(self, model: BaseChatModel, bill: str, url: str, text: str) -> Leak:
         """Judge a page."""
         self.read.append(text)
         return Leak(reason="A reason.", reports_estimate=self.reports_estimate)
@@ -57,7 +57,7 @@ def fetched(
     monkeypatch.setattr(module.requests, "get", site)
     monkeypatch.setattr(module, "page_leak", judge)
     model = FakeChatModel(responses=[], requests=[])
-    fetch = FetchPage(QUESTION, ["cbo.gov"], model)
+    fetch = FetchPage(BILL, ["cbo.gov"], model)
     text = fetch(url)
     return text, fetch.pages
 

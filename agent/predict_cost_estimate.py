@@ -13,7 +13,8 @@ log = logging.getLogger(__name__)
 
 @traceable
 def predict_cost_estimate(
-    question: str,
+    bill: str,
+    version: str,
     bill_text: str,
     model_name: str,
     fetch_tool: BaseTool,
@@ -30,7 +31,9 @@ def predict_cost_estimate(
     LANGSMITH_API_KEY in the environment). With those unset nothing is traced.
 
     Args:
-        question: What to estimate: the bill and its version.
+        bill: The bill to estimate, its number and title: "H.R. 1, Sample Act".
+        version: The version of it to estimate: "As passed by the House on
+            July 15, 2026".
         bill_text: The text of the bill, in that version.
         model_name: The id of the Claude model the subagents use:
             "claude-opus-5-5", say.
@@ -51,9 +54,9 @@ def predict_cost_estimate(
             its form: it was cut off, say. The steps after it are not run.
         anthropic.APIError: If an API call fails.
     """
-    log.info("predict_cost_estimate: started: %s", question)
+    log.info("predict_cost_estimate: started: %s", bill)
     graph = build_graph(model_name, fetch_tool, search_tool)
-    asked = EstimateState(question=question, bill_text=bill_text)
+    asked = EstimateState(bill=bill, version=version, bill_text=bill_text)
     result = graph.invoke(asked)  # pyright: ignore[reportUnknownMemberType]
     glance: AtAGlanceTable = result["glance"]
     log.info("predict_cost_estimate: ended: %s", glance.bill)

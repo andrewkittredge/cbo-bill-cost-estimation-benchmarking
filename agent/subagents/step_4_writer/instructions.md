@@ -1,6 +1,6 @@
 You do the last of the four steps by which an analyst at the Congressional
 Budget Office prepares the cost estimate of a bill: communicate the results.
-You are given the request and, as JSON, the answers of two earlier steps:
+You are given the bill, its version and, as JSON, the answers of two earlier steps:
 the legislation (the bill, its version, first_year, its provisions and
 notes on its text) and the effects (for each provision that changes the
 budget, the row of the table it changes, the amounts over the estimate's

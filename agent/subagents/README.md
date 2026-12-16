@@ -6,10 +6,10 @@ numbered in the order the graph runs them.
 
 | Folder | Step in CBO's paper | Name (node and subagent) | Sent | Web | Answer |
 |---|---|---|---|---|---|
-| `step_1_reader/` | Understand the Legislative Language | `reader` | the request | `leak_resistant_web_fetch` | `Legislation` |
-| `step_2_researcher/` | Research Potential Effects | `researcher` | the request, the legislation | `leak_resistant_web_fetch`, `web_search` | `Research` |
-| `step_3_analyst/` | Analyze and Quantify Effects | `analyst` | the request, the legislation, the research | none | `Effects` |
-| `step_4_writer/` | Communicate Results | `writer` | the request, the legislation, the effects | none | `AtAGlanceTable` |
+| `step_1_reader/` | Understand the Legislative Language | `reader` | the bill and version | `leak_resistant_web_fetch` | `Legislation` |
+| `step_2_researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `leak_resistant_web_fetch`, `web_search` | `Research` |
+| `step_3_analyst/` | Analyze and Quantify Effects | `analyst` | the bill and version, the legislation, the research | none | `Effects` |
+| `step_4_writer/` | Communicate Results | `writer` | the bill and version, the legislation, the effects | none | `AtAGlanceTable` |
 
 ## How they were built
 
@@ -45,10 +45,10 @@ whole cost estimate.
 **How one step reaches the next.** A LangGraph graph
 (`../build_graph.py`) runs the four in a fixed order: a node for each, and
 no model that decides whom to call. The graph's state (`EstimateState`, in
-`../models/`) holds the request, the bill's text and each step's answer
+`../models/`) holds the bill, its version, its text and each step's answer
 once it is given. A node (`RunSubAgent`, in `run_sub_agent.py`) runs its
-subagent on one message (`prompt.md.jinja`): the person's request, word for
-word, then the answers of the earlier steps that step needs, each as JSON
+subagent on one message (`prompt.md.jinja`): the bill's number and title and its
+version, then the answers of the earlier steps that step needs, each as JSON
 in tags named for it (`<legislation>`, `<research>`, `<effects>`). The JSON
 is written out in code from the answer the earlier subagent gave, so no
 figure or word of it changes on the way. Step two is sent step one's

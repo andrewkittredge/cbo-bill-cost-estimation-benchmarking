@@ -47,8 +47,8 @@ def build_graph(
 
     Four nodes in a row, one for each step by which CBO prepares a cost
     estimate, and no model over them: the order is fixed here. Each node
-    runs its step's subagent, a deep agent of its own, on the request and
-    the answers of the steps before it that it needs, and keeps the answer
+    runs its step's subagent, a deep agent of its own, on the bill's name and
+    version and the answers of the steps before it that it needs, and keeps the answer
     in the graph's state (see `RunSubAgent`). The reader understands the
     legislation; the researcher, sent the legislation, researches its
     effects; the analyst, sent the legislation and the research, quantifies
@@ -66,7 +66,7 @@ def build_graph(
 
     Returns:
         The graph, to run with `invoke` on an `EstimateState` that has the
-        request and the bill's text. The run ends with every answer in its
+        bill, its version and its text. The run ends with every answer in its
         state: the table is its `glance`, the writer's answer.
     """
     model = chat_model(model_name)
