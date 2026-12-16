@@ -21,6 +21,11 @@ def main() -> None:
         help="the id of a case to run; repeat for several (default: every case)",
     )
     parser.add_argument(
+        "--limit",
+        type=int,
+        help="the most cases to run (default: every case)",
+    )
+    parser.add_argument(
         "--repetitions",
         type=int,
         default=1,
@@ -33,4 +38,4 @@ def main() -> None:
     )
     args = parser.parse_args()
     log_progress()
-    run_experiment(args.case, args.repetitions, args.model)
+    run_experiment(args.case, args.limit, args.repetitions, args.model)

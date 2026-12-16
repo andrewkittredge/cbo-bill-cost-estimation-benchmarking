@@ -230,7 +230,8 @@ uv run pytest
 # run the CBO eval as a LangSmith experiment (needs LANGSMITH_API_KEY and
 # ANTHROPIC_API_KEY in .env; every case is one run of the agent: its four
 # subagents, then one Claude call that explains how its deficit differs from
-# CBO's). --case <id> runs one case, --repetitions <n> repeats each
+# CBO's). --case <id> runs one case, --limit <n> runs at most n cases
+# (the first n as LangSmith lists them), --repetitions <n> repeats each
 # (a repetition is the first run's replies again, from the response cache),
 # --model <id> has the agent use that Claude model (default: MODEL, in
 # llm/model.py); the judge's model stays MODEL

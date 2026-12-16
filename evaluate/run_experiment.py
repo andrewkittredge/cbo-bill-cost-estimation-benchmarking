@@ -25,7 +25,12 @@ log = logging.getLogger(__name__)
 OUTPUT = Path("output")
 
 
-def run_experiment(case_ids: list[str], repetitions: int, model_name: str) -> None:
+def run_experiment(
+    case_ids: list[str],
+    limit: int | None,
+    repetitions: int,
+    model_name: str,
+) -> None:
     """Run the eval as one LangSmith experiment.
 
     Over the LangSmith dataset as it stands (`python -m build_dataset.sync_dataset`
@@ -42,16 +47,19 @@ def run_experiment(case_ids: list[str], repetitions: int, model_name: str) -> No
 
     Args:
         case_ids: The ids of the cases to run. Empty: every case.
+        limit: The most cases to run, in the order LangSmith lists the
+            dataset's examples. None: all of them.
         repetitions: How many times to run each case.
         model_name: The id of the Claude model the agent's subagents use.
             The judge's model is `MODEL` whichever this is.
     """
     client = Client()
-    if case_ids:
-        example_ids = [uuid.uuid5(NAMESPACE, case_id) for case_id in case_ids]
-        data = client.list_examples(dataset_name=DATASET, example_ids=example_ids)  # pyright: ignore[reportUnknownMemberType]
-    else:
-        data = DATASET
+    example_ids = [uuid.uuid5(NAMESPACE, case_id) for case_id in case_ids]
+    data = client.list_examples(  # pyright: ignore[reportUnknownMemberType]
+        dataset_name=DATASET,
+        example_ids=example_ids or None,
+        limit=limit,
+    )
     evaluators: list[Callable[..., Any]] = [explain_estimate_difference]
     target = partial(run_model, model_name)
     results = client.evaluate(  # pyright: ignore[reportUnknownMemberType]
