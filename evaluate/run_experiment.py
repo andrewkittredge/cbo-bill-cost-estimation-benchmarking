@@ -53,7 +53,7 @@ def run_experiment(
         target,
         data=data,
         evaluators=evaluators,
-        experiment_prefix=f"{runner}cbo-{model_name}",
+        experiment_prefix=f"{runner}{model_name}",
         metadata={"model": model_name, "blocked_domains": BLOCKED},
         num_repetitions=repetitions,
         max_concurrency=2,
