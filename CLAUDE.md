@@ -160,7 +160,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   given the example's bill, version and bill text, with the pages that publish CBO's estimates blocked for
   the subagents (`run_model/blocked.py`), in the researcher's web search too (its `blocked_domains`). They fetch with the
   eval's own `leak_resistant_web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
-  request from this machine (`requests`), turns the page or PDF into
+  request from this machine (`requests`, through a `requests-cache` session that keeps every page
+  in `leak-resistant-web-fetch-pages.sqlite` in the machine's temporary folder and never asks for it again, until the file is deleted), turns the page or PDF into
   Markdown (`markitdown`), refuses the blocked sites (`may_fetch`) and
   withholds any other page that Claude Haiku (the judge `run_model` makes and passes it) finds to report CBO's estimate
   of the bill (`page_leak`, one call per page fetched): an article that

@@ -1,11 +1,14 @@
 import logging
+import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import requests
 from langchain_core.language_models import BaseChatModel
 from markitdown import MarkItDown, MarkItDownException
+from requests_cache import NEVER_EXPIRE, CachedSession
 
 from leak_resistant_web_fetch.may_fetch import may_fetch
 from leak_resistant_web_fetch.page import Page
@@ -22,6 +25,15 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; research-fetch/1.0)"}
 
 # How long a site has to answer, in seconds.
 TIMEOUT = 30
+
+# Every page a site answered with is kept in this file, in the machine's
+# temporary folder, and not requested again: a run repeated reads the same
+# pages, so its requests to Claude are the same too, and can be answered from a
+# cache of replies. A failed request is not kept. Delete the file for fresh
+# pages.
+CACHE_FOLDER = Path(tempfile.gettempdir())
+CACHE_PATH = CACHE_FOLDER / "leak-resistant-web-fetch-pages.sqlite"
+SESSION = CachedSession(CACHE_PATH, expire_after=NEVER_EXPIRE)
 
 # How much of a page Claude gets, in characters (some 50,000 tokens). The
 # judge reads the same text, so nothing reaches Claude unjudged.
@@ -88,7 +100,7 @@ class FetchPage:
             self.pages.append(blocked)
             return BLOCKED_TEXT
         try:
-            response = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+            response = SESSION.get(url, headers=HEADERS, timeout=TIMEOUT)
             response.raise_for_status()
         except requests.RequestException as error:
             log.info("fetch failed: %s: %s", url, error)

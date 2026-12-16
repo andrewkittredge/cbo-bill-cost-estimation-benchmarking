@@ -18,6 +18,12 @@ Markdown, unless the page would give the answer away:
 
 Either way Claude is told why it got no page and to use other sources.
 
+Pages are cached (`requests-cache`): each one a site answered with is kept in
+`leak-resistant-web-fetch-pages.sqlite`, in the machine's temporary folder, and
+never requested again, so a run repeated reads the same pages. Both checks are
+still made on a page from the cache. A failed request is not kept. Delete the
+file for fresh pages.
+
 ## Using it
 
 ```python

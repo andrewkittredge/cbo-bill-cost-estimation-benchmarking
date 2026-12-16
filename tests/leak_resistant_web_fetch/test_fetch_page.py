@@ -27,7 +27,7 @@ class Site:
     asked: list[str]
 
     def __call__(self, url: str, **kwargs: Any) -> requests.Response:
-        """Answer a request the way `requests.get` does."""
+        """Answer a request the way `SESSION.get` does."""
         self.asked.append(url)
         response = requests.Response()
         response.status_code = self.status
@@ -54,7 +54,7 @@ def fetched(
     monkeypatch: pytest.MonkeyPatch, site: Site, judge: Judge, url: str = URL
 ) -> tuple[str, list[Page]]:
     """Fetch a URL from this site with this judge: what Claude is told, and the pages recorded."""
-    monkeypatch.setattr(module.requests, "get", site)
+    monkeypatch.setattr(module.SESSION, "get", site)
     monkeypatch.setattr(module, "page_leak", judge)
     model = FakeChatModel(responses=[], requests=[])
     fetch = FetchPage(BILL, ["cbo.gov"], model)
