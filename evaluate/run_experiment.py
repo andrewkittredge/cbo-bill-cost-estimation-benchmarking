@@ -27,8 +27,8 @@ def run_experiment(
     Over the LangSmith dataset as it stands (`python -m build_dataset.sync_dataset`
     adds cases to it; this does not): has the agent, on the model
     named, prepare a cost
-    estimate for each case's bill, and has Claude explain why its deficit
-    differs from CBO's (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
+    estimate for each case's bill, and has Claude explain why its figure
+    differs from CBO's headline figure (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
     where to see the experiment. Its name is the git branch checked out, then the
     model's id, with `claude-run-` before them when Claude
     Code ran it (`CLAUDECODE` is set in the shells Claude Code starts).

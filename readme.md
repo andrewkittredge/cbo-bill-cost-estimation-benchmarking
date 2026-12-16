@@ -1,19 +1,9 @@
 # CBO Bill Cost Estimate Replication
 
-The Congressional Budget Office (CBO) [estimates the fiscal impact](https://www.cbo.gov/cost-estimates) of congressional bills.
+The Congressional Budget Office (CBO) [estimates the fiscal impact](https://www.cbo.gov/cost-estimates) of congressional bills.  This project replicates that CBO's process with LLM agents to judge and compares the generated results with the CBO's.
 
-This is an agent that attempts to replicate the [CBO's process](https://www.cbo.gov/publication/53519).
-
-The agent is composed of four sub-agents, replicating the CBO's process.
-
-An AI agent that reads a bill before Congress and predicts the "At a Glance"
-table of the cost estimate the Congressional Budget Office (CBO) would publish
-for it: the bill's effect on direct spending, revenues, spending subject to
-appropriation and the deficit, in millions of dollars over the first year, the
-first five years and the first ten.
-
-The agent is four Claude subagents run in a fixed order, one for each step of
-CBO's own method:
+## Agent
+The agent is composed of four sub-agents, replicating the the [CBO's process](https://www.cbo.gov/publication/53519).
 
 1. **Reader**: reads the bill's text and lists its provisions.
 2. **Researcher**: searches the web for the facts needed to cost them.
@@ -23,6 +13,41 @@ CBO's own method:
 An evaluation runs the agent on bills CBO has already scored, with the pages
 that publish CBO's estimates blocked, and sets each predicted table beside
 CBO's own, with an explanation of why the deficits differ.
+
+## Avoiding Leakage
+
+CBO's estimates of these bills are on the web, and the agent researches on the
+web, so it could look the answer up instead of working it out. To prevent that,
+the agent reads web pages only through
+[`leak_resistant_web_fetch`](leak_resistant_web_fetch/README.md), a fetch tool
+that checks each page before the agent sees it:
+
+1. **Blocked sites**: it refuses any URL on cbo.gov or among the committee
+   reports on congress.gov, which reprint CBO's estimates, and any redirect to one.
+2. **Leak judge**: Claude Haiku reads every other page, and the tool withholds
+   those that report CBO's estimate of the bill, such as a news article that quotes it.
+
+Each run records the pages it asked for as `fetched`, `blocked` or `withheld`.
+
+Two gaps remain. The researcher's web search does not go through this tool: the
+same sites are blocked there, but no judge reads the results. And the judge is a
+model, so it can miss a page that leaks.
+
+The cases are estimates published since July 2026, after the agent's model was
+trained, so that it has not seen them in training.
+
+## Judges
+
+The evaluation uses two LLM judges:
+
+1. **[Difference judge](evaluate/judges/README.md)**: explains why the agent's
+   figure differs from CBO's, after each run. It compares the change in the deficit
+   over ten years or, where CBO's is zero, the spending subject to appropriation
+   over five. It gives no score: the score is worked out in code, as the base-10
+   logarithm of the factor between the two figures (0 where they are the same,
+   0.3 where one is twice the other, 1 where one is ten times the other).
+
+
 
 ## Sources
 
@@ -43,7 +68,6 @@ Dependencies are managed with [uv](https://docs.astral.sh/uv/). The eval needs
 
 ```powershell
 uv sync                                         # install dependencies
-uv run pytest                                   # unit tests (no credentials needed)
 uv run --env-file .env python -m evaluate      # run the evaluation
 ```
 
