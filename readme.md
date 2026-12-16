@@ -10,10 +10,6 @@ The agent is composed of four sub-agents, replicating the the [CBO's process](ht
 3. **Analyst**: works out the dollar effect of each provision.
 4. **Writer**: adds the effects up into the table.
 
-An evaluation runs the agent on bills CBO has already scored, with the pages
-that publish CBO's estimates blocked, and sets each predicted table beside
-CBO's own, with an explanation of why the deficits differ.
-
 ## Dataset
 
 Each case is a bill, its text and CBO's estimate of it.  The estimates come from [CBO's cost estimates](https://www.cbo.gov/cost-estimates) and [CBO's feed of the 119th Congress's cost estimates](https://www.cbo.gov/rss/119congress-cost-estimates.xml).
