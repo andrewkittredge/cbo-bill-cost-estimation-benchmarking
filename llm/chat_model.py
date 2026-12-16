@@ -25,7 +25,11 @@ def chat_model(model_name: str) -> ChatAnthropic:
     return SharedClientChatAnthropic(
         model_name=model_name,
         # These three are named as pyright knows them, by the fields' aliases.
-        max_tokens_to_sample=16000,
+        # Thinking counts towards it, and the provisions of a long bill alone
+        # can pass 16,000.
+        max_tokens_to_sample=64000,
+        # The SDK refuses a request for this many tokens that is not streamed.
+        streaming=True,
         timeout=None,
         stop=None,
         thinking={"type": "adaptive"},
