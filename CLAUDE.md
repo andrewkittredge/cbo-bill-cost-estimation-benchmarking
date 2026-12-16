@@ -155,7 +155,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `bill`, its `version`, the `bill_url` and the bill's text, and its outputs an `Expected` (CBO's estimate, a `Reference`, and
   the headline figure the evaluator scores the agent against, `CBO_estimate`). `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
   on the model the experiment was started with (`--model`, which `run_experiment` binds
-  to it with `partial`, names the experiment after and records in its metadata),
+  to it with `partial`, names the experiment after, following the git branch checked out, and records in its metadata),
   given the example's bill, version and bill text, with the pages that publish CBO's estimates blocked for
   the subagents (`run_model/blocked.py`), in the researcher's web search too (its `blocked_domains`). They fetch with the
   eval's own `leak_resistant_web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the

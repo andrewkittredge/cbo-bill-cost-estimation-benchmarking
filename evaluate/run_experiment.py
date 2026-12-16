@@ -5,6 +5,7 @@ from functools import partial
 from typing import Any
 
 from langsmith import Client
+from langsmith.env import get_git_info
 
 from build_dataset.example.example_of import NAMESPACE
 from build_dataset.sync_dataset import DATASET
@@ -28,7 +29,8 @@ def run_experiment(
     named, prepare a cost
     estimate for each case's bill, and has Claude explain why its deficit
     differs from CBO's (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
-    where to see the experiment. Its name starts with `claude-run-` when Claude
+    where to see the experiment. Its name is the git branch checked out, then the
+    model's id, with `claude-run-` before them when Claude
     Code ran it (`CLAUDECODE` is set in the shells Claude Code starts).
 
     Args:
@@ -49,11 +51,13 @@ def run_experiment(
     evaluators: list[Callable[..., Any]] = [explain_estimate_difference]
     target = partial(run_model, model_name)
     runner = "claude-run-" if "CLAUDECODE" in os.environ else ""
+    git_info = get_git_info()
+    branch = git_info.get("branch")
     client.evaluate(  # pyright: ignore[reportUnknownMemberType]
         target,
         data=data,
         evaluators=evaluators,
-        experiment_prefix=f"{runner}{model_name}",
+        experiment_prefix=f"{runner}{branch}-{model_name}",
         metadata={"model": model_name, "blocked_domains": BLOCKED},
         num_repetitions=repetitions,
         max_concurrency=2,
