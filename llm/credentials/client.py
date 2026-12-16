@@ -5,6 +5,10 @@ import anthropic
 
 from llm.credentials.federated_credentials import federated_credentials
 
+# How many times a request is sent again after a rate limit or another passing
+# failure. The SDK's own 2 are too few for several eval cases run at once.
+MAX_RETRIES = 8
+
 
 @cache
 def client() -> anthropic.Anthropic:
@@ -15,5 +19,5 @@ def client() -> anthropic.Anthropic:
     """
     if "ANTHROPIC_FEDERATION_RULE_ID" in os.environ:
         credentials = federated_credentials()
-        return anthropic.Anthropic(credentials=credentials)
-    return anthropic.Anthropic()
+        return anthropic.Anthropic(credentials=credentials, max_retries=MAX_RETRIES)
+    return anthropic.Anthropic(max_retries=MAX_RETRIES)

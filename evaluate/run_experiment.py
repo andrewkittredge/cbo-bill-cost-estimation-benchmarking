@@ -60,5 +60,5 @@ def run_experiment(
         experiment_prefix=f"{runner}{branch}-{model_name}",
         metadata={"model": model_name, "blocked_domains": BLOCKED},
         num_repetitions=repetitions,
-        max_concurrency=2,
+        max_concurrency=6,
     )
