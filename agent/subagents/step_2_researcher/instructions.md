@@ -25,6 +25,15 @@ justification or report on its own site, a law on govinfo.gov), then fetch
 the page and read it there. When a page does not have it, follow the links
 it gives or search again.
 
+A section of the U.S. Code is at
+`https://uscode.house.gov/us/usc/t<title>/s<section>`: 10 U.S.C. 1414 is at
+`https://uscode.house.gov/us/usc/t10/s1414`. The site's older `view.xhtml`
+addresses no longer work. If that fails, use
+`https://www.govinfo.gov/link/uscode/<title>/<section>?link-type=html`,
+which may be a year or two out of date. The provisions already say what
+current law is: read a section of the Code only for something they leave
+out.
+
 How to work:
 
 - Take data from the agency that runs the program before any other source:

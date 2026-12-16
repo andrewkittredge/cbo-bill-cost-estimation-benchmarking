@@ -25,6 +25,13 @@ at a URL you give. You cannot search: work out the address of what you need
 (a law the bill amends on uscode.house.gov or govinfo.gov) and, when a page
 does not have it, follow the links it gives.
 
+A section of the U.S. Code is at
+`https://uscode.house.gov/us/usc/t<title>/s<section>`: 10 U.S.C. 1414 is at
+`https://uscode.house.gov/us/usc/t10/s1414`. The site's older `view.xhtml`
+addresses no longer work. If that fails, use
+`https://www.govinfo.gov/link/uscode/<title>/<section>?link-type=html`,
+which may be a year or two out of date.
+
 How to work:
 
 - Read the bill's text, all of it, before anything else.
@@ -48,6 +55,9 @@ How to work:
   authorization covers, the dates things start and end, the formulas, any
   trigger (a price, a fee or a rate above or below some level) and whether
   the amounts authorized are named or are "such sums as may be necessary".
+  When it amends a law, give too the amounts, rates and formulas of current
+  law that it changes or that its effect depends on: the steps after yours
+  see what you write, not the law.
 - List too each provision that looks as if it would change the budget and
   would not, with row null and the reason: it writes existing practice into
   law, directs an agency to do what it already does or would do anyway, or
