@@ -1,6 +1,10 @@
 # CBO Bill Cost Estimate Replication
 
-The Congressional Budget Office (CBO) [estimates the fiscal impact](https://www.cbo.gov/cost-estimates) of congressional bills.  This project replicates that CBO's process with LLM agents.
+The Congressional Budget Office (CBO) [estimates the fiscal impact](https://www.cbo.gov/cost-estimates) of congressional bills.  
+
+The CBO cost estimates are an interesting dataset with which to evaulate the research abilities of LLMs.
+
+This project replicates that CBO's process with LLM agents and judges the quality of the agent's responses vs. the CBO's.
 
 ## Agent
 The agent is composed of four sub-agents, replicating the the [CBO's process](https://www.cbo.gov/publication/53519).
