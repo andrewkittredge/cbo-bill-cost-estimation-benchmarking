@@ -66,5 +66,8 @@ class RunSubAgent:
         message = HumanMessage(prompt)
         bill_file = create_file_data(state.bill_text)
         started = {"messages": [message], "files": {BILL_PATH: bill_file}}
-        result = self.subagent.invoke(started)  # pyright: ignore[reportUnknownMemberType]
+        result = self.subagent.invoke(  # pyright: ignore[reportUnknownMemberType]
+            started,
+            output_keys=["structured_response"],
+        )
         return {self.answer: result["structured_response"]}
