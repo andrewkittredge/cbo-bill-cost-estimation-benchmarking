@@ -78,7 +78,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   prompt, earlier turns) at a fraction of the input price.
   Apart from that, `agent/build_graph.py`, when imported, makes the file
   `formula-harness-responses.db` in the machine's temporary folder LangChain's
-  global cache (`set_llm_cache`, a `SQLiteCache`): every reply of every chat
+  global cache (`set_llm_cache`, a `ReplayableSQLiteCache`, in `cache/`: a `SQLiteCache` that
+  ignores the zero cost LangChain marks a cached reply with, which would make the next request miss): every reply of every chat
   model in the process is kept in it, and a request the same as an earlier
   one is answered from the file and not sent: the same reply every time,
   until the file is deleted. The model is LangChain's

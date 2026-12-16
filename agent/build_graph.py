@@ -7,12 +7,12 @@ from deepagents import (
     HarnessProfile,
     register_harness_profile,
 )
-from langchain_community.cache import SQLiteCache
 from langchain_core.globals import set_llm_cache
 from langchain_core.tools import BaseTool
 from langgraph.graph import START, StateGraph  # pyright: ignore[reportMissingTypeStubs]
 from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
+from agent.cache.replayable_sqlite_cache import ReplayableSQLiteCache
 from agent.models.estimate_state import EstimateState
 from agent.subagents.run_sub_agent import RunSubAgent
 from agent.subagents.step_1_reader.reader_sub_agent import reader_sub_agent
@@ -34,7 +34,7 @@ register_harness_profile("anthropic", profile)
 # every chat model of the process uses it. Delete the file for fresh answers.
 CACHE_FOLDER = Path(tempfile.gettempdir())
 CACHE_PATH = CACHE_FOLDER / "formula-harness-responses.db"
-cache = SQLiteCache(str(CACHE_PATH))
+cache = ReplayableSQLiteCache(str(CACHE_PATH))
 set_llm_cache(cache)
 
 
