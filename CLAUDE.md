@@ -178,7 +178,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
   `Explanation` as its answer form, so it gives no score), sent the agent's table with its basis (the `Answer`'s
   `markdown`), the two boxes side by side as markdown (`comparison_markdown`, beside it, which fills the Jinja template
-  `comparison.md.jinja`, the agent's amounts taken from its `AtAGlanceTable`), the figure to explain (its row, CBO's column and the two amounts) and the page of CBO's estimate
+  `comparison.md.jinja`: CBO's whole table on the left, the agent's on the right, an empty column between them, in one markdown table; the agent's amounts are taken from its `AtAGlanceTable`), the figure to explain (its row, CBO's column and the two amounts) and the page of CBO's estimate
   (the `Reference`'s `page`). Its feedback `estimate_difference` has the base-10 logarithm of the factor between the
   agent's figure and `CBO_estimate` (the larger over the smaller, so never negative: 0.3 where one is twice the other, 1 where
   ten times) as its score (`estimate_error`, worked out in code, not

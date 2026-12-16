@@ -36,7 +36,7 @@ def test_the_feedback_is_the_difference_with_claude_s_explanation(monkeypatch: p
     expected = math.log10(130 / 98)
     assert difference["score"] == pytest.approx(expected)
     comment = difference["comment"]
-    assert "| Direct Spending (Outlays) | 8 | 10 | 60 | 50 | 130 | 100 |" in comment
+    assert "| Direct Spending (Outlays) | 8 | 60 | 130 | | Direct Spending (Outlays) | 10 | 50 | 100 |" in comment
     assert comment.endswith(f"\n\n{EXPLANATION}")
 
 
@@ -49,7 +49,7 @@ def test_claude_is_sent_both_estimates(monkeypatch: pytest.MonkeyPatch):
     (request,) = model.requests
     prompt = request[-1].text
     assert "Based on historical spending patterns." in prompt
-    assert "| Direct Spending (Outlays) | 8 | 10 | 60 | 50 | 130 | 100 |" in prompt
+    assert "| Direct Spending (Outlays) | 8 | 60 | 130 | | Direct Spending (Outlays) | 10 | 50 | 100 |" in prompt
     assert "Increase or Decrease (-) in the Deficit, 2027-2036: CBO 130, the analyst 98" in prompt
     assert CBO_URL in prompt
     assert "# H.R. 1, Sample Act" in prompt

@@ -4,8 +4,9 @@ The analyst's prediction:
 {prediction}
 </prediction>
 
-The two At a Glance tables side by side, CBO's columns headed as its box
-prints them:
+The two At a Glance tables side by side, CBO's on the left, with its columns
+headed as its box prints them, and the analyst's (headed "Agent") on the
+right:
 
 <comparison>
 {comparison}

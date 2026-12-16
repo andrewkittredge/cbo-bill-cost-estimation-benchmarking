@@ -17,8 +17,10 @@ def comparison_markdown(cbo: CboGlance, glance: AtAGlanceTable) -> str:
         glance: The agent's table.
 
     Returns:
-        The At a Glance table with CBO's amount beside the agent's for each
-        period. CBO's columns are headed as its box prints them, the
-        agent's by the years counted from its own first fiscal year.
+        CBO's At a Glance table on the left and the agent's on the right,
+        each with its own row labels. Markdown cannot set two tables side by
+        side, so they are one, with an empty column between them. CBO's
+        columns are headed as its box prints them, the agent's by the years
+        counted from its own first fiscal year.
     """
     return TEMPLATE.render(cbo=cbo, glance=glance)
