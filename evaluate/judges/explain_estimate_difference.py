@@ -13,6 +13,7 @@ from evaluate.judges.agent_estimate_of import (
 from evaluate.judges.comparison_markdown import (
     comparison_markdown,
 )
+from evaluate.judges.dollars_text import dollars_text
 from evaluate.judges.estimate_error import estimate_error
 from evaluate.judges.explanation import Explanation
 from evaluate.run_model.answer import Answer
@@ -29,7 +30,7 @@ PROMPT_PATH = Path(__file__).with_name("prompt.md")
 PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
 
 # The key of the feedback: its score is the difference, its comment the two
-# tables side by side, then the explanation.
+# figures, the two tables side by side, then the explanation.
 KEY = "estimate_difference"
 
 # How the judge's model is asked for its answer: the API's structured
@@ -54,7 +55,7 @@ def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Exp
     example's reference output. The feedback `estimate_difference` has the
     difference as its score (`estimate_error`: the base-10 logarithm of
     the factor between the agent's figure and CBO's, never negative, worked out
-    here, not by Claude) and, as its comment, as markdown, the two tables side by
+    here, not by Claude) and, as its comment, as markdown, a header with the two figures, the two tables side by
     side, then Claude's explanation (an `Explanation`).
     The judge gives no score of its own: it is asked for the explanation
     alone.
@@ -102,6 +103,9 @@ def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Exp
         page=reference_outputs.page,
     )
     error = estimate_error(reference_outputs.CBO_estimate, agent_estimate.millions)
-    comment = f"{comparison}\n\n{answer.explanation}"
+    cbo_dollars = dollars_text(reference_outputs.CBO_estimate)
+    agent_dollars = dollars_text(agent_estimate.millions)
+    header = f"## CBO Estimate: {cbo_dollars} | LLM Analyst Estimate: {agent_dollars}"
+    comment = f"{header}\n\n{comparison}\n\n{answer.explanation}"
     difference = {"key": KEY, "score": error, "comment": comment}
     return {"results": [difference]}

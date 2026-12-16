@@ -26,7 +26,7 @@ def fake_model(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
 
 
 def test_the_feedback_is_the_difference_with_claude_s_explanation(monkeypatch: pytest.MonkeyPatch):
-    """Its score is the logarithm of the factor between the agent's figure and `CBO_estimate`, its comment the two tables, then what Claude answered."""
+    """Its score is the logarithm of the factor between the agent's figure and `CBO_estimate`, its comment the two figures, the two tables, then what Claude answered."""
     fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
@@ -36,6 +36,7 @@ def test_the_feedback_is_the_difference_with_claude_s_explanation(monkeypatch: p
     expected = math.log10(130 / 98)
     assert difference["score"] == pytest.approx(expected)
     comment = difference["comment"]
+    assert comment.startswith("## CBO Estimate: \\$130 million | LLM Analyst Estimate: \\$98 million\n\n")
     assert "| Direct Spending (Outlays) | 8 | 60 | 130 | | Direct Spending (Outlays) | 10 | 50 | 100 |" in comment
     assert comment.endswith(f"\n\n{EXPLANATION}")
 

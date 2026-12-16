@@ -21,7 +21,7 @@ For now it is the only evaluator the experiment runs (`run_experiment`).
   (`estimate_error`, worked out in code). An amount under half a million dollars counts
   as half a million, and where one is an increase and the other a decrease
   the logarithms of the two factors from half a million are added (`signed_log`). Its comment, as markdown, is
-  the two At a Glance tables side by side (`comparison_markdown`), then
+  a header with the two figures, in millions of dollars, the two At a Glance tables side by side (`comparison_markdown`), then
   Claude's explanation:
   the row, the two figures and the main reason first, then each cause, with
   the figures on each side.
@@ -55,6 +55,7 @@ A run that failed gets no feedback.
 | `explain_estimate_difference.py` | The evaluator |
 | `agent_estimate_of.py` | The agent's figure for the row and column of CBO's headline figure, an `AgentEstimate` |
 | `estimate_error.py` | The score |
+| `dollars_text.py` | An amount as the comment's header gives it |
 | `signed_log.py` | An amount on the score's scale of factors of ten |
 | `explanation.py` | Claude's answer form |
 | `instructions.md` | Its system prompt |

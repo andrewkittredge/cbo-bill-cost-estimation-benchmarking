@@ -183,7 +183,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   agent's figure and `CBO_estimate` (the larger over the smaller, so never negative: 0.3 where one is twice the other, 1 where
   ten times) as its score (`estimate_error`, worked out in code, not
   by Claude; an amount under half a million dollars counts as half a million, and where one is an increase and
-  the other a decrease the logarithms of the two factors from half a million are added: `signed_log`, beside it), and as its comment, as markdown, the two boxes side by side (the same markdown Claude is sent), then the explanation. Its system prompt
+  the other a decrease the logarithms of the two factors from half a million are added: `signed_log`, beside it), and as its comment, as markdown, a header with the two figures (`dollars_text`, beside it), the two boxes side by side (the same markdown Claude is sent), then the explanation. Its system prompt
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in two
   folders: `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
