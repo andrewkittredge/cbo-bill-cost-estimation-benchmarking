@@ -1,4 +1,10 @@
-# CBO cost estimate replication
+# CBO Bill Cost Estimate Replication
+
+The Congressional Budget Office (CBO) [estimates the fiscal impact](https://www.cbo.gov/cost-estimates) of congressional bills.
+
+This is an agent that attempts to replicate the [CBO's process](https://www.cbo.gov/publication/53519).
+
+The agent is composed of four sub-agents, replicating the CBO's process.
 
 An AI agent that reads a bill before Congress and predicts the "At a Glance"
 table of the cost estimate the Congressional Budget Office (CBO) would publish
@@ -20,8 +26,6 @@ CBO's own, with an explanation of why the deficits differ.
 
 ## Sources
 
-Where the data comes from:
-
 - [CBO's cost estimates](https://www.cbo.gov/cost-estimates): the estimates
   the agent's tables are compared with. Each case's page is the `cbo_url` of its example
   in the dataset.
@@ -30,12 +34,7 @@ Where the data comes from:
 - [Congressional bills on govinfo.gov](https://www.govinfo.gov/app/collection/bills):
   the text of each bill (its `bill_url`).
 
-How CBO does it:
 
-- [How CBO Prepares Cost Estimates](https://www.cbo.gov/publication/53519)
-  (2018): the four steps the subagents follow.
-- [CBO's processes](https://www.cbo.gov/about/processes): how it prepares
-  cost estimates and its other work.
 
 ## Running it
 
