@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "langsmith": {
+      "type": "http",
+      "url": "https://aws.api.smith.langchain.com/mcp"
+    }
+  }
+}
