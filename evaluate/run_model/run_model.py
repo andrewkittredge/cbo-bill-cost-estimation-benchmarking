@@ -9,8 +9,8 @@ from pydantic import TypeAdapter
 from agent.predict_cost_estimate import predict_cost_estimate
 from evaluate.run_model.answer import Answer
 from evaluate.run_model.blocked import BLOCKED
+from leak_resistant_web_fetch.fetch_args import FetchArgs
 from leak_resistant_web_fetch.fetch_page import (
-    TOOL_ARGS,
     TOOL_DESCRIPTION,
     TOOL_NAME,
     FetchPage,
@@ -93,7 +93,7 @@ def run_model(
         func=fetch,
         name=TOOL_NAME,
         description=TOOL_DESCRIPTION,
-        args_schema=TOOL_ARGS,
+        args_schema=FetchArgs,
     )
     search: dict[str, Any] = {
         "type": SEARCH_TYPE,

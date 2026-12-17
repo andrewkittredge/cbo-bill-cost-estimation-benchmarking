@@ -56,9 +56,14 @@ EFFECTS: dict[str, Any] = {"effects": [EFFECT]}
 
 
 # What the page reader answers the searcher with.
+PASSAGE = {
+    "text": "Samples: 90,000",
+    "context": "Enacted, 2026, in thousands of dollars.",
+    "values": ["$90,000 thousand, appropriation for samples, 2026, enacted"],
+}
 PAGE_ANSWER: dict[str, Any] = {
     "covers": "The agency's budget.",
-    "passages": [{"text": "Samples: 90,000", "context": "Enacted, 2026, in thousands of dollars."}],
+    "passages": [PASSAGE],
     "links": [],
 }
 

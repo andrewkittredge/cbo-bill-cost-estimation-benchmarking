@@ -21,3 +21,11 @@ class Passage(BaseModel):
     whether a figure is an actual, an enacted amount, a request or a
     projection. Where it is not quite what was asked for (another year, a
     wider program), say how it differs."""
+
+    values: list[str]
+    """What the passage says on the question, one entry for each figure or
+    fact that bears on it, each complete on its own: the figure as printed
+    with its unit, what it is of, the year or period, and whether it is an
+    actual, an enacted amount, a request or a projection. From a table in
+    thousands of dollars: "$90,000 thousand, appropriation for the Office of
+    Samples, fiscal year 2026, enacted"."""

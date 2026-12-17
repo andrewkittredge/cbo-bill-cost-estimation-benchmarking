@@ -3,7 +3,6 @@ import tempfile
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 import requests
 from langchain_core.language_models import BaseChatModel
@@ -41,18 +40,13 @@ SESSION = CachedSession(CACHE_PATH, expire_after=NEVER_EXPIRE)
 # text, so nothing reaches Claude unjudged.
 MAX_CHARS = 1_500_000
 
-# The name, description and arguments of the tool a `FetchPage` is given to
-# Claude as (`StructuredTool.from_function`). The arguments are a JSON schema:
-# LangChain cannot read them off a callable object's signature.
+# The name and description of the tool a `FetchPage` is given to Claude as
+# (`StructuredTool.from_function`). Its arguments are `FetchArgs`: LangChain
+# cannot read them off a callable object's signature.
 TOOL_NAME = "leak_resistant_web_fetch"
 TOOL_DESCRIPTION = """\
 Fetches the web page or document (HTML, PDF) at a URL and returns its text \
 as Markdown. Give the full URL, with https://."""
-TOOL_ARGS: dict[str, Any] = {
-    "type": "object",
-    "properties": {"url": {"type": "string", "description": "The page's URL."}},
-    "required": ["url"],
-}
 
 BLOCKED_TEXT = "This page is blocked. Use other sources."
 

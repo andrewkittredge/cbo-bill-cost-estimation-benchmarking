@@ -54,7 +54,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   sent its answer, a `Research`, as JSON. The searcher fetches no page itself: it hands each to a subagent of its own,
   the page reader (`subagents/page_reader/`: `page_reader_sub_agent`, a declarative `SubAgent`, on the searcher's
   model), one page and one question a call, and is sent its answer, a `PageAnswer`, as JSON: what the page covers,
-  the `Passage`s that bear on the question, word for word with their context, and links worth following. The page
+  the `Passage`s that bear on the question, word for word with their context and the values it took from them (it sees the table, the searcher does not), and links worth following. The page
   reader reads all of the page, which `deepagents` would otherwise put in a file for it to search
   (its `FilesystemMiddleware`, the only middleware given here, turns that off), and cannot hand work on. Each other subagent has the file
   tools `deepagents` gives by default. None has a limit on its requests.
@@ -118,7 +118,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`FetchPage`'s `judge`), so the caller chooses the model and its sign-in.
   `FetchPage` fetches a page from this machine, up to 1,500,000 characters of it (`MAX_CHARS`), all of which the judge reads, and the caller makes it into
   a tool (`StructuredTool.from_function`, with the `TOOL_NAME`,
-  `TOOL_DESCRIPTION` and `TOOL_ARGS` beside it). Also here: `may_fetch`, its
+  `TOOL_DESCRIPTION` and, in `fetch_args.py`, the `FetchArgs` beside it). Also here: `may_fetch`, its
   page judge (`page_leak`), the judge's `Leak`, and `Page`,
   a web page a subagent asked it for: `FetchPage` keeps the list of them as
   `pages`.

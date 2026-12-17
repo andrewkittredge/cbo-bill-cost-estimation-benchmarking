@@ -22,8 +22,9 @@ NAME = "page_reader"
 DESCRIPTION = """\
 Fetches one web page or document (HTML, PDF), reads all of it, however long, \
 and answers with the passages that bear on your question, word for word, each \
-with the context it needs (its table, unit and year), the links in the page \
-likely to lead to the answer, and what the page covers. No passages means \
+with its context and the values it gives (the figure, its unit, what it is of \
+and the year), the links in the page likely to lead to the answer, and what \
+the page covers. No passages means \
 the page does not have it, or could not be read. Send it the page's full URL \
 and one question: the figure or fact, the program and agency it is of, and \
 the years. It knows only what you send it."""

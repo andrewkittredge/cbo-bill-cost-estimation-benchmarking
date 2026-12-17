@@ -31,8 +31,8 @@ file for fresh pages.
 ```python
 from langchain_core.tools import StructuredTool
 
+from leak_resistant_web_fetch.fetch_args import FetchArgs
 from leak_resistant_web_fetch.fetch_page import (
-    TOOL_ARGS,
     TOOL_DESCRIPTION,
     TOOL_NAME,
     FetchPage,
@@ -40,7 +40,7 @@ from leak_resistant_web_fetch.fetch_page import (
 
 fetch = FetchPage(bill, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
-    func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
+    func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=FetchArgs
 )
 ```
 
@@ -56,7 +56,8 @@ kind `fetched`, `blocked` or `withheld`. A fetch that failed is not listed.
 
 | File | What it holds |
 |---|---|
-| `fetch_page.py` | `FetchPage`, and the tool's name, description and arguments |
+| `fetch_page.py` | `FetchPage`, and the tool's name and description |
+| `fetch_args.py` | `FetchArgs`, the tool's arguments, which every call is checked against |
 | `may_fetch.py` | `may_fetch`, whether a URL is on a blocked site |
 | `page_leak.py` | `page_leak`, the judge's call, with its prompt |
 | `leak.py` | `Leak`, the judge's verdict and its reason |

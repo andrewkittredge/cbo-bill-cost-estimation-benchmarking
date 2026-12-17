@@ -64,7 +64,8 @@ arithmetic is not checked.
 from langchain_core.tools import StructuredTool
 
 from agent.predict_cost_estimate import predict_cost_estimate
-from leak_resistant_web_fetch.fetch_page import TOOL_ARGS, TOOL_DESCRIPTION, TOOL_NAME, FetchPage
+from leak_resistant_web_fetch.fetch_args import FetchArgs
+from leak_resistant_web_fetch.fetch_page import TOOL_DESCRIPTION, TOOL_NAME, FetchPage
 from llm.chat_model import chat_model
 
 bill = "H.R. 3168, National Earthquake Hazards Reduction Program Reauthorization Act of 2026"
@@ -72,7 +73,7 @@ version = "As ordered reported by the House Committee on ... on July 21, 2026"
 judge = chat_model("claude-haiku-5-5")
 fetch = FetchPage(bill, blocked_domains=["cbo.gov"], judge=judge)
 tool = StructuredTool.from_function(
-    func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=TOOL_ARGS
+    func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=FetchArgs
 )
 search = {"type": "web_search_20260318", "name": "web_search", "blocked_domains": ["cbo.gov"]}
 bill_text = "A BILL To ..."

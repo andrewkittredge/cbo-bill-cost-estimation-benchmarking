@@ -93,9 +93,12 @@ out of the searcher's.
 The page reader is sent one page's address and one question. It has the
 fetch tool, reads all of the page and answers in a form of its own, a
 `PageAnswer`: what the page covers, the passages that bear on the question,
-word for word, each with the context it takes to judge it, and links worth
-following. It reads the page, and does not search it for words, because a
-document may call what is asked for by another name. `deepagents` puts a
+word for word, each with the context it takes to judge it and the values it
+gives, and links worth following. It takes the values out itself because it
+sees the table a figure is in, with its headings and units, and the searcher
+would have only the row. The searcher judges whether a value is the one asked
+for, with the passage to check it by. The page reader reads the page, and
+does not search it for words, because a document may call what is asked for by another name. `deepagents` puts a
 tool's answer of more than some 80,000 characters in a file, for a subagent
 to search and read in parts; that is turned off for the page reader. Until
 December 2026 the searcher fetched pages itself and was given the first
