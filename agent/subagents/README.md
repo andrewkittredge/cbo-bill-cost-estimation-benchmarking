@@ -102,8 +102,8 @@ does not search it for words, because a document may call what is asked for by a
 tool's answer of more than some 80,000 characters in a file, for a subagent
 to search and read in parts; that is turned off for the page reader.
 
-A page of more than 150,000 characters is read in parts (`ReadInParts`, in
-`page_reader/read_in_parts.py`), because Claude Haiku's price per token is
+A page of more than 150,000 characters is read in parts (`read_in_parts`, a
+`@wrap_model_call` middleware in `page_reader/read_in_parts.py`), because Claude Haiku's price per token is
 five times higher for a prompt of more than 100,000 tokens. Each part goes in
 a request of its own, side by side, with the question and none of the other
 parts, and repeats the last 10,000 characters of the part before it, so a

@@ -8,7 +8,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
 
 from agent.models.page_answer import PageAnswer
-from agent.subagents.page_reader.read_in_parts import ReadInParts
+from agent.subagents.page_reader.read_in_parts import read_in_parts
 
 # The subagent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
@@ -48,10 +48,10 @@ def page_reader_sub_agent(model: BaseChatModel, fetch_tool: BaseTool) -> SubAgen
     # A deep agent is otherwise given a long page as a file, to search and
     # read in parts. This one is to read all of it, so it is given the page
     # itself. `read_file` is the fewest file tools the middleware allows.
-    # `ReadInParts` then has a long page read a part at a time.
+    # `read_in_parts` then has a long page read a part at a time.
     page_middleware: list[AgentMiddleware[Any, None, Any]] = [
         FilesystemMiddleware(tools=["read_file"], tool_token_limit_before_evict=None),
-        ReadInParts(),
+        read_in_parts,
     ]
     form = ProviderStrategy(PageAnswer)
     subagent: SubAgent = {

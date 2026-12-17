@@ -57,7 +57,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   the `Passage`s that bear on the question, word for word with their context and the values it took from them (it sees the table, the searcher does not), and links worth following. The page
   reader reads all of the page, which `deepagents` would otherwise put in a file for it to search
   (its `FilesystemMiddleware`, given here, turns that off), and cannot hand work on. A page of more than 150,000 characters it
-  reads in parts (`ReadInParts`, the other middleware, beside it): one request a part, side by side, each at most some 88,000 tokens, because Claude
+  reads in parts (`read_in_parts`, the other middleware, beside it, made with LangChain's `@wrap_model_call` decorator): one request a part, side by side, each at most some 88,000 tokens, because Claude
   Haiku's price per token is five times higher for a prompt of more than 100,000; the answers are joined in code, without those of parts Claude declined to read. Each other subagent has the file
   tools `deepagents` gives by default. None has a limit on its requests.
 
