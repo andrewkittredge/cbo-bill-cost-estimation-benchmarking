@@ -21,6 +21,7 @@ def run_experiment(
     limit: int | None,
     repetitions: int,
     model_name: str,
+    searcher_model_name: str,
 ) -> None:
     """Run the eval as one LangSmith experiment.
 
@@ -30,7 +31,7 @@ def run_experiment(
     estimate for each case's bill, and has Claude explain why its figure
     differs from CBO's headline figure (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
     where to see the experiment. Its name is the git branch checked out, then the
-    model's id, with `claude-run-` before them when Claude
+    model's id, then `searcher-` and the searcher's model's id, with `claude-run-` before them when Claude
     Code ran it (`CLAUDECODE` is set in the shells Claude Code starts).
 
     Args:
@@ -40,6 +41,7 @@ def run_experiment(
         repetitions: How many times to run each case.
         model_name: The id of the Claude model the agent's subagents use.
             The judge's model is `MODEL` whichever this is.
+        searcher_model_name: The id of the Claude model the searcher uses.
     """
     client = Client()
     example_ids = [uuid.uuid5(NAMESPACE, case_id) for case_id in case_ids]
@@ -49,7 +51,7 @@ def run_experiment(
         limit=limit,
     )
     evaluators: list[Callable[..., Any]] = [explain_estimate_difference]
-    target = partial(run_model, model_name)
+    target = partial(run_model, model_name, searcher_model_name)
     runner = "claude-run-" if "CLAUDECODE" in os.environ else ""
     git_info = get_git_info()
     branch = git_info.get("branch")
@@ -57,8 +59,12 @@ def run_experiment(
         target,
         data=data,
         evaluators=evaluators,
-        experiment_prefix=f"{runner}{branch}-{model_name}",
-        metadata={"model": model_name, "blocked_domains": BLOCKED},
+        experiment_prefix=f"{runner}{branch}-{model_name}-searcher-{searcher_model_name}",
+        metadata={
+            "model": model_name,
+            "searcher_model": searcher_model_name,
+            "blocked_domains": BLOCKED,
+        },
         num_repetitions=repetitions,
         max_concurrency=6,
     )

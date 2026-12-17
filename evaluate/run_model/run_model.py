@@ -23,19 +23,25 @@ log = logging.getLogger(__name__)
 # call per page and the question put to it is simple.
 JUDGE_MODEL = "claude-haiku-5-5"
 
-# The version of the API's web search the researcher is given.
+# The version of the API's web search the researcher's searcher is given.
 SEARCH_TYPE = "web_search_20260318"
 
 # Writes an answer as the dict LangSmith records.
 ANSWER_ADAPTER = TypeAdapter(Answer)
 
 
-def run_model(model_name: str, inputs: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
+def run_model(
+    model_name: str,
+    searcher_model_name: str,
+    inputs: dict[str, Any],
+    metadata: dict[str, Any],
+) -> dict[str, Any]:
     """Predict the At a Glance table for one case's bill: the eval's target.
 
     One run of the agent (`predict_cost_estimate`) on the model named: its subagents read
     the bill, whose text the example holds, and work out the table. They read the web with the fetch tool made
-    here, and the researcher searches it with the API's web search. CBO's pages are blocked for both (see blocked.py),
+    here, and the searcher, which the researcher hands its searches to, searches it with the API's web search. CBO's
+    pages are blocked for both (see blocked.py),
     and any other page fetched that Claude Haiku (the judge made here) finds to
     report CBO's estimate of the bill is withheld (see `FetchPage`). No judge
     reads what a search returns.
@@ -46,6 +52,7 @@ def run_model(model_name: str, inputs: dict[str, Any], metadata: dict[str, Any])
 
     Args:
         model_name: The id of the Claude model the agent's subagents use.
+        searcher_model_name: The id of the Claude model the searcher uses.
         inputs: The example's inputs: the bill, its version and its text.
         metadata: The example's metadata, of which `case` is the case's id.
 
@@ -89,7 +96,7 @@ def run_model(model_name: str, inputs: dict[str, Any], metadata: dict[str, Any])
         "name": "web_search",
         "blocked_domains": BLOCKED,
     }
-    glance = predict_cost_estimate(bill, version, bill_text, model_name, tool, search)
+    glance = predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, tool, search)
     markdown = glance.markdown()
     answer = Answer(markdown=markdown, glance=glance, pages=fetch.pages)
     log.info("%s: ended", case_id)

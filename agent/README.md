@@ -44,9 +44,11 @@ The writer's table is the run's answer.
 The researcher and the analyst read the parts of `/bill.md` that a
 provision's account leaves unclear. The reader's only
 way to the web is the `leak_resistant_web_fetch` tool the caller passes in. The researcher
-has it too, and the `web_search` tool the caller passes in (the API's web
-search). The analyst and the writer have no way to the web. No subagent can hand
-work on.
+has it too, and hands its web searches to a subagent of its own, the
+**searcher**, with its `task` tool: the searcher has the fetch tool and the
+`web_search` tool the caller passes in (the API's web search), and answers
+each question in the researcher's form, a `Research`. The analyst and the
+writer have no way to the web. No other subagent can hand work on.
 
 An answer reaches a later step as the JSON of what its subagent answered,
 written out in code, so nothing can change on the way. The deficit row is
@@ -71,7 +73,7 @@ tool = StructuredTool.from_function(
 )
 search = {"type": "web_search_20260318", "name": "web_search", "blocked_domains": ["cbo.gov"]}
 bill_text = "A BILL To ..."
-glance = predict_cost_estimate(bill, version, bill_text, "claude-opus-5-5", tool, search)
+glance = predict_cost_estimate(bill, version, bill_text, "claude-opus-5-5", "claude-haiku-5-5", tool, search)
 print(glance.markdown())
 ```
 
@@ -81,16 +83,18 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 
 | File | What it holds |
 |---|---|
-| `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, fetch_tool, search_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
-| `build_graph.py` | `build_graph(model_name, fetch_tool, search_tool)`, which builds the graph: the four subagents, and which answers each is sent |
-| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
+| `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, fetch_tool, search_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
+| `build_graph.py` | `build_graph(model_name, searcher_model_name, fetch_tool, search_tool)`, which builds the graph: the four subagents, and which answers each is sent |
+| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt, and `searcher/`, the researcher's own subagent; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
 | `models/` | The answer forms (`Legislation`, `Research`, `Effects`, `AtAGlanceTable` and their parts), the graph's state (`EstimateState`) and the table's markdown template |
 
 ## Worth knowing
 
 - **Model.** The subagents all use the Claude model the caller names
   (`model_name`): `chat_model(model_name)`, from the repo's `llm/` package,
-  which also signs in.
+  which also signs in. The searcher uses the one named by
+  `searcher_model_name`, which may be the same or a cheaper one: it makes
+  most of a run's requests.
 - **Response cache.** Importing `build_graph.py` makes
   `formula-harness-responses.db`, in the machine's temporary folder,
   LangChain's global cache: a request the same as an earlier one is answered
@@ -105,7 +109,8 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 - **Traces.** With `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` set, a run is
   one LangSmith trace named `predict_cost_estimate`, with a run for each
   node (`reader`, `researcher`, `analyst`, `writer`) and its subagent's run
-  under it. Nothing is streamed or logged step by step, so the trace is
+  under it, and a `searcher` run under the researcher's for each search it
+  handed on. Nothing is streamed or logged step by step, so the trace is
   where a run's fetches are.
 - **Dependencies.** Listed in `pyproject.toml` here (the project
   `formula-harness-agent`), a member of the repo's uv workspace. To add one:

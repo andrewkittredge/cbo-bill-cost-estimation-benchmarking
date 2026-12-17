@@ -16,14 +16,17 @@ from agent.cache.replayable_sqlite_cache import ReplayableSQLiteCache
 from agent.models.estimate_state import EstimateState
 from agent.subagents.run_sub_agent import RunSubAgent
 from agent.subagents.step_1_reader.reader_sub_agent import reader_sub_agent
-from agent.subagents.step_2_researcher.researcher_sub_agent import researcher_sub_agent
+from agent.subagents.step_2_researcher.researcher.researcher_sub_agent import (
+    researcher_sub_agent,
+)
 from agent.subagents.step_3_analyst.analyst_sub_agent import analyst_sub_agent
 from agent.subagents.step_4_writer.writer_sub_agent import writer_sub_agent
 from llm.chat_model import chat_model
 
 # A deep agent comes with a general-purpose subagent, which it hands work to
-# through a `task` tool. The subagents of the four steps get neither: each
-# does its own step, and none can hand work on.
+# through a `task` tool. The subagents of the four steps do not get it: each
+# does its own step. Only the researcher has a `task` tool, to hand its web
+# searches to its own subagent, the searcher.
 no_general_purpose = GeneralPurposeSubagentProfile(enabled=False)
 profile = HarnessProfile(general_purpose_subagent=no_general_purpose)
 register_harness_profile("anthropic", profile)
@@ -40,6 +43,7 @@ set_llm_cache(cache)
 
 def build_graph(
     model_name: str,
+    searcher_model_name: str,
     fetch_tool: BaseTool,
     search_tool: dict[str, Any],
 ) -> CompiledStateGraph[EstimateState, None, EstimateState, EstimateState]:
@@ -53,14 +57,18 @@ def build_graph(
     legislation; the researcher, sent the legislation, researches its
     effects; the analyst, sent the legislation and the research, quantifies
     them; the writer, sent the legislation and the effects, writes the
-    table. None of them can hand work on.
+    table. Only the researcher hands work on: its web searches, to its own
+    subagent, the searcher.
 
     Args:
         model_name: The id of the Claude model the four subagents use.
-        fetch_tool: The tool the reader and the researcher fetch web pages
-            with (a `FetchPage` as a tool), the reader's only way to the web.
-            The analyst and the writer have no way to it.
-        search_tool: The tool the researcher searches the web with: the
+        searcher_model_name: The id of the Claude model the searcher uses:
+            the same as model_name, or a cheaper one.
+        fetch_tool: The tool the reader, the researcher and the searcher
+            fetch web pages with (a `FetchPage` as a tool), the reader's and
+            the researcher's only way to the web. The analyst and the writer
+            have no way to it.
+        search_tool: The tool the searcher searches the web with: the
             definition of the API's web search, which Anthropic's servers
             run. No other subagent has it.
 
@@ -70,8 +78,9 @@ def build_graph(
         state: the table is its `glance`, the writer's answer.
     """
     model = chat_model(model_name)
+    searcher_model = chat_model(searcher_model_name)
     reader = reader_sub_agent(model, fetch_tool)
-    researcher = researcher_sub_agent(model, fetch_tool, search_tool)
+    researcher = researcher_sub_agent(model, searcher_model, fetch_tool, search_tool)
     analyst = analyst_sub_agent(model)
     writer = writer_sub_agent(model)
     reads = RunSubAgent(reader, [], "legislation")

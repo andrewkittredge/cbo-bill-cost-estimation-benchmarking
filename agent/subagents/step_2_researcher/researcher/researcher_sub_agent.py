@@ -8,6 +8,9 @@ from langchain_core.tools import BaseTool
 from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
 from agent.models.research import Research
+from agent.subagents.searcher.searcher_sub_agent import (
+    searcher_sub_agent,
+)
 
 # The subagent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
@@ -19,26 +22,35 @@ NAME = "researcher"
 
 def researcher_sub_agent(
     model: BaseChatModel,
+    searcher_model: BaseChatModel,
     fetch_tool: BaseTool,
     search_tool: dict[str, Any],
 ) -> CompiledStateGraph[Any, Any, Any, Any]:
     """The subagent of step two: it researches the potential effects.
 
+    It does not search the web itself: it hands each search to its own
+    subagent, the searcher, with its `task` tool.
+
     Args:
         model: The chat model it runs on.
-        fetch_tool: The tool it reads web pages with (a `FetchPage` as a tool).
-        search_tool: The tool it searches the web with: the definition of
-            the API's web search, which Anthropic's servers run.
+        searcher_model: The chat model the searcher runs on.
+        fetch_tool: The tool it and the searcher read web pages with (a
+            `FetchPage` as a tool).
+        search_tool: The tool the searcher searches the web with: the
+            definition of the API's web search, which Anthropic's servers
+            run.
 
     Returns:
         The subagent, a deep agent named NAME, to run with `invoke`. Its
         answer (the run's `structured_response`) is a `Research`.
     """
+    searcher = searcher_sub_agent(searcher_model, fetch_tool, search_tool)
     form = ProviderStrategy(Research)
     subagent: CompiledStateGraph[Any, Any, Any, Any] = create_deep_agent(
         model=model,
-        tools=[fetch_tool, search_tool],
+        tools=[fetch_tool],
         system_prompt=INSTRUCTIONS,
+        subagents=[searcher],
         response_format=form,
         name=NAME,
     )

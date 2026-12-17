@@ -36,6 +36,11 @@ def main() -> None:
         default=MODEL,
         help=f"the id of the Claude model the agent uses (default: {MODEL})",
     )
+    parser.add_argument(
+        "--searcher-model",
+        help="the id of the Claude model the researcher's searcher uses (default: --model's)",
+    )
     args = parser.parse_args()
+    searcher_model = args.searcher_model or args.model
     log_progress()
-    run_experiment(args.case, args.limit, args.repetitions, args.model)
+    run_experiment(args.case, args.limit, args.repetitions, args.model, searcher_model)

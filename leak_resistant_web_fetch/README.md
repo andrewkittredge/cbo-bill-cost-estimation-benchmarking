@@ -3,9 +3,10 @@
 A web fetch tool for an agent that must not be shown the answer it is asked
 to work out. The CBO eval gives it to the agent's subagents as their way to read
 the web, so they cannot read the Congressional Budget Office's
-own estimate of the bill it is estimating. (The researcher also has the
-API's web search, which this tool does not cover: the eval blocks the same
-sites in it, and no judge reads its results.)
+own estimate of the bill it is estimating. (The searcher, which the
+researcher hands its web searches to, also has the API's web search, which
+this tool does not cover: the eval blocks the same sites in it, and no
+judge reads its results.)
 
 `FetchPage` fetches a page from this machine and returns its text as
 Markdown, unless the page would give the answer away:

@@ -1,5 +1,8 @@
+from contextlib import suppress
+
 from langchain_community.cache import SQLiteCache
 from langchain_core.caches import RETURN_VAL_TYPE
+from sqlalchemy.exc import IntegrityError
 
 # What LangChain adds to the usage of a reply it answers from the cache, as it
 # is written in a request that has the reply among its messages. The same words
@@ -14,6 +17,11 @@ class ReplayableSQLiteCache(SQLiteCache):
     reply is then sent back as part of the next request, which the mark makes
     different from the one first sent, so a plain `SQLiteCache` never finds
     it. Here the mark is left out of what a request is kept and looked up by.
+
+    Two threads can send the same request at once (the researcher's
+    searchers, run in parallel, fetching the same page, whose judge is sent
+    the same request): both miss, and the second to keep its reply finds
+    the first's already kept. That is not an error: the first's is kept.
     """
 
     def lookup(self, prompt: str, llm_string: str) -> RETURN_VAL_TYPE | None:
@@ -30,7 +38,7 @@ class ReplayableSQLiteCache(SQLiteCache):
         return super().lookup(unmarked, llm_string)
 
     def update(self, prompt: str, llm_string: str, return_val: RETURN_VAL_TYPE) -> None:
-        """Keep the reply to a request.
+        """Keep the reply to a request, unless another thread has just kept one to it.
 
         Args:
             prompt: The request's messages, as LangChain writes them out.
@@ -38,4 +46,5 @@ class ReplayableSQLiteCache(SQLiteCache):
             return_val: The reply.
         """
         unmarked = prompt.replace(CACHE_HIT_COST, "")
-        super().update(unmarked, llm_string, return_val)
+        with suppress(IntegrityError):
+            super().update(unmarked, llm_string, return_val)

@@ -43,15 +43,20 @@ question; here the formula tree is gone and the agent's answer is the table.
   answer. There are no components, figures
   by year or formulas: the arithmetic is Claude's, and nothing in the code
   checks it. Each
-  subagent is a folder under `subagents/` (`step_1_reader/`, `step_2_researcher/`,
+  subagent is a folder under `subagents/` (`step_1_reader/`, `step_2_researcher/researcher/`,
   `step_3_analyst/`, `step_4_writer/`) with its own `instructions.md`; `subagents/README.md`
-  says how they were built. None can hand work
-  on: `build_graph.py` turns off the general-purpose subagent a deep agent
-  would otherwise have, and with it the `task` tool. No subagent is given middleware here: each has the file
+  says how they were built. `build_graph.py` turns off the general-purpose
+  subagent a deep agent would otherwise have, so only the researcher can
+  hand work on: it hands its web searches to a subagent of its own, the
+  searcher (`subagents/searcher/`: `searcher_sub_agent`, a
+  declarative `SubAgent` of `deepagents`, on a model of its own (`searcher_model_name`), with its own
+  `instructions.md`), through the `task` tool, one question a call, and is
+  sent its answer, a `Research`, as JSON. The searcher cannot hand work on. No subagent is given middleware here: each has the file
   tools `deepagents` gives by default and no limit on its requests.
 
   `predict_cost_estimate` is given the bill (its number and title), its version, its text and the id of
-  the Claude model its subagents use (`model_name`). It runs
+  the Claude model its subagents use (`model_name`) and the id of the one the searcher uses
+  (`searcher_model_name`: the same, or a cheaper one). It runs
   the graph once (`invoke`, so nothing is streamed
   and no step is logged: a run's fetches are in its LangSmith
   trace) and returns the writer's answer, the `AtAGlanceTable`, as the
@@ -70,9 +75,10 @@ question; here the formula tree is gone and the agent's answer is the table.
   Only `build_graph.py` and `predict_cost_estimate.py` are at the top of `agent/`: the rest
   is in folders.
   The reader's only web tool is the fetch tool the caller passes to
-  `predict_cost_estimate`. The researcher has it too, and the API's web
-  search (`web_search`, which Anthropic's servers run), whose definition the
-  caller also passes (`search_tool`). The analyst and the writer have no way to the web.
+  `predict_cost_estimate`. The researcher has it too, and so does the
+  searcher, with the API's web search (`web_search`, which Anthropic's
+  servers run), whose definition the caller also passes (`search_tool`):
+  the researcher does not search itself. The analyst and the writer have no way to the web.
   The subagents use the API's prompt caching
   (`AnthropicPromptCachingMiddleware`, which `deepagents` adds), so a request reads what the one before it sent (tools, system
   prompt, earlier turns) at a fraction of the input price.
@@ -155,10 +161,11 @@ question; here the formula tree is gone and the agent's answer is the table.
   built or installed. It runs over the LangSmith dataset `build_dataset/` builds: an example's inputs are the
   `bill`, its `version`, the `bill_url` and the bill's text, and its outputs an `Expected` (CBO's estimate, a `Reference`, and
   the headline figure the evaluator scores the agent against, `CBO_estimate`). `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
-  on the model the experiment was started with (`--model`, which `run_experiment` binds
-  to it with `partial`, names the experiment after, following the git branch checked out, and records in its metadata),
+  on the models the experiment was started with (`--model`, and `--searcher-model` for the searcher, by default the same,
+  which `run_experiment` binds to it with `partial`, names the experiment after, following the git branch checked out,
+  as `<branch>-<model>-searcher-<searcher model>`, and records in its metadata),
   given the example's bill, version and bill text, with the pages that publish CBO's estimates blocked for
-  the subagents (`run_model/blocked.py`), in the researcher's web search too (its `blocked_domains`). They fetch with the
+  the subagents (`run_model/blocked.py`), in the searcher's web search too (its `blocked_domains`). They fetch with the
   eval's own `leak_resistant_web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
   request from this machine (`requests`, through a `requests-cache` session that keeps every page
   in `leak-resistant-web-fetch-pages.sqlite` in the machine's temporary folder and never asks for it again, until the file is deleted), turns the page or PDF into
@@ -166,7 +173,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   withholds any other page that Claude Haiku (the judge `run_model` makes and passes it) finds to report CBO's estimate
   of the bill (`page_leak`, one call per page fetched): an article that
   quotes it, say. A page refused either way is listed in the run's `pages`,
-  with the kind `blocked` or `withheld`, beside the ones read (`fetched`). What the researcher's
+  with the kind `blocked` or `withheld`, beside the ones read (`fetched`). What the searcher's
   web search returned is not in `pages`, and no judge reads it: only the blocked sites are kept out of it. Its output (`Answer`) is the table as markdown, for reading in
   LangSmith (`AtAGlanceTable.markdown`), the
   `AtAGlanceTable` (with its `deficit`) and the pages the subagents asked
@@ -225,7 +232,8 @@ uv run pytest
 # (the first n as LangSmith lists them), --repetitions <n> repeats each
 # (a repetition is the first run's replies again, from the response cache),
 # --model <id> has the agent use that Claude model (default: MODEL, in
-# llm/model.py); the judge's model stays MODEL
+# llm/model.py), --searcher-model <id> has the researcher's searcher use that
+# one (default: --model's); the judge's model stays MODEL
 uv run --env-file .env python -m evaluate
 
 # add cases to the eval's LangSmith dataset from CBO's newest cost estimates:

@@ -7,7 +7,7 @@ numbered in the order the graph runs them.
 | Folder | Step in CBO's paper | Name (node and subagent) | Sent | Web | Answer |
 |---|---|---|---|---|---|
 | `step_1_reader/` | Understand the Legislative Language | `reader` | the bill and version | `leak_resistant_web_fetch` | `Legislation` |
-| `step_2_researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `leak_resistant_web_fetch`, `web_search` | `Research` |
+| `step_2_researcher/researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `leak_resistant_web_fetch`; `web_search` through the `searcher` | `Research` |
 | `step_3_analyst/` | Analyze and Quantify Effects | `analyst` | the bill and version, the legislation, the research | none | `Effects` |
 | `step_4_writer/` | Communicate Results | `writer` | the bill and version, the legislation, the effects | none | `AtAGlanceTable` |
 
@@ -36,7 +36,7 @@ rule of the estimator's prompt was dropped; each went to one step.
 **What the paper has that these do not.** An analyst asks people: agency
 staff, the bill's sponsors, outside experts. These subagents can only read
 what has been published: the reader only pages whose address it can work
-out, the researcher also what a web search finds.
+out, the researcher also what its searcher's web searches find.
 The paper's step three also covers mandates on state, local and tribal
 governments and the private sector, which At a Glance does not show, so
 they are left out. Step four here writes the table and its basis, not a
@@ -78,11 +78,18 @@ starts with that one file: what another wrote to its own files does not
 reach it.
 
 **The tools.** Steps one and two are given the caller's `leak_resistant_web_fetch` tool,
-step one's only way to the web. Step two is also given the caller's
-`web_search`, the API's web search, which Anthropic's servers run: it
-searches to find a page, then fetches it. Steps three and four are given no tools but the
+step one's only way to the web. Step two does not search itself: it hands
+each search to a subagent of its own, the searcher
+(`searcher/`), with the `task` tool `deepagents` gives a
+deep agent that has subagents. It sends the searcher one question a call,
+several at once when they do not turn on one another. The searcher is given
+the fetch tool and the caller's `web_search`, the API's web search, which
+Anthropic's servers run: it searches to find a page, then fetches it, and
+answers in step two's own form, a `Research`, which step two is sent as
+JSON. So the search results, which are long, stay out of step two's
+conversation. Steps three and four are given no tools but the
 file tools, so the analyst works only from the bill's text and what the
-first two found. Step two is told to report only what it read on a page it
+first two found. The searcher is told to report only what it read on a page it
 fetched, not what a search result says; where that falls short, step three uses its own judgment and says
 so in its `method`.
 
@@ -91,11 +98,15 @@ name, the system prompt (the `instructions.md` beside it), its tools and
 the response format. Each is built by a function of the chat model
 (`reader_sub_agent`, `researcher_sub_agent`, `analyst_sub_agent`,
 `writer_sub_agent`); the first two take the fetch tool as well, and the
-researcher's the search tool.
-`../build_graph.py` builds all four on one model and gives each to a node.
-None is given middleware: each has what `deepagents` adds by default. None
-can hand work on: `../build_graph.py` turns off the general-purpose
-subagent a deep agent would otherwise have, and with it the `task` tool.
+researcher's the search tool, which it passes on to the searcher
+(`searcher_sub_agent`, a declarative `SubAgent` of `deepagents`).
+`../build_graph.py` builds all four on one model and gives each to a node;
+the researcher's searcher it builds on the model the caller names for it,
+which may be a cheaper one.
+None is given middleware: each has what `deepagents` adds by default.
+`../build_graph.py` turns off the general-purpose subagent a deep agent
+would otherwise have, so only the researcher can hand work on, and only to
+the searcher, which cannot hand it on again.
 
 ## What is not checked
 

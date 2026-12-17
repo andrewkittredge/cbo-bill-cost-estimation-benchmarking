@@ -10,7 +10,8 @@ This project replicates that CBO's process with LLM agents and judges the qualit
 The agent is composed of four sub-agents, replicating the the [CBO's process](https://www.cbo.gov/publication/53519).
 
 1. **Reader**: reads the bill's text and lists its provisions.
-2. **Researcher**: searches the web for the facts needed to cost them.
+2. **Researcher**: gathers the facts needed to cost them, handing each web
+   search to a sub-agent of its own, the searcher.
 3. **Analyst**: works out the dollar effect of each provision.
 4. **Writer**: adds the effects up into the table.
 
@@ -38,7 +39,7 @@ that checks each page before the agent sees it:
 
 Each run records the pages it asked for as `fetched`, `blocked` or `withheld`.
 
-Two gaps remain. The researcher's web search does not go through this tool: the
+Two gaps remain. The searcher's web search does not go through this tool: the
 same sites are blocked there, but no judge reads the results. And the judge is a
 model, so it can miss a page that leaks.
 

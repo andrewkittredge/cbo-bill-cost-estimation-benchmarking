@@ -1,6 +1,6 @@
 import json
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 from langchain.agents.structured_output import StructuredOutputValidationError
@@ -57,6 +57,9 @@ EFFECTS: dict[str, Any] = {"effects": [EFFECT]}
 # The id of the model the subagents are asked to use.
 MODEL_NAME = "claude-sample-1"
 
+# The id of the model the researcher's searcher is asked to use.
+SEARCHER_MODEL_NAME = "claude-sample-searcher-1"
+
 
 def reply(fields: dict[str, Any]) -> AIMessageChunk:
     """A reply of one text block, the fields as JSON."""
@@ -86,6 +89,14 @@ def reading(path: str, call_id: str) -> AIMessageChunk:
     return AIMessageChunk(content=[block], tool_calls=[call])
 
 
+def asking(question: str, call_id: str) -> AIMessageChunk:
+    """A reply that hands this question to the searcher."""
+    args = {"description": question, "subagent_type": "searcher"}
+    block = {"type": "tool_use", "name": "task", "id": call_id, "input": args, "index": 0}
+    call = {"name": "task", "args": args, "id": call_id}
+    return AIMessageChunk(content=[block], tool_calls=[call])
+
+
 def read(url: str) -> str:
     """Stands in for the fetch: the page is its own address."""
     return url
@@ -97,23 +108,25 @@ def sent(name: str, answer: BaseModel) -> str:
     return f"<{name}>\n{written}\n</{name}>"
 
 
-def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel) -> AtAGlanceTable:
-    """Have the graph's subagents, on the model, predict the table.
+def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel, searcher: FakeChatModel) -> AtAGlanceTable:
+    """Have the graph's subagents, on the model, and the researcher's searcher, on its own, predict the table.
 
-    The fake stands in for `chat_model`, which must be asked for `MODEL_NAME`.
+    The fakes stand in for `chat_model`, which must be asked for `MODEL_NAME`
+    and `SEARCHER_MODEL_NAME`.
     """
-    shared = Mock(return_value=model)
+    models = {MODEL_NAME: model, SEARCHER_MODEL_NAME: searcher}
+    shared = Mock(side_effect=models.__getitem__)
     monkeypatch.setattr(graph_module, "chat_model", shared)
     fetch = StructuredTool.from_function(read, name="leak_resistant_web_fetch", description="Fetch a page.")
-    glance = predict_cost_estimate(BILL, VERSION, BILL_TEXT, MODEL_NAME, fetch, SEARCH)
-    shared.assert_called_once_with(MODEL_NAME)
+    glance = predict_cost_estimate(BILL, VERSION, BILL_TEXT, MODEL_NAME, SEARCHER_MODEL_NAME, fetch, SEARCH)
+    shared.assert_has_calls([call(MODEL_NAME), call(SEARCHER_MODEL_NAME)], any_order=True)
     return glance
 
 
 def test_the_table_is_the_writer_s_answer(monkeypatch: pytest.MonkeyPatch):
     """Each step's subagent is run once, and the table is the last one's answer."""
     model = FakeChatModel(responses=answers(), requests=[])
-    glance = predicted_by(monkeypatch, model)
+    glance = predicted_by(monkeypatch, model, model)
     assert glance == sample_glance()
     assert len(model.requests) == 4
 
@@ -121,7 +134,7 @@ def test_the_table_is_the_writer_s_answer(monkeypatch: pytest.MonkeyPatch):
 def test_each_step_is_sent_the_bill_its_version_and_the_answers_it_needs(monkeypatch: pytest.MonkeyPatch):
     """An answer goes on as the JSON of what its subagent answered, not as a model's copy."""
     model = FakeChatModel(responses=answers(), requests=[])
-    predicted_by(monkeypatch, model)
+    predicted_by(monkeypatch, model, model)
     answered = Legislation.model_validate(LEGISLATION)
     legislation = sent("legislation", answered)
     found = Research.model_validate(RESEARCH)
@@ -142,7 +155,7 @@ def test_the_reader_reads_the_bill_s_text_from_its_file(monkeypatch: pytest.Monk
     """The text the caller gave is what the reader's `read_file` returns."""
     replies = [reading("/bill.md", "call_1"), *answers()]
     model = FakeChatModel(responses=replies, requests=[])
-    predicted_by(monkeypatch, model)
+    predicted_by(monkeypatch, model, model)
     after_reading = model.requests[1]
     assert BILL_TEXT in after_reading[-1].content
 
@@ -152,16 +165,32 @@ def test_a_later_step_has_the_bill_s_text_too(monkeypatch: pytest.MonkeyPatch):
     legislation, research, effects, table = answers()
     replies = [legislation, research, reading("/bill.md", "call_1"), effects, table]
     model = FakeChatModel(responses=replies, requests=[])
-    predicted_by(monkeypatch, model)
+    predicted_by(monkeypatch, model, model)
     after_reading = model.requests[3]
     assert BILL_TEXT in after_reading[-1].content
+
+
+def test_the_researcher_hands_a_search_to_the_searcher(monkeypatch: pytest.MonkeyPatch):
+    """The searcher, on its own model, is sent the researcher's question, and the researcher its answer as JSON."""
+    question = "Find the program's appropriation for 2026."
+    legislation, research, effects, table = answers()
+    replies = [legislation, asking(question, "call_1"), research, effects, table]
+    model = FakeChatModel(responses=replies, requests=[])
+    found = reply(RESEARCH)
+    searcher = FakeChatModel(responses=[found], requests=[])
+    predicted_by(monkeypatch, model, searcher)
+    [searching] = searcher.requests
+    assert [message.content for message in searching[1:]] == [question]
+    answered = Research.model_validate(RESEARCH)
+    after_searching = model.requests[2]
+    assert after_searching[-1].content == answered.model_dump_json()
 
 
 def test_a_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):
     """A request Claude declined stops the run: the steps after it are not run."""
     model = FakeChatModel(responses=[refusal()], requests=[])
     with pytest.raises(ModelRefusalError):
-        predicted_by(monkeypatch, model)
+        predicted_by(monkeypatch, model, model)
     assert len(model.requests) == 1
 
 
@@ -171,5 +200,5 @@ def test_an_answer_not_in_its_form_stops_the_run(monkeypatch: pytest.MonkeyPatch
     replies = [reply(LEGISLATION), reply(incomplete)]
     model = FakeChatModel(responses=replies, requests=[])
     with pytest.raises(StructuredOutputValidationError):
-        predicted_by(monkeypatch, model)
+        predicted_by(monkeypatch, model, model)
     assert len(model.requests) == 2

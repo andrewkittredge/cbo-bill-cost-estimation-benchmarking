@@ -17,6 +17,7 @@ def predict_cost_estimate(
     version: str,
     bill_text: str,
     model_name: str,
+    searcher_model_name: str,
     fetch_tool: BaseTool,
     search_tool: dict[str, Any],
 ) -> AtAGlanceTable:
@@ -37,11 +38,16 @@ def predict_cost_estimate(
         bill_text: The text of the bill, in that version.
         model_name: The id of the Claude model the subagents use:
             "claude-opus-5-5", say.
+        searcher_model_name: The id of the Claude model the searcher, which
+            the subagent that researches the bill hands its web searches
+            to, uses: the same as model_name, or a cheaper one.
         fetch_tool: The tool the subagents that read the bill and research
-            it fetch web pages with (a `FetchPage` as a tool).
-        search_tool: The tool the subagent that researches the bill searches
-            the web with: the definition of the API's web search (its `type`
-            and `name`, and any `blocked_domains`), which Anthropic's servers
+            it, and the searcher, fetch web pages with (a `FetchPage` as a
+            tool).
+        search_tool: The tool the searcher, which the subagent that
+            researches the bill hands its web searches to, searches the web
+            with: the definition of the API's web search (its `type` and
+            `name`, and any `blocked_domains`), which Anthropic's servers
             run.
 
     Returns:
@@ -55,7 +61,7 @@ def predict_cost_estimate(
         anthropic.APIError: If an API call fails.
     """
     log.info("predict_cost_estimate: started: %s", bill)
-    graph = build_graph(model_name, fetch_tool, search_tool)
+    graph = build_graph(model_name, searcher_model_name, fetch_tool, search_tool)
     asked = EstimateState(bill=bill, version=version, bill_text=bill_text)
     result = graph.invoke(asked)  # pyright: ignore[reportUnknownMemberType]
     glance: AtAGlanceTable = result["glance"]
