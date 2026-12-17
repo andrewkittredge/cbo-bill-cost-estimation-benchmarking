@@ -5,6 +5,7 @@ description = "The web fetch tool the agent's subagent reads the web with, which
 requires-python = ">=3.13"
 dependencies = [
     "langchain-core",
+    "langchain-text-splitters>=1.2.0",
     "markitdown[pdf]>=0.1.10",
     "pydantic",
     "requests>=2.34.2",

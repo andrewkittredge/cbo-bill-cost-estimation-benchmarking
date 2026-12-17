@@ -3,6 +3,7 @@ from typing import Any
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from leak_resistant_web_fetch.leak import Leak
 
@@ -38,8 +39,21 @@ The page, from {url}:
 </page>"""
 
 
+# A long page is judged in parts of this many characters. Claude Haiku's price
+# per token is five times higher for a prompt of more than 100,000 tokens. The
+# densest pages (tables of figures) have some 1.7 characters to a token, so a
+# part is at most some 88,000. Each part repeats the end of the one before
+# it, so that a sentence cut in two is whole in one of them.
+PART_CHARS = 150_000
+OVERLAP_CHARS = 10_000
+SPLITTER = RecursiveCharacterTextSplitter(chunk_size=PART_CHARS, chunk_overlap=OVERLAP_CHARS)
+
+
 def page_leak(model: BaseChatModel, bill: str, url: str, text: str) -> Leak:
     """Have Claude say whether a page reports CBO's estimate of a case's bill.
+
+    All of the page is judged: a long one in parts, with a call for each, side
+    by side.
 
     Args:
         model: The chat model that judges the page.
@@ -48,16 +62,23 @@ def page_leak(model: BaseChatModel, bill: str, url: str, text: str) -> Leak:
         text: The page's text.
 
     Returns:
-        The verdict, with its reason.
+        The verdict, with its reason: of a page judged in parts, that of the
+        first part that reports the estimate or, if none does, of the first.
 
     Raises:
-        anthropic.APIError: If the Claude call fails.
+        anthropic.APIError: If a Claude call fails.
         langchain_core.exceptions.OutputParserException: If Claude's answer
             is not a verdict.
     """
     judge: Runnable[Any, Any] = model.with_structured_output(Leak)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
-    prompt = PROMPT_TEMPLATE.format(bill=bill, url=url, text=text)
     system = SystemMessage(INSTRUCTIONS)
-    asked = HumanMessage(prompt)
-    verdict: Leak = judge.invoke([system, asked])
-    return verdict
+    # The splitter makes no part at all of a page with no text.
+    parts = SPLITTER.split_text(text) or [text]
+    requests: list[Any] = []
+    for part in parts:
+        prompt = PROMPT_TEMPLATE.format(bill=bill, url=url, text=part)
+        asked = HumanMessage(prompt)
+        requests.append([system, asked])
+    verdicts: list[Leak] = judge.batch(requests)
+    leaks = [verdict for verdict in verdicts if verdict.reports_estimate]
+    return leaks[0] if leaks else verdicts[0]

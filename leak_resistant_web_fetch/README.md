@@ -67,11 +67,15 @@ kind `fetched`, `blocked` or `withheld`. A fetch that failed is not listed.
 
 - The judge reads at most the first 1,500,000 characters of a page (some
   600,000 tokens), and Claude is given the same text, so nothing reaches
-  Claude unjudged. The judge, and an agent that is to read such a page in one
-  go, need a context window of a million tokens.
+  Claude unjudged. An agent that is to read such a page in one go needs a
+  context window of a million tokens.
+- The judge reads a page of more than 150,000 characters in parts, one call
+  each, because Claude Haiku's price per token is five times higher for a
+  prompt of more than 100,000 tokens. One part that reports the estimate
+  withholds the page. It judges each part without seeing the others.
 - The judge is a model: it can pass a page that leaks, or withhold one that
   does not.
-- There is one judge call per page fetched.
+- There is one judge call per page fetched, or per part of a long one.
 
 ## What it depends on
 

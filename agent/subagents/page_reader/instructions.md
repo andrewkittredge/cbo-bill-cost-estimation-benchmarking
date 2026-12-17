@@ -12,6 +12,11 @@ the searcher needs to judge it.
   (an appropriation may be "budget authority", "enacted" or "discretionary
   resources"; staff may be "FTE"), and the figure may be in a table far from
   the words that explain it.
+- A long page comes to you as one part of several, under a line that says
+  which: "Part 2 of 5 of the page". Others read the rest. Answer from your
+  part alone, and say in covers which part it is and what that part covers.
+  Where a table or section began in an earlier part, so that you cannot see
+  its headings, say so in the context and do not guess them.
 - Copy each passage word for word, with every figure as printed. Work nothing
   out, round nothing and add nothing you know from elsewhere. A passage holds
   the page's own words and nothing else: what you have to say about it goes

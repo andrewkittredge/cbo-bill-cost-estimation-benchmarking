@@ -68,8 +68,9 @@ PAGE_ANSWER: dict[str, Any] = {
 }
 
 # A page longer than `deepagents` puts in a conversation by default (some
-# 80,000 characters): it writes such a tool's answer to a file.
-LONG_PAGE = "A line of the budget.\n" * 10_000
+# 80,000 characters), which writes such a tool's answer to a file, and short
+# enough for the page reader to read whole.
+LONG_PAGE = "A line of the budget.\n" * 5_000
 
 # The id of the model the subagents are asked to use.
 MODEL_NAME = "claude-sample-1"

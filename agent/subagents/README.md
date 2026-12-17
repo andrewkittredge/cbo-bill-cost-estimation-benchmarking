@@ -100,7 +100,16 @@ would have only the row. The searcher judges whether a value is the one asked
 for, with the passage to check it by. The page reader reads the page, and
 does not search it for words, because a document may call what is asked for by another name. `deepagents` puts a
 tool's answer of more than some 80,000 characters in a file, for a subagent
-to search and read in parts; that is turned off for the page reader. Until
+to search and read in parts; that is turned off for the page reader.
+
+A page of more than 150,000 characters is read in parts (`ReadInParts`, in
+`page_reader/read_in_parts.py`), because Claude Haiku's price per token is
+five times higher for a prompt of more than 100,000 tokens. Each part goes in
+a request of its own, side by side, with the question and none of the other
+parts, and repeats the last 10,000 characters of the part before it, so a
+table cut in two usually keeps its headings. The answers are joined in code:
+every passage is kept, in the order of the page. A part Claude declines to
+read is left out, and `covers` says so. Until
 December 2026 the searcher fetched pages itself and was given the first
 200,000 characters of each: of the 43 pages the searchers of one run read,
 12 were cut off. Agencies' budget justifications run to several times that.
@@ -123,7 +132,8 @@ its own, has to be a deep agent already built, a `CompiledSubAgent`.
 `../build_graph.py` builds all four on one model and gives each to a node;
 the researcher's searcher and its page reader it builds on the model the
 caller names for them, which may be a cheaper one.
-Only the page reader is given middleware, to have pages whole: the others
+Only the page reader is given middleware, to have all of a page, a long one
+in parts: the others
 have what `deepagents` adds by default.
 `../build_graph.py` turns off the general-purpose subagent a deep agent
 would otherwise have, so only the researcher can hand work on, and only to

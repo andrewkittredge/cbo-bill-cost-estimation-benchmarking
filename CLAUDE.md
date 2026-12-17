@@ -56,7 +56,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   model), one page and one question a call, and is sent its answer, a `PageAnswer`, as JSON: what the page covers,
   the `Passage`s that bear on the question, word for word with their context and the values it took from them (it sees the table, the searcher does not), and links worth following. The page
   reader reads all of the page, which `deepagents` would otherwise put in a file for it to search
-  (its `FilesystemMiddleware`, the only middleware given here, turns that off), and cannot hand work on. Each other subagent has the file
+  (its `FilesystemMiddleware`, given here, turns that off), and cannot hand work on. A page of more than 150,000 characters it
+  reads in parts (`ReadInParts`, the other middleware, beside it): one request a part, side by side, each at most some 88,000 tokens, because Claude
+  Haiku's price per token is five times higher for a prompt of more than 100,000; the answers are joined in code, without those of parts Claude declined to read. Each other subagent has the file
   tools `deepagents` gives by default. None has a limit on its requests.
 
   `predict_cost_estimate` is given the bill (its number and title), its version, its text and the id of
@@ -116,7 +118,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   repo root, not built or installed. Nothing in `agent/` imports it, and it
   imports nothing of `agent/`: the chat model of its page judge is passed in
   (`FetchPage`'s `judge`), so the caller chooses the model and its sign-in.
-  `FetchPage` fetches a page from this machine, up to 1,500,000 characters of it (`MAX_CHARS`), all of which the judge reads, and the caller makes it into
+  `FetchPage` fetches a page from this machine, up to 1,500,000 characters of it (`MAX_CHARS`), all of which the judge reads (a long page in parts, one call each, for the same reason), and the caller makes it into
   a tool (`StructuredTool.from_function`, with the `TOOL_NAME`,
   `TOOL_DESCRIPTION` and, in `fetch_args.py`, the `FetchArgs` beside it). Also here: `may_fetch`, its
   page judge (`page_leak`), the judge's `Leak`, and `Page`,
@@ -176,7 +178,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   in `leak-resistant-web-fetch-pages.sqlite` in the machine's temporary folder and never asks for it again, until the file is deleted), turns the page or PDF into
   Markdown (`markitdown`), refuses the blocked sites (`may_fetch`) and
   withholds any other page that Claude Haiku (the judge `run_model` makes and passes it) finds to report CBO's estimate
-  of the bill (`page_leak`, one call per page fetched): an article that
+  of the bill (`page_leak`, one call per page fetched, or per part of a long one): an article that
   quotes it, say. A page refused either way is listed in the run's `pages`,
   with the kind `blocked` or `withheld`, beside the ones read (`fetched`). What the searcher's
   web search returned is not in `pages`, and no judge reads it: only the blocked sites are kept out of it. Its output (`Answer`) is the table as markdown, for reading in
