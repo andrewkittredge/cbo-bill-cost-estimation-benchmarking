@@ -45,10 +45,13 @@ The researcher and the analyst read the parts of `/bill.md` that a
 provision's account leaves unclear. The reader's only
 way to the web is the `leak_resistant_web_fetch` tool the caller passes in. The researcher
 has it too, and hands its web searches to a subagent of its own, the
-**searcher**, with its `task` tool: the searcher has the fetch tool and the
+**searcher**, with its `task` tool: the searcher has the
 `web_search` tool the caller passes in (the API's web search), and answers
-each question in the researcher's form, a `Research`. The analyst and the
-writer have no way to the web. No other subagent can hand work on.
+each question in the researcher's form, a `Research`. It hands each page it
+wants read to a subagent of its own, the **page reader**, which fetches the
+page, reads all of it and answers with the passages that bear on the
+question, a `PageAnswer`. The analyst and the writer have no way to the web.
+No other subagent can hand work on.
 
 An answer reaches a later step as the JSON of what its subagent answered,
 written out in code, so nothing can change on the way. The deficit row is
@@ -85,16 +88,17 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 |---|---|
 | `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, fetch_tool, search_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
 | `build_graph.py` | `build_graph(model_name, searcher_model_name, fetch_tool, search_tool)`, which builds the graph: the four subagents, and which answers each is sent |
-| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt, and `searcher/`, the researcher's own subagent; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
-| `models/` | The answer forms (`Legislation`, `Research`, `Effects`, `AtAGlanceTable` and their parts), the graph's state (`EstimateState`) and the table's markdown template |
+| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt, `searcher/`, the researcher's own subagent, and `page_reader/`, the searcher's; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
+| `models/` | The answer forms (`Legislation`, `Research`, `PageAnswer`, `Effects`, `AtAGlanceTable` and their parts), the graph's state (`EstimateState`) and the table's markdown template |
 
 ## Worth knowing
 
 - **Model.** The subagents all use the Claude model the caller names
   (`model_name`): `chat_model(model_name)`, from the repo's `llm/` package,
-  which also signs in. The searcher uses the one named by
-  `searcher_model_name`, which may be the same or a cheaper one: it makes
-  most of a run's requests.
+  which also signs in. The searcher and the page reader use the one named by
+  `searcher_model_name`, which may be the same or a cheaper one: they make
+  most of a run's requests. The page reader is given pages of up to some
+  600,000 tokens, so that model needs a context window of a million.
 - **Response cache.** Importing `build_graph.py` makes
   `formula-harness-responses.db`, in the machine's temporary folder,
   LangChain's global cache: a request the same as an earlier one is answered
@@ -109,8 +113,8 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 - **Traces.** With `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` set, a run is
   one LangSmith trace named `predict_cost_estimate`, with a run for each
   node (`reader`, `researcher`, `analyst`, `writer`) and its subagent's run
-  under it, and a `searcher` run under the researcher's for each search it
-  handed on. Nothing is streamed or logged step by step, so the trace is
+  under it, a `searcher` run under the researcher's for each search it
+  handed on, and a `page_reader` run under the searcher's for each page. Nothing is streamed or logged step by step, so the trace is
   where a run's fetches are.
 - **Dependencies.** Listed in `pyproject.toml` here (the project
   `formula-harness-agent`), a member of the repo's uv workspace. To add one:

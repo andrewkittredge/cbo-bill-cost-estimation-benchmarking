@@ -7,7 +7,7 @@ numbered in the order the graph runs them.
 | Folder | Step in CBO's paper | Name (node and subagent) | Sent | Web | Answer |
 |---|---|---|---|---|---|
 | `step_1_reader/` | Understand the Legislative Language | `reader` | the bill and version | `leak_resistant_web_fetch` | `Legislation` |
-| `step_2_researcher/researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `leak_resistant_web_fetch`; `web_search` through the `searcher` | `Research` |
+| `step_2_researcher/researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `leak_resistant_web_fetch`; `web_search` through the `searcher`, which reads pages through the `page_reader` | `Research` |
 | `step_3_analyst/` | Analyze and Quantify Effects | `analyst` | the bill and version, the legislation, the research | none | `Effects` |
 | `step_4_writer/` | Communicate Results | `writer` | the bill and version, the legislation, the effects | none | `AtAGlanceTable` |
 
@@ -83,14 +83,29 @@ each search to a subagent of its own, the searcher
 (`searcher/`), with the `task` tool `deepagents` gives a
 deep agent that has subagents. It sends the searcher one question a call,
 several at once when they do not turn on one another. The searcher is given
-the fetch tool and the caller's `web_search`, the API's web search, which
-Anthropic's servers run: it searches to find a page, then fetches it, and
-answers in step two's own form, a `Research`, which step two is sent as
-JSON. So the search results, which are long, stay out of step two's
-conversation. Steps three and four are given no tools but the
+the caller's `web_search`, the API's web search, which Anthropic's servers
+run: it searches to find a page, then hands the page to a subagent of its
+own, the page reader (`page_reader/`), and answers in step two's own form, a
+`Research`, which step two is sent as JSON. So the search results, which are
+long, stay out of step two's conversation, and the pages, which are longer,
+out of the searcher's.
+
+The page reader is sent one page's address and one question. It has the
+fetch tool, reads all of the page and answers in a form of its own, a
+`PageAnswer`: what the page covers, the passages that bear on the question,
+word for word, each with the context it takes to judge it, and links worth
+following. It reads the page, and does not search it for words, because a
+document may call what is asked for by another name. `deepagents` puts a
+tool's answer of more than some 80,000 characters in a file, for a subagent
+to search and read in parts; that is turned off for the page reader. Until
+December 2026 the searcher fetched pages itself and was given the first
+200,000 characters of each: of the 43 pages the searchers of one run read,
+12 were cut off. Agencies' budget justifications run to several times that.
+
+Steps three and four are given no tools but the
 file tools, so the analyst works only from the bill's text and what the
-first two found. The searcher is told to report only what it read on a page it
-fetched, not what a search result says; where that falls short, step three uses its own judgment and says
+first two found. The searcher is told to report only what is in a passage the
+page reader gave it, not what a search result says; where that falls short, step three uses its own judgment and says
 so in its `method`.
 
 **The code.** Each is a deep agent of its own (`create_deep_agent`): a
@@ -99,14 +114,17 @@ the response format. Each is built by a function of the chat model
 (`reader_sub_agent`, `researcher_sub_agent`, `analyst_sub_agent`,
 `writer_sub_agent`); the first two take the fetch tool as well, and the
 researcher's the search tool, which it passes on to the searcher
-(`searcher_sub_agent`, a declarative `SubAgent` of `deepagents`).
+(`searcher_sub_agent`). The page reader (`page_reader_sub_agent`) is a
+declarative `SubAgent` of `deepagents`; the searcher, which has a subagent of
+its own, has to be a deep agent already built, a `CompiledSubAgent`.
 `../build_graph.py` builds all four on one model and gives each to a node;
-the researcher's searcher it builds on the model the caller names for it,
-which may be a cheaper one.
-None is given middleware: each has what `deepagents` adds by default.
+the researcher's searcher and its page reader it builds on the model the
+caller names for them, which may be a cheaper one.
+Only the page reader is given middleware, to have pages whole: the others
+have what `deepagents` adds by default.
 `../build_graph.py` turns off the general-purpose subagent a deep agent
 would otherwise have, so only the researcher can hand work on, and only to
-the searcher, which cannot hand it on again.
+the searcher, which can hand it on only to the page reader.
 
 ## What is not checked
 

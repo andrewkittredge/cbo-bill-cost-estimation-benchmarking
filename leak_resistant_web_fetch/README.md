@@ -4,9 +4,10 @@ A web fetch tool for an agent that must not be shown the answer it is asked
 to work out. The CBO eval gives it to the agent's subagents as their way to read
 the web, so they cannot read the Congressional Budget Office's
 own estimate of the bill it is estimating. (The searcher, which the
-researcher hands its web searches to, also has the API's web search, which
+researcher hands its web searches to, has the API's web search, which
 this tool does not cover: the eval blocks the same sites in it, and no
-judge reads its results.)
+judge reads its results. It has the pages it finds read by a subagent that
+has this tool.)
 
 `FetchPage` fetches a page from this machine and returns its text as
 Markdown, unless the page would give the answer away:
@@ -63,8 +64,10 @@ kind `fetched`, `blocked` or `withheld`. A fetch that failed is not listed.
 
 ## Limits
 
-- The judge reads at most the first 200,000 characters of a page, and Claude
-  is given the same text, so nothing reaches Claude unjudged.
+- The judge reads at most the first 1,500,000 characters of a page (some
+  600,000 tokens), and Claude is given the same text, so nothing reaches
+  Claude unjudged. The judge, and an agent that is to read such a page in one
+  go, need a context window of a million tokens.
 - The judge is a model: it can pass a page that leaks, or withhold one that
   does not.
 - There is one judge call per page fetched.

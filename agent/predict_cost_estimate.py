@@ -38,12 +38,13 @@ def predict_cost_estimate(
         bill_text: The text of the bill, in that version.
         model_name: The id of the Claude model the subagents use:
             "claude-opus-5-5", say.
-        searcher_model_name: The id of the Claude model the searcher, which
-            the subagent that researches the bill hands its web searches
-            to, uses: the same as model_name, or a cheaper one.
+        searcher_model_name: The id of the Claude model used by the searcher,
+            which the subagent that researches the bill hands its web
+            searches to, and by the page reader, which the searcher hands
+            each page to: the same as model_name, or a cheaper one.
         fetch_tool: The tool the subagents that read the bill and research
-            it, and the searcher, fetch web pages with (a `FetchPage` as a
-            tool).
+            it, and the page reader, fetch web pages with (a `FetchPage` as
+            a tool).
         search_tool: The tool the searcher, which the subagent that
             researches the bill hands its web searches to, searches the web
             with: the definition of the API's web search (its `type` and

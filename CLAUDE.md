@@ -48,11 +48,16 @@ question; here the formula tree is gone and the agent's answer is the table.
   says how they were built. `build_graph.py` turns off the general-purpose
   subagent a deep agent would otherwise have, so only the researcher can
   hand work on: it hands its web searches to a subagent of its own, the
-  searcher (`subagents/searcher/`: `searcher_sub_agent`, a
-  declarative `SubAgent` of `deepagents`, on a model of its own (`searcher_model_name`), with its own
+  searcher (`subagents/searcher/`: `searcher_sub_agent`, a deep agent passed on as a
+  `CompiledSubAgent` of `deepagents`, on a model of its own (`searcher_model_name`), with its own
   `instructions.md`), through the `task` tool, one question a call, and is
-  sent its answer, a `Research`, as JSON. The searcher cannot hand work on. No subagent is given middleware here: each has the file
-  tools `deepagents` gives by default and no limit on its requests.
+  sent its answer, a `Research`, as JSON. The searcher fetches no page itself: it hands each to a subagent of its own,
+  the page reader (`subagents/page_reader/`: `page_reader_sub_agent`, a declarative `SubAgent`, on the searcher's
+  model), one page and one question a call, and is sent its answer, a `PageAnswer`, as JSON: what the page covers,
+  the `Passage`s that bear on the question, word for word with their context, and links worth following. The page
+  reader reads all of the page, which `deepagents` would otherwise put in a file for it to search
+  (its `FilesystemMiddleware`, the only middleware given here, turns that off), and cannot hand work on. Each other subagent has the file
+  tools `deepagents` gives by default. None has a limit on its requests.
 
   `predict_cost_estimate` is given the bill (its number and title), its version, its text and the id of
   the Claude model its subagents use (`model_name`) and the id of the one the searcher uses
@@ -75,9 +80,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   Only `build_graph.py` and `predict_cost_estimate.py` are at the top of `agent/`: the rest
   is in folders.
   The reader's only web tool is the fetch tool the caller passes to
-  `predict_cost_estimate`. The researcher has it too, and so does the
-  searcher, with the API's web search (`web_search`, which Anthropic's
-  servers run), whose definition the caller also passes (`search_tool`):
+  `predict_cost_estimate`. The researcher has it too, and so does the page
+  reader. The searcher has the API's web search (`web_search`, which Anthropic's
+  servers run), whose definition the caller also passes (`search_tool`), and reads pages only through the page reader:
   the researcher does not search itself. The analyst and the writer have no way to the web.
   The subagents use the API's prompt caching
   (`AnthropicPromptCachingMiddleware`, which `deepagents` adds), so a request reads what the one before it sent (tools, system
@@ -111,7 +116,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   repo root, not built or installed. Nothing in `agent/` imports it, and it
   imports nothing of `agent/`: the chat model of its page judge is passed in
   (`FetchPage`'s `judge`), so the caller chooses the model and its sign-in.
-  `FetchPage` fetches a page from this machine, and the caller makes it into
+  `FetchPage` fetches a page from this machine, up to 1,500,000 characters of it (`MAX_CHARS`), all of which the judge reads, and the caller makes it into
   a tool (`StructuredTool.from_function`, with the `TOOL_NAME`,
   `TOOL_DESCRIPTION` and `TOOL_ARGS` beside it). Also here: `may_fetch`, its
   page judge (`page_leak`), the judge's `Leak`, and `Page`,

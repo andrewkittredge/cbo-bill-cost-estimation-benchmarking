@@ -1,12 +1,17 @@
 from pathlib import Path
 from typing import Any
 
-from deepagents import SubAgent
+from deepagents import (
+    CompiledSubAgent,
+    create_deep_agent,  # pyright: ignore[reportUnknownVariableType]
+)
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
+from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
 from agent.models.research import Research
+from agent.subagents.page_reader.page_reader_sub_agent import page_reader_sub_agent
 
 # The subagent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
@@ -30,28 +35,33 @@ def searcher_sub_agent(
     model: BaseChatModel,
     fetch_tool: BaseTool,
     search_tool: dict[str, Any],
-) -> SubAgent:
+) -> CompiledSubAgent:
     """The subagent the researcher hands its web searches to.
 
+    It does not fetch a page itself: it hands each to its own subagent, the
+    page reader, with its `task` tool. A subagent that has one of its own is
+    a deep agent already built, not a `SubAgent`, which cannot have any.
+
     Args:
-        model: The chat model it runs on.
-        fetch_tool: The tool it reads the pages it finds with (a `FetchPage`
-            as a tool).
+        model: The chat model it and the page reader run on.
+        fetch_tool: The tool the page reader fetches a page with (a
+            `FetchPage` as a tool).
         search_tool: The tool it searches the web with: the definition of
             the API's web search, which Anthropic's servers run.
 
     Returns:
-        The subagent's spec, one of the researcher's `subagents`. A run of it
+        The subagent, one of the researcher's `subagents`. A run of it
         starts on the question the researcher sends with its `task` tool,
         and its answer is a `Research`, which the researcher is sent as JSON.
     """
+    page_reader = page_reader_sub_agent(model, fetch_tool)
     form = ProviderStrategy(Research)
-    subagent: SubAgent = {
-        "name": NAME,
-        "description": DESCRIPTION,
-        "system_prompt": INSTRUCTIONS,
-        "model": model,
-        "tools": [fetch_tool, search_tool],
-        "response_format": form,
-    }
-    return subagent
+    agent: CompiledStateGraph[Any, Any, Any, Any] = create_deep_agent(
+        model=model,
+        tools=[search_tool],
+        system_prompt=INSTRUCTIONS,
+        subagents=[page_reader],
+        response_format=form,
+        name=NAME,
+    )
+    return CompiledSubAgent(name=NAME, description=DESCRIPTION, runnable=agent)

@@ -35,9 +35,11 @@ CACHE_FOLDER = Path(tempfile.gettempdir())
 CACHE_PATH = CACHE_FOLDER / "leak-resistant-web-fetch-pages.sqlite"
 SESSION = CachedSession(CACHE_PATH, expire_after=NEVER_EXPIRE)
 
-# How much of a page Claude gets, in characters (some 50,000 tokens). The
-# judge reads the same text, so nothing reaches Claude unjudged.
-MAX_CHARS = 200_000
+# How much of a page Claude gets, in characters: some 600,000 tokens, which
+# leaves room in a context window of a million, and more than the longest
+# budget documents have (1.4 million characters). The judge reads the same
+# text, so nothing reaches Claude unjudged.
+MAX_CHARS = 1_500_000
 
 # The name, description and arguments of the tool a `FetchPage` is given to
 # Claude as (`StructuredTool.from_function`). The arguments are a JSON schema:

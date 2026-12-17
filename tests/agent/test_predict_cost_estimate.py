@@ -13,6 +13,7 @@ from agent import build_graph as graph_module
 from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.effects import Effects
 from agent.models.legislation import Legislation
+from agent.models.page_answer import PageAnswer
 from agent.models.research import Research
 from agent.predict_cost_estimate import predict_cost_estimate
 from tests.fake_chat_model import FakeChatModel
@@ -54,6 +55,17 @@ EFFECT = {
 EFFECTS: dict[str, Any] = {"effects": [EFFECT]}
 
 
+# What the page reader answers the searcher with.
+PAGE_ANSWER: dict[str, Any] = {
+    "covers": "The agency's budget.",
+    "passages": [{"text": "Samples: 90,000", "context": "Enacted, 2026, in thousands of dollars."}],
+    "links": [],
+}
+
+# A page longer than `deepagents` puts in a conversation by default (some
+# 80,000 characters): it writes such a tool's answer to a file.
+LONG_PAGE = "A line of the budget.\n" * 10_000
+
 # The id of the model the subagents are asked to use.
 MODEL_NAME = "claude-sample-1"
 
@@ -89,17 +101,25 @@ def reading(path: str, call_id: str) -> AIMessageChunk:
     return AIMessageChunk(content=[block], tool_calls=[call])
 
 
-def asking(question: str, call_id: str) -> AIMessageChunk:
-    """A reply that hands this question to the searcher."""
-    args = {"description": question, "subagent_type": "searcher"}
+def asking(subagent: str, question: str, call_id: str) -> AIMessageChunk:
+    """A reply that hands this question to a subagent of its own."""
+    args = {"description": question, "subagent_type": subagent}
     block = {"type": "tool_use", "name": "task", "id": call_id, "input": args, "index": 0}
     call = {"name": "task", "args": args, "id": call_id}
     return AIMessageChunk(content=[block], tool_calls=[call])
 
 
+def fetching(url: str, call_id: str) -> AIMessageChunk:
+    """A reply that fetches this page."""
+    args = {"url": url}
+    block = {"type": "tool_use", "name": "leak_resistant_web_fetch", "id": call_id, "input": args, "index": 0}
+    call = {"name": "leak_resistant_web_fetch", "args": args, "id": call_id}
+    return AIMessageChunk(content=[block], tool_calls=[call])
+
+
 def read(url: str) -> str:
-    """Stands in for the fetch: the page is its own address."""
-    return url
+    """Stands in for the fetch: every page is this long one, which ends with its address."""
+    return LONG_PAGE + url
 
 
 def sent(name: str, answer: BaseModel) -> str:
@@ -174,7 +194,7 @@ def test_the_researcher_hands_a_search_to_the_searcher(monkeypatch: pytest.Monke
     """The searcher, on its own model, is sent the researcher's question, and the researcher its answer as JSON."""
     question = "Find the program's appropriation for 2026."
     legislation, research, effects, table = answers()
-    replies = [legislation, asking(question, "call_1"), research, effects, table]
+    replies = [legislation, asking("searcher", question, "call_1"), research, effects, table]
     model = FakeChatModel(responses=replies, requests=[])
     found = reply(RESEARCH)
     searcher = FakeChatModel(responses=[found], requests=[])
@@ -184,6 +204,26 @@ def test_the_researcher_hands_a_search_to_the_searcher(monkeypatch: pytest.Monke
     answered = Research.model_validate(RESEARCH)
     after_searching = model.requests[2]
     assert after_searching[-1].content == answered.model_dump_json()
+
+
+def test_the_searcher_hands_a_page_to_the_page_reader(monkeypatch: pytest.MonkeyPatch):
+    """The page reader is given all of a long page, and the searcher only its answer, as JSON."""
+    url = "https://example.gov/budget"
+    question = f"{url}: the program's appropriation for 2026."
+    legislation, research, effects, table = answers()
+    replies = [legislation, asking("searcher", "Find it.", "call_1"), research, effects, table]
+    model = FakeChatModel(responses=replies, requests=[])
+    handed_on = asking("page_reader", question, "call_2")
+    fetch = fetching(url, "call_3")
+    found = reply(PAGE_ANSWER)
+    searched = reply(RESEARCH)
+    searcher = FakeChatModel(responses=[handed_on, fetch, found, searched], requests=[])
+    predicted_by(monkeypatch, model, searcher)
+    _, started, after_fetching, after_reading = searcher.requests
+    assert [message.content for message in started[1:]] == [question]
+    assert after_fetching[-1].content == LONG_PAGE + url
+    answered = PageAnswer.model_validate(PAGE_ANSWER)
+    assert after_reading[-1].content == answered.model_dump_json()
 
 
 def test_a_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):

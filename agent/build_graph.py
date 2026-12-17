@@ -26,7 +26,8 @@ from llm.chat_model import chat_model
 # A deep agent comes with a general-purpose subagent, which it hands work to
 # through a `task` tool. The subagents of the four steps do not get it: each
 # does its own step. Only the researcher has a `task` tool, to hand its web
-# searches to its own subagent, the searcher.
+# searches to its own subagent, the searcher, and the searcher, to hand each
+# page it wants read to its own, the page reader.
 no_general_purpose = GeneralPurposeSubagentProfile(enabled=False)
 profile = HarnessProfile(general_purpose_subagent=no_general_purpose)
 register_harness_profile("anthropic", profile)
@@ -58,13 +59,14 @@ def build_graph(
     effects; the analyst, sent the legislation and the research, quantifies
     them; the writer, sent the legislation and the effects, writes the
     table. Only the researcher hands work on: its web searches, to its own
-    subagent, the searcher.
+    subagent, the searcher, which hands each page it wants read to its own,
+    the page reader.
 
     Args:
         model_name: The id of the Claude model the four subagents use.
-        searcher_model_name: The id of the Claude model the searcher uses:
-            the same as model_name, or a cheaper one.
-        fetch_tool: The tool the reader, the researcher and the searcher
+        searcher_model_name: The id of the Claude model the searcher and its
+            page reader use: the same as model_name, or a cheaper one.
+        fetch_tool: The tool the reader, the researcher and the page reader
             fetch web pages with (a `FetchPage` as a tool), the reader's and
             the researcher's only way to the web. The analyst and the writer
             have no way to it.

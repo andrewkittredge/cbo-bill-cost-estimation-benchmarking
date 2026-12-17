@@ -33,9 +33,10 @@ def researcher_sub_agent(
 
     Args:
         model: The chat model it runs on.
-        searcher_model: The chat model the searcher runs on.
-        fetch_tool: The tool it and the searcher read web pages with (a
-            `FetchPage` as a tool).
+        searcher_model: The chat model the searcher and its page reader run
+            on.
+        fetch_tool: The tool it and the searcher's page reader fetch web
+            pages with (a `FetchPage` as a tool).
         search_tool: The tool the searcher searches the web with: the
             definition of the API's web search, which Anthropic's servers
             run.

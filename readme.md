@@ -11,7 +11,8 @@ The agent is composed of four sub-agents, replicating the the [CBO's process](ht
 
 1. **Reader**: reads the bill's text and lists its provisions.
 2. **Researcher**: gathers the facts needed to cost them, handing each web
-   search to a sub-agent of its own, the searcher.
+   search to a sub-agent of its own, the searcher, which hands each page it
+   finds to one of its own, the page reader.
 3. **Analyst**: works out the dollar effect of each provision.
 4. **Writer**: adds the effects up into the table.
 

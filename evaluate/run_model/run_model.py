@@ -26,6 +26,10 @@ JUDGE_MODEL = "claude-haiku-5-5"
 # The version of the API's web search the researcher's searcher is given.
 SEARCH_TYPE = "web_search_20260318"
 
+# The most searches one searcher may make: every result stays in its context
+# and is sent again with each of its later requests.
+MAX_SEARCHES = 4
+
 # Writes an answer as the dict LangSmith records.
 ANSWER_ADAPTER = TypeAdapter(Answer)
 
@@ -94,6 +98,7 @@ def run_model(
     search: dict[str, Any] = {
         "type": SEARCH_TYPE,
         "name": "web_search",
+        "max_uses": MAX_SEARCHES,
         "blocked_domains": BLOCKED,
     }
     glance = predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, tool, search)

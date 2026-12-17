@@ -1,0 +1,62 @@
+from pathlib import Path
+from typing import Any
+
+from deepagents import FilesystemMiddleware, SubAgent
+from langchain.agents.middleware import AgentMiddleware
+from langchain.agents.structured_output import ProviderStrategy
+from langchain_core.language_models import BaseChatModel
+from langchain_core.tools import BaseTool
+
+from agent.models.page_answer import PageAnswer
+
+# The subagent's system prompt.
+INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
+INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
+
+# The subagent's name: the searcher names it in a `task` call, and its runs
+# have it in a trace.
+NAME = "page_reader"
+
+# What the searcher's `task` tool says of it, so the searcher knows what to
+# send it.
+DESCRIPTION = """\
+Fetches one web page or document (HTML, PDF), reads all of it, however long, \
+and answers with the passages that bear on your question, word for word, each \
+with the context it needs (its table, unit and year), the links in the page \
+likely to lead to the answer, and what the page covers. No passages means \
+the page does not have it, or could not be read. Send it the page's full URL \
+and one question: the figure or fact, the program and agency it is of, and \
+the years. It knows only what you send it."""
+
+
+def page_reader_sub_agent(model: BaseChatModel, fetch_tool: BaseTool) -> SubAgent:
+    """The subagent the searcher hands each page it wants read to.
+
+    Args:
+        model: The chat model it runs on.
+        fetch_tool: The tool it fetches the page with (a `FetchPage` as a
+            tool).
+
+    Returns:
+        The subagent's spec, one of the searcher's `subagents`. A run of it
+        starts on the URL and the question the searcher sends with its `task`
+        tool, and its answer is a `PageAnswer`, which the searcher is sent as
+        JSON.
+    """
+    # A deep agent is otherwise given a long page as a file, to search and
+    # read in parts. This one is to read all of it, so it is given the page
+    # itself. `read_file` is the fewest file tools the middleware allows.
+    whole_pages: list[AgentMiddleware[Any, None, Any]] = [
+        FilesystemMiddleware(tools=["read_file"], tool_token_limit_before_evict=None),
+    ]
+    form = ProviderStrategy(PageAnswer)
+    subagent: SubAgent = {
+        "name": NAME,
+        "description": DESCRIPTION,
+        "system_prompt": INSTRUCTIONS,
+        "model": model,
+        "tools": [fetch_tool],
+        "middleware": whole_pages,
+        "response_format": form,
+    }
+    return subagent
