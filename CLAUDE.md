@@ -127,9 +127,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   failed. With a page's text goes a `FetchedPage` (the tool message's `artifact`, which Claude does not see): where
   the request ended and the page's title. It knows nothing of bills, blocked sites or judges.
 
-- `leak_resistant_web_fetch/`: a top-level package, the middleware the eval puts around that tool, which keeps
+- `leak_detection/`: a top-level package, the middleware the eval puts around that tool, which keeps
   from the subagents the pages that give the answer away. Like `agent/` it has its own `pyproject.toml` (the project
-  `leak-resistant-web-fetch`), is a member of the uv workspace, and is imported from the
+  `leak-detection`), is a member of the uv workspace, and is imported from the
   repo root, not built or installed. Nothing in `agent/` imports it, and it
   imports nothing of `agent/`; of `web_fetch/` it imports `FetchedPage`, by which it tells a page from any other
   tool's answer. Two functions, each a tool-call middleware (LangChain's `@wrap_tool_call`):
@@ -192,7 +192,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `fetch_page` tool (in `web_fetch/`), which makes the
   request from this machine (`requests`, through a `requests-cache` session that keeps every page
   in `web-fetch-pages.sqlite` in the machine's temporary folder and never asks for it again, until the file is deleted) and turns the page or PDF into
-  Markdown (`markitdown`). Around it the eval puts the two middleware of `leak_resistant_web_fetch/`
+  Markdown (`markitdown`). Around it the eval puts the two middleware of `leak_detection/`
   (`FETCH_MIDDLEWARE`), with a `LeakGuard` as the run's context: `refuse_blocked_sites` refuses the blocked sites (`block_url`) and
   `withhold_leaks` withholds any other page that Claude Haiku (the judge `run_model` makes and puts in the guard) finds to report CBO's estimate
   of the bill (`page_leak`, one call per page fetched, or per part of a long one): an article that
@@ -225,7 +225,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evaluate/`, laid out the same way.
 
 - `tests/`: pytest unit tests, in folders named after the packages
-  they cover (`agent/`, `web_fetch/`, `leak_resistant_web_fetch/`, `build_dataset/` and `evaluate/`), one file per function
+  they cover (`agent/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/build_graph.py` sets. The helpers they share sit
@@ -237,13 +237,13 @@ question; here the formula tree is gone and the agent's answer is the table.
 # install / sync dependencies (pyproject.toml + uv.lock)
 uv sync
 
-# add a dependency (one that agent/, llm/, web_fetch/, leak_resistant_web_fetch/, build_dataset/ or evaluate/ imports
+# add a dependency (one that agent/, llm/, web_fetch/, leak_detection/, build_dataset/ or evaluate/ imports
 # goes in its own pyproject.toml)
 uv add <package>
 uv add --package formula-harness-agent <package>
 uv add --package claude-llm <package>
 uv add --package web-fetch <package>
-uv add --package leak-resistant-web-fetch <package>
+uv add --package leak-detection <package>
 uv add --package build-dataset <package>
 uv add --package evaluate <package>
 
@@ -276,7 +276,7 @@ uv run --env-file .env python -m build_dataset.hugging_face.publish_dataset --re
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
 
-# type-check agent/, llm/, web_fetch/, leak_resistant_web_fetch/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
+# type-check agent/, llm/, web_fetch/, leak_detection/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```

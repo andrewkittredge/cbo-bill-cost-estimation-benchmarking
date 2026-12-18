@@ -5,7 +5,7 @@ A web fetch tool for an agent: `fetch_page` fetches the page or document
 (`markitdown`). The agent's subagents read the web with it.
 
 It knows nothing of what its caller may want kept from the agent: that is
-done around it, by middleware (see `leak_resistant_web_fetch/`).
+done around it, by middleware (see `leak_detection/`).
 
 ## Using it
 

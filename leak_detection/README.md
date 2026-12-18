@@ -1,4 +1,4 @@
-# leak_resistant_web_fetch
+# leak_detection
 
 Middleware for an agent that must not be shown the answer it is asked to
 work out. The CBO eval puts it around the fetch tool of the agent's
@@ -30,9 +30,9 @@ answer on as it is.
 
 ```python
 from agent.predict_cost_estimate import predict_cost_estimate
-from leak_resistant_web_fetch.leak_guard import LeakGuard
-from leak_resistant_web_fetch.refuse_blocked_sites import refuse_blocked_sites
-from leak_resistant_web_fetch.withhold_leaks import withhold_leaks
+from leak_detection.leak_guard import LeakGuard
+from leak_detection.refuse_blocked_sites import refuse_blocked_sites
+from leak_detection.withhold_leaks import withhold_leaks
 from web_fetch.fetch_page import fetch_page
 
 guard = LeakGuard(bill, blocked_domains=["cbo.gov"], judge=judge)
@@ -90,6 +90,6 @@ kind `fetched`, `blocked` or `withheld`. A fetch that failed is not listed.
 ## What it depends on
 
 Its own libraries, listed in `pyproject.toml` here (the project
-`leak-resistant-web-fetch`, a member of the repo's uv workspace), and
+`leak-detection`, a member of the repo's uv workspace), and
 `web_fetch/`, for `FetchedPage`. It imports nothing from `agent/`, `llm/` or
-`evaluate/`. Its tests are in `tests/leak_resistant_web_fetch/`.
+`evaluate/`. Its tests are in `tests/leak_detection/`.

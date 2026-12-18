@@ -8,9 +8,9 @@ from pydantic import TypeAdapter
 from agent.predict_cost_estimate import predict_cost_estimate
 from evaluate.run_model.answer import Answer
 from evaluate.run_model.blocked import BLOCKED
-from leak_resistant_web_fetch.leak_guard import LeakGuard
-from leak_resistant_web_fetch.refuse_blocked_sites import refuse_blocked_sites
-from leak_resistant_web_fetch.withhold_leaks import withhold_leaks
+from leak_detection.leak_guard import LeakGuard
+from leak_detection.refuse_blocked_sites import refuse_blocked_sites
+from leak_detection.withhold_leaks import withhold_leaks
 from llm.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
 from web_fetch.fetch_page import fetch_page
 

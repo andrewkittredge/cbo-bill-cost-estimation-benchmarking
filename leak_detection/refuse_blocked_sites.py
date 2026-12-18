@@ -6,9 +6,9 @@ from langchain.agents.middleware import ToolCallRequest, wrap_tool_call
 from langchain_core.messages import ToolMessage
 from langgraph.types import Command
 
-from leak_resistant_web_fetch.block_url import block_url
-from leak_resistant_web_fetch.leak_guard import LeakGuard
-from leak_resistant_web_fetch.page import Page
+from leak_detection.block_url import block_url
+from leak_detection.leak_guard import LeakGuard
+from leak_detection.page import Page
 from web_fetch.fetched_page import FetchedPage
 
 log = logging.getLogger(__name__)

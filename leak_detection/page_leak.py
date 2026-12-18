@@ -6,7 +6,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from leak_resistant_web_fetch.leak import Leak
+from leak_detection.leak import Leak
 
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 """The file of the system prompt."""

@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 
 from langchain_core.language_models import BaseChatModel
 
-from leak_resistant_web_fetch.page import Page
+from leak_detection.page import Page
 
 
 @dataclass

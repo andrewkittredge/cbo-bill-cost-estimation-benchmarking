@@ -58,7 +58,7 @@ The caller may pass middleware for the three subagents that fetch (the
 reader, the researcher and the page reader), to be run around each of their
 tool calls, and a context for the run, which LangGraph hands that middleware
 with each call. The CBO eval passes two, which keep CBO's own estimate from
-the agent (`leak_resistant_web_fetch/`). Nothing in `agent/` imports either
+the agent (`leak_detection/`). Nothing in `agent/` imports either
 package.
 
 An answer reaches a later step as the JSON of what its subagent answered,
@@ -84,7 +84,7 @@ print(glance.markdown())
 
 The last two arguments are the middleware of the subagents that fetch and
 the run's context: none here. To keep CBO's own estimate of the bill from
-the agent, pass the two of `leak_resistant_web_fetch/` and a `LeakGuard`, as
+the agent, pass the two of `leak_detection/` and a `LeakGuard`, as
 its README shows.
 
 The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.

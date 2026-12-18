@@ -1,6 +1,6 @@
 from functools import partial
 
-from leak_resistant_web_fetch import block_url as module
+from leak_detection import block_url as module
 
 BLOCKED = ["cbo.gov", "congress.gov/congressional-report"]
 block_url = partial(module.block_url, blocked_domains=BLOCKED)

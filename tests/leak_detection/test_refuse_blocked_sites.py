@@ -1,6 +1,6 @@
-from leak_resistant_web_fetch.leak_guard import LeakGuard
-from leak_resistant_web_fetch.page import Page
-from leak_resistant_web_fetch.refuse_blocked_sites import (
+from leak_detection.leak_guard import LeakGuard
+from leak_detection.page import Page
+from leak_detection.refuse_blocked_sites import (
     BLOCKED_TEXT,
     refuse_blocked_sites,
 )

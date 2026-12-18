@@ -5,7 +5,7 @@ from langchain.agents.middleware import ToolCallRequest
 from langchain_core.messages import ToolCall
 from langgraph.prebuilt import ToolRuntime
 
-from leak_resistant_web_fetch.leak_guard import LeakGuard
+from leak_detection.leak_guard import LeakGuard
 
 
 def sample_tool_call(name: str, args: dict[str, Any], guard: LeakGuard) -> ToolCallRequest:

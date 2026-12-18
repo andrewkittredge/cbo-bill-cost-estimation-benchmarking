@@ -4,15 +4,15 @@ from functools import partial
 import pytest
 from langchain_core.language_models import BaseChatModel
 
-from leak_resistant_web_fetch import withhold_leaks as module
-from leak_resistant_web_fetch.leak import Leak
-from leak_resistant_web_fetch.leak_guard import LeakGuard
-from leak_resistant_web_fetch.page import Page
-from leak_resistant_web_fetch.refuse_blocked_sites import (
+from leak_detection import withhold_leaks as module
+from leak_detection.leak import Leak
+from leak_detection.leak_guard import LeakGuard
+from leak_detection.page import Page
+from leak_detection.refuse_blocked_sites import (
     BLOCKED_TEXT,
     refuse_blocked_sites,
 )
-from leak_resistant_web_fetch.withhold_leaks import WITHHELD_TEXT, withhold_leaks
+from leak_detection.withhold_leaks import WITHHELD_TEXT, withhold_leaks
 from tests.fake_chat_model import FakeChatModel
 from tests.fake_fetch import FakeFetch
 from tests.sample_tool_call import sample_tool_call

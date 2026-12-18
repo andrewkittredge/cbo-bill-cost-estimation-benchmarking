@@ -3,8 +3,8 @@ from typing import Any
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from leak_resistant_web_fetch.leak import Leak
-from leak_resistant_web_fetch.page_leak import PART_CHARS, page_leak
+from leak_detection.leak import Leak
+from leak_detection.page_leak import PART_CHARS, page_leak
 from tests.fake_chat_model import FakeChatModel
 
 BILL = "H.R. 1, Sample Act"

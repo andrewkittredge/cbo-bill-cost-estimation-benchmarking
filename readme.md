@@ -31,7 +31,7 @@ CBO's estimates of these bills are on the web, and the agent researches on the
 web, so it could look the answer up instead of working it out. To prevent that,
 the agent reads web pages only through a fetch tool
 ([`web_fetch`](web_fetch/README.md)) that the eval wraps in two checks
-([`leak_resistant_web_fetch`](leak_resistant_web_fetch/README.md)), which
+([`leak_detection`](leak_detection/README.md)), which
 each page passes before the agent sees it:
 
 1. **Blocked sites**: any URL on cbo.gov or among the committee

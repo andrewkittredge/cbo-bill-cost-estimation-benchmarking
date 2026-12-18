@@ -1,5 +1,5 @@
 [project]
-name = "leak-resistant-web-fetch"
+name = "leak-detection"
 version = "0.1.0"
 description = "The middleware that keeps from the agent's subagents the pages they fetch that give the answer away."
 requires-python = ">=3.13"
@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [tool.uv]
-# Not built or installed: the code is imported as `leak_resistant_web_fetch` from the repo root.
+# Not built or installed: the code is imported as `leak_detection` from the repo root.
 # Only the dependencies above are installed.
 package = false
 
