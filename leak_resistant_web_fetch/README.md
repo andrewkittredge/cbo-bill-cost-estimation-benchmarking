@@ -67,7 +67,8 @@ kind `fetched`, `blocked` or `withheld`. A fetch that failed is not listed.
 | `withhold_leaks.py` | `withhold_leaks`, the middleware that has the judge read each page |
 | `leak_guard.py` | `LeakGuard`, a run's settings and its record of pages |
 | `block_url.py` | `block_url`, whether a URL is on a blocked site |
-| `page_leak.py` | `page_leak`, the judge's call, with its prompt |
+| `page_leak.py` | `page_leak`, the judge's call, with the message it is sent |
+| `instructions.md` | The judge's system prompt |
 | `leak.py` | `Leak`, the judge's verdict and its reason |
 | `page.py` | `Page`, the record of one page asked for |
 
