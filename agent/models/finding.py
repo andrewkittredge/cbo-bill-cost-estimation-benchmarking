@@ -1,14 +1,12 @@
-from pydantic import BaseModel, ConfigDict
+from answer_form.answer_form import AnswerForm
 
 
-class Finding(BaseModel):
+class Finding(AnswerForm):
     """One thing research found that bears on a provision's effect on the budget.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.
     """
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     section: str
     """The provision it bears on, by its section as the legislation's

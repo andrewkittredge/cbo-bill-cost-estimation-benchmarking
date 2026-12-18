@@ -1,14 +1,12 @@
-from pydantic import BaseModel, ConfigDict
+from answer_form.answer_form import AnswerForm
 
 
-class Windows(BaseModel):
+class Windows(AnswerForm):
     """One row of At a Glance: an amount over each of the estimate's three periods.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.
     """
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     first: float
     """The amount in the estimate's first fiscal year, in millions of

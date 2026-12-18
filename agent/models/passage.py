@@ -1,14 +1,12 @@
-from pydantic import BaseModel, ConfigDict
+from answer_form.answer_form import AnswerForm
 
 
-class Passage(BaseModel):
+class Passage(AnswerForm):
     """A passage of a web page that bears on the question asked of it.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.
     """
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     text: str
     """The passage, copied word for word from the page: the sentences, or the

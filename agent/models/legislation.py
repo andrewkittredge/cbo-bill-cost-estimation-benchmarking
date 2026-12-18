@@ -1,16 +1,13 @@
-from pydantic import BaseModel, ConfigDict
-
 from agent.models.provision import Provision
+from answer_form.answer_form import AnswerForm
 
 
-class Legislation(BaseModel):
+class Legislation(AnswerForm):
     """A bill as its text reads: its provisions, and which would change the budget.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.
     """
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     bill: str
     """The bill's number and title: 'H.R. 3168, National Earthquake Hazards

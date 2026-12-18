@@ -1,17 +1,14 @@
-from pydantic import BaseModel, ConfigDict
-
 from agent.models.row import Row
 from agent.models.windows import Windows
+from answer_form.answer_form import AnswerForm
 
 
-class Effect(BaseModel):
+class Effect(AnswerForm):
     """The estimated effect of one provision of a bill on one row of At a Glance.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.
     """
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     section: str
     """The provision, by its section as the legislation's answer gives it."""

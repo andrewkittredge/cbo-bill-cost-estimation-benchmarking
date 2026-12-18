@@ -1,9 +1,10 @@
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, computed_field
+from pydantic import computed_field
 
 from agent.models.markdown.template import template
 from agent.models.windows import Windows
+from answer_form.answer_form import AnswerForm
 
 PATH = Path(__file__).with_name("at_a_glance_table.md.jinja")
 """The Jinja template, beside this file, of the table's layout as a page."""
@@ -12,15 +13,13 @@ TEMPLATE = template(PATH)
 """The layout of the table as a page."""
 
 
-class AtAGlanceTable(BaseModel):
+class AtAGlanceTable(AnswerForm):
     """A prediction of the At a Glance table of CBO's cost estimate of a bill.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude. Written out (`model_dump`), it has
     the deficit's row too, worked out from the others.
     """
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     bill: str
     """The bill's number and title: 'H.R. 3168, National Earthquake Hazards

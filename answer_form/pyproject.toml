@@ -1,0 +1,13 @@
+[project]
+name = "answer-form"
+version = "0.1.0"
+description = "The base class of the pydantic models Claude answers in."
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic",
+]
+
+[tool.uv]
+# Not built or installed: the code is imported as `answer_form` from the repo root.
+# Only the dependencies above are installed.
+package = false

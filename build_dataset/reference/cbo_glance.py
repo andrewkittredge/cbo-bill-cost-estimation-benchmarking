@@ -1,16 +1,13 @@
-from pydantic import BaseModel, ConfigDict
-
+from answer_form.answer_form import AnswerForm
 from build_dataset.reference.glance_row import GlanceRow
 
 
-class CboGlance(BaseModel):
+class CboGlance(AnswerForm):
     """The At a Glance box of CBO's cost estimate of a bill, read from its page on cbo.gov.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.
     """
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     periods: list[str]
     """The headings of the box's three columns, exactly as printed:

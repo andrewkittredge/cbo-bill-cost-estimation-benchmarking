@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "The deep agent that builds a model for a question and researches its variables."
 requires-python = ">=3.13"
 dependencies = [
+    "answer-form",
     "claude-llm",
     "deepagents>=0.7.46",
     "jinja2>=3.1.6",
@@ -22,4 +23,5 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
+answer-form = { workspace = true }
 claude-llm = { workspace = true }

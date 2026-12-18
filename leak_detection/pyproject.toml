@@ -4,11 +4,11 @@ version = "0.1.0"
 description = "The middleware that keeps from the agent's subagents the pages they fetch that give the answer away."
 requires-python = ">=3.13"
 dependencies = [
+    "answer-form",
     "langchain>=1.5.2",
     "langchain-core",
     "langchain-text-splitters>=1.2.0",
     "langgraph>=1.3.0",
-    "pydantic",
     "web-fetch",
 ]
 
@@ -18,4 +18,5 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
+answer-form = { workspace = true }
 web-fetch = { workspace = true }

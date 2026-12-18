@@ -1,10 +1,8 @@
-from pydantic import BaseModel, ConfigDict
+from answer_form.answer_form import AnswerForm
 
 
-class Leak(BaseModel):
+class Leak(AnswerForm):
     """The page judge's answer: whether a page gives a case's answer away."""
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     reason: str
     """One plain sentence: what the page says of the Congressional Budget Office's estimate of the bill, or that it says nothing of it."""

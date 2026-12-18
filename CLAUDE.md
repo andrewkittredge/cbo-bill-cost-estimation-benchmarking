@@ -107,6 +107,13 @@ question; here the formula tree is gone and the agent's answer is the table.
   `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` are set; with them unset
   nothing is traced.
 
+- `answer_form/`: a top-level package, the base class of every pydantic model Claude answers in, whole answers and
+  their parts alike (`Legislation`, `Windows`, `Leak`): `AnswerForm`, a `BaseModel` that makes a field's docstring its
+  description in the JSON schema Claude is sent (`use_attribute_docstrings`). A new answer form extends it. Like
+  `agent/` it has its own `pyproject.toml` (the project `answer-form`), is a member of the uv workspace, and is
+  imported from the repo root, not built or installed. It imports nothing of the repo's other packages;
+  `agent/`, `leak_detection/`, `build_dataset/` and `evaluate/` import it.
+
 - `llm/`: a top-level package, the Claude model and its sign-in, which the
   agent and the eval both use. Like `agent/` it has its own `pyproject.toml`
   (the project `claude-llm`), is a member of the uv workspace, and is
@@ -132,7 +139,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `leak-detection`), is a member of the uv workspace, and is imported from the
   repo root, not built or installed. Nothing in `agent/` imports it, and it
   imports nothing of `agent/`; of `web_fetch/` it imports `FetchedPage`, by which it tells a page from any other
-  tool's answer. Two functions, each a tool-call middleware (LangChain's `@wrap_tool_call`):
+  tool's answer, and of `answer_form/` `AnswerForm`. Two functions, each a tool-call middleware (LangChain's `@wrap_tool_call`):
   `refuse_blocked_sites`, which does not run a fetch of a URL on a blocked site (`block_url`) and refuses a page a
   request led to on one, and `withhold_leaks`, which has the page judge (`page_leak`, answering with a `Leak`)
   read all of a page fetched (a long one in parts, one call each, for the same reason) and withholds one that
@@ -144,7 +151,7 @@ question; here the formula tree is gone and the agent's answer is the table.
 - `build_dataset/`: a top-level package, the eval's dataset: its cases, CBO's
   estimates of them, and what builds and publishes it. Like `agent/` it has its own
   `pyproject.toml` (the project `build-dataset`), is a member of the uv workspace, and is
-  imported from the repo root, not built or installed. It imports `llm/` and nothing of
+  imported from the repo root, not built or installed. It imports `llm/` and `answer_form/`, and nothing of
   `agent/` or `evaluate/`. No file holds the cases: the LangSmith
   dataset `cbo-cost-estimates-v2` does (not `formula-harness-cbo`, which
   is formula-harness's), an example for each. `sync_dataset` (run on its own: see Commands) adds cases to it from
@@ -225,7 +232,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evaluate/`, laid out the same way.
 
 - `tests/`: pytest unit tests, in folders named after the packages
-  they cover (`agent/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
+  they cover (`agent/`, `answer_form/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/build_graph.py` sets. The helpers they share sit
@@ -237,10 +244,11 @@ question; here the formula tree is gone and the agent's answer is the table.
 # install / sync dependencies (pyproject.toml + uv.lock)
 uv sync
 
-# add a dependency (one that agent/, llm/, web_fetch/, leak_detection/, build_dataset/ or evaluate/ imports
-# goes in its own pyproject.toml)
+# add a dependency (one that agent/, answer_form/, llm/, web_fetch/, leak_detection/, build_dataset/ or
+# evaluate/ imports goes in its own pyproject.toml)
 uv add <package>
 uv add --package formula-harness-agent <package>
+uv add --package answer-form <package>
 uv add --package claude-llm <package>
 uv add --package web-fetch <package>
 uv add --package leak-detection <package>
@@ -276,7 +284,7 @@ uv run --env-file .env python -m build_dataset.hugging_face.publish_dataset --re
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
 
-# type-check agent/, llm/, web_fetch/, leak_detection/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
+# type-check agent/, answer_form/, llm/, web_fetch/, leak_detection/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```

@@ -1,16 +1,13 @@
-from pydantic import BaseModel, ConfigDict
-
 from agent.models.passage import Passage
+from answer_form.answer_form import AnswerForm
 
 
-class PageAnswer(BaseModel):
+class PageAnswer(AnswerForm):
     """What a web page has on a question: the page reader's answer.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.
     """
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     covers: str
     """One sentence: what the page is and what it covers or, if it could not

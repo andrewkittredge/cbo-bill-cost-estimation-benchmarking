@@ -1,16 +1,13 @@
-from pydantic import BaseModel, ConfigDict
-
 from agent.models.row import Row
+from answer_form.answer_form import AnswerForm
 
 
-class Provision(BaseModel):
+class Provision(AnswerForm):
     """A provision of a bill, and whether it would change the budget.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.
     """
-
-    model_config = ConfigDict(use_attribute_docstrings=True)
 
     section: str
     """Where it is in the bill, with a few words naming it: 'Section 3(a),

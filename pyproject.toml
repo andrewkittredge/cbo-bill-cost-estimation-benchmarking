@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Replicate CBO cost estimates with a deep agent, and evaluate the results."
 requires-python = ">=3.13"
 dependencies = [
+    "answer-form",
     "build-dataset",
     "claude-llm",
     "evaluate",
@@ -13,14 +14,16 @@ dependencies = [
     "web-fetch",
 ]
 
-# agent/, llm/, web_fetch/, leak_detection/, build_dataset/ and
+# agent/, answer_form/, llm/, web_fetch/, leak_detection/, build_dataset/ and
 # evaluate/ each have their own pyproject.toml, with the dependencies of the
-# deep agent, of the chat model, of the fetch tool, of the middleware that
-# keeps leaks from it, of the eval's dataset and of the eval.
+# deep agent, of the base class of the models Claude answers in, of the chat
+# model, of the fetch tool, of the middleware that keeps leaks from it, of the
+# eval's dataset and of the eval.
 [tool.uv.workspace]
-members = ["agent", "llm", "web_fetch", "leak_detection", "build_dataset", "evaluate"]
+members = ["agent", "answer_form", "llm", "web_fetch", "leak_detection", "build_dataset", "evaluate"]
 
 [tool.uv.sources]
+answer-form = { workspace = true }
 build-dataset = { workspace = true }
 claude-llm = { workspace = true }
 evaluate = { workspace = true }
@@ -45,7 +48,7 @@ dev = [
 
 [tool.pyright]
 # Strict mode: every rule it turns on is an error, so any violation fails.
-include = ["agent", "llm", "web_fetch", "leak_detection", "build_dataset", "evaluate"]
+include = ["agent", "answer_form", "llm", "web_fetch", "leak_detection", "build_dataset", "evaluate"]
 typeCheckingMode = "strict"
 
 [tool.pytest.ini_options]

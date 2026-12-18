@@ -90,6 +90,7 @@ kind `fetched`, `blocked` or `withheld`. A fetch that failed is not listed.
 ## What it depends on
 
 Its own libraries, listed in `pyproject.toml` here (the project
-`leak-detection`, a member of the repo's uv workspace), and
-`web_fetch/`, for `FetchedPage`. It imports nothing from `agent/`, `llm/` or
-`evaluate/`. Its tests are in `tests/leak_detection/`.
+`leak-detection`, a member of the repo's uv workspace),
+`web_fetch/`, for `FetchedPage`, and `answer_form/`, for `AnswerForm`, which
+`Leak` extends. It imports nothing from `agent/`, `llm/` or `evaluate/`. Its
+tests are in `tests/leak_detection/`.
