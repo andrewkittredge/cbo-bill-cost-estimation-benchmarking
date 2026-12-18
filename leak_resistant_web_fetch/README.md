@@ -13,7 +13,7 @@ has this tool.)
 Markdown, unless the page would give the answer away:
 
 1. **Blocked sites.** A URL on one of the caller's blocked sites is not
-   requested (`may_fetch`). A redirect that ends on one is refused too.
+   requested (`block_url`). A redirect that ends on one is refused too.
 2. **A judge.** Every other page is read by a chat model the caller passes
    in, which says whether the page reports CBO's estimate of the bill
    (`page_leak`, answering with a `Leak`). If it does, the page is withheld.
@@ -46,7 +46,8 @@ tool = StructuredTool.from_function(
 
 - `bill` is the bill's number and title, so the judge knows whose estimate to look for.
 - `blocked_domains` are domains (`cbo.gov`) or domains with a path
-  (`congress.gov/congressional-report`). Subdomains are blocked too.
+  (`congress.gov/congressional-report`). A URL with one anywhere in it is
+  blocked: the site's subdomains, and an archived copy of one of its pages.
 - `judge` is any LangChain chat model. The eval passes Claude Haiku.
 
 After the run, `fetch.pages` lists every page asked for, each a `Page` of
@@ -58,7 +59,7 @@ kind `fetched`, `blocked` or `withheld`. A fetch that failed is not listed.
 |---|---|
 | `fetch_page.py` | `FetchPage`, and the tool's name and description |
 | `fetch_args.py` | `FetchArgs`, the tool's arguments, which every call is checked against |
-| `may_fetch.py` | `may_fetch`, whether a URL is on a blocked site |
+| `block_url.py` | `block_url`, whether a URL is on a blocked site |
 | `page_leak.py` | `page_leak`, the judge's call, with its prompt |
 | `leak.py` | `Leak`, the judge's verdict and its reason |
 | `page.py` | `Page`, the record of one page asked for |

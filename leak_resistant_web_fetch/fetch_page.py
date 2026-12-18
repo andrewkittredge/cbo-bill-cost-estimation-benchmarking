@@ -9,7 +9,7 @@ from langchain_core.language_models import BaseChatModel
 from markitdown import MarkItDown, MarkItDownException
 from requests_cache import NEVER_EXPIRE, CachedSession
 
-from leak_resistant_web_fetch.may_fetch import may_fetch
+from leak_resistant_web_fetch.block_url import block_url
 from leak_resistant_web_fetch.page import Page
 from leak_resistant_web_fetch.page_leak import page_leak
 
@@ -62,17 +62,24 @@ class FetchPage:
     what Claude reads can be checked first. A page of a blocked site is not
     requested, and a page that the judge finds to report CBO's estimate of
     the bill (see `page_leak`) is withheld.
+
+    Attributes:
+        bill: The bill the agent is estimating, its number and title: the
+            judge is told it, so it knows whose estimate to look for.
+        blocked_domains: The sites that may not be fetched, as domains
+            ('example.com') or domains with a path ('example.com/reports').
+            A URL with one anywhere in it is refused (see `block_url`).
+        judge: The chat model that reads every page fetched and says whether
+            it gives the answer away: the caller's, signed in as the caller
+            chooses.
+        pages: Every page asked for that a site answered with, or that was
+            refused, in the order the answers came: the record of what the
+            run read. Empty to begin with, and added to by each call.
     """
 
-    # The bill the agent is estimating, its number and title.
     bill: str
-    # The sites that may not be fetched (see `may_fetch`).
     blocked_domains: Sequence[str]
-    # The chat model that reads every page fetched and says whether it gives
-    # the answer away: the caller's, signed in as the caller chooses.
     judge: BaseChatModel
-    # Every page asked for that a site answered with, or that was refused, in
-    # the order the answers came: the record of what the run read.
     pages: list[Page] = field(default_factory=list[Page])
 
     def __call__(self, url: str) -> str:
@@ -89,7 +96,7 @@ class FetchPage:
             What Claude is told: the page's text as Markdown, that it is
             blocked or withheld, or why the fetch failed.
         """
-        if not may_fetch(url, self.blocked_domains):
+        if block_url(url, self.blocked_domains):
             log.info("fetch blocked: %s", url)
             blocked = Page(url, "", "blocked")
             self.pages.append(blocked)
@@ -100,7 +107,7 @@ class FetchPage:
         except requests.RequestException as error:
             log.info("fetch failed: %s: %s", url, error)
             return f"The fetch failed: {error}"
-        if not may_fetch(response.url, self.blocked_domains):
+        if block_url(response.url, self.blocked_domains):
             log.info("fetch blocked: %s, which led to %s", url, response.url)
             blocked = Page(url, "", "blocked")
             self.pages.append(blocked)

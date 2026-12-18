@@ -120,7 +120,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`FetchPage`'s `judge`), so the caller chooses the model and its sign-in.
   `FetchPage` fetches a page from this machine, up to 1,500,000 characters of it (`MAX_CHARS`), all of which the judge reads (a long page in parts, one call each, for the same reason), and the caller makes it into
   a tool (`StructuredTool.from_function`, with the `TOOL_NAME`,
-  `TOOL_DESCRIPTION` and, in `fetch_args.py`, the `FetchArgs` beside it). Also here: `may_fetch`, its
+  `TOOL_DESCRIPTION` and, in `fetch_args.py`, the `FetchArgs` beside it). Also here: `block_url`, its
   page judge (`page_leak`), the judge's `Leak`, and `Page`,
   a web page a subagent asked it for: `FetchPage` keeps the list of them as
   `pages`.
@@ -176,7 +176,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   eval's own `leak_resistant_web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
   request from this machine (`requests`, through a `requests-cache` session that keeps every page
   in `leak-resistant-web-fetch-pages.sqlite` in the machine's temporary folder and never asks for it again, until the file is deleted), turns the page or PDF into
-  Markdown (`markitdown`), refuses the blocked sites (`may_fetch`) and
+  Markdown (`markitdown`), refuses the blocked sites (`block_url`) and
   withholds any other page that Claude Haiku (the judge `run_model` makes and passes it) finds to report CBO's estimate
   of the bill (`page_leak`, one call per page fetched, or per part of a long one): an article that
   quotes it, say. A page refused either way is listed in the run's `pages`,
