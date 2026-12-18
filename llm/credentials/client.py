@@ -5,9 +5,9 @@ import anthropic
 
 from llm.credentials.federated_credentials import federated_credentials
 
-# How many times a request is sent again after a rate limit or another passing
-# failure. The SDK's own 2 are too few for several eval cases run at once.
 MAX_RETRIES = 8
+"""How many times a request is sent again after a rate limit or another passing
+failure. The SDK's own 2 are too few for several eval cases run at once."""
 
 
 @cache

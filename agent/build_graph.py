@@ -23,22 +23,31 @@ from agent.subagents.step_3_analyst.analyst_sub_agent import analyst_sub_agent
 from agent.subagents.step_4_writer.writer_sub_agent import writer_sub_agent
 from llm.chat_model import chat_model
 
-# A deep agent comes with a general-purpose subagent, which it hands work to
-# through a `task` tool. The subagents of the four steps do not get it: each
-# does its own step. Only the researcher has a `task` tool, to hand its web
-# searches to its own subagent, the searcher, and the searcher, to hand each
-# page it wants read to its own, the page reader.
 no_general_purpose = GeneralPurposeSubagentProfile(enabled=False)
+"""Turns off the general-purpose subagent a deep agent comes with, which it
+hands work to through a `task` tool. The subagents of the four steps do not get
+it: each does its own step. Only the researcher has a `task` tool, to hand its
+web searches to its own subagent, the searcher, and the searcher, to hand each
+page it wants read to its own, the page reader."""
+
 profile = HarnessProfile(general_purpose_subagent=no_general_purpose)
+"""The settings every deep agent on an Anthropic model is built with: no
+general-purpose subagent."""
+
 register_harness_profile("anthropic", profile)
 
-# Claude's replies are kept in this file, in the machine's temporary folder:
-# a request the same as an earlier one (model, settings, tools and messages)
-# is answered from it and never sent. It is LangChain's global cache, so
-# every chat model of the process uses it. Delete the file for fresh answers.
 CACHE_FOLDER = Path(tempfile.gettempdir())
+"""The machine's temporary folder."""
+
 CACHE_PATH = CACHE_FOLDER / "formula-harness-responses.db"
+"""The file Claude's replies are kept in: a request the same as an earlier one
+(model, settings, tools and messages) is answered from it and never sent.
+Delete the file for fresh answers."""
+
 cache = ReplayableSQLiteCache(str(CACHE_PATH))
+"""LangChain's global cache, on the file `CACHE_PATH`: every chat model of the
+process uses it."""
+
 set_llm_cache(cache)
 
 

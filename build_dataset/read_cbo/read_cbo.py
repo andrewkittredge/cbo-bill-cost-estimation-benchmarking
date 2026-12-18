@@ -14,29 +14,32 @@ from llm.credentials.client import client
 from llm.llm_error import LLMError
 from llm.model import BETAS, FALLBACKS, MODEL
 
-# The system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
+"""The file of the system prompt."""
+
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
+"""The system prompt."""
 
-# The message that names the bill and where CBO's estimate is.
 PROMPT_PATH = Path(__file__).with_name("prompt.md")
-PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
+"""The file of the message that names the bill and where CBO's estimate is."""
 
-# Claude's one tool, which Anthropic's servers run (cbo.gov refuses a
-# download from a script here): it may fetch from CBO's site only, the
-# estimate's page and the PDF it links to, with one fetch to spare. This
-# version of the tool puts each page it fetched in the reply whole, which is
-# where the estimate kept in the dataset comes from (`page_text`, then
-# `estimate_section`).
+PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
+"""The message that names the bill and where CBO's estimate is."""
+
 FETCH_TOOL: BetaWebFetchTool20250910Param = {
     "type": "web_fetch_20250910",
     "name": "web_fetch",
     "max_uses": 3,
     "allowed_domains": ["cbo.gov"],
 }
+"""Claude's one tool, which Anthropic's servers run (cbo.gov refuses a download
+from a script here): it may fetch from CBO's site only, the estimate's page and
+the PDF it links to, with one fetch to spare. This version of the tool puts
+each page it fetched in the reply whole, which is where the estimate kept in
+the dataset comes from (`page_text`, then `estimate_section`)."""
 
-# How many times a reply the API paused while fetching is sent back.
 RESUMES = 3
+"""How many times a reply the API paused while fetching is sent back."""
 
 
 def read_cbo(bill: str, cbo_url: str) -> Reference:

@@ -39,14 +39,18 @@ The page, from {url}:
 </page>"""
 
 
-# A long page is judged in parts of this many characters. Claude Haiku's price
-# per token is five times higher for a prompt of more than 100,000 tokens. The
-# densest pages (tables of figures) have some 1.7 characters to a token, so a
-# part is at most some 88,000. Each part repeats the end of the one before
-# it, so that a sentence cut in two is whole in one of them.
 PART_CHARS = 150_000
+"""A long page is judged in parts of this many characters. Claude Haiku's price
+per token is five times higher for a prompt of more than 100,000 tokens. The
+densest pages (tables of figures) have some 1.7 characters to a token, so a
+part is at most some 88,000."""
+
 OVERLAP_CHARS = 10_000
+"""How much of the end of a part the next one repeats, in characters, so that a
+sentence cut in two is whole in one of them."""
+
 SPLITTER = RecursiveCharacterTextSplitter(chunk_size=PART_CHARS, chunk_overlap=OVERLAP_CHARS)
+"""Cuts a long page into the parts it is judged in."""
 
 
 def page_leak(model: BaseChatModel, bill: str, url: str, text: str) -> Leak:

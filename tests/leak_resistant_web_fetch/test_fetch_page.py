@@ -22,8 +22,10 @@ class Site:
     """Stands in for the web: answers every request with one page, and keeps the URLs asked for."""
 
     status: int
-    # Where the request ended, after any redirect.
+
     ended_at: str
+    """Where the request ended, after any redirect."""
+
     asked: list[str]
 
     def __call__(self, url: str, **kwargs: Any) -> requests.Response:

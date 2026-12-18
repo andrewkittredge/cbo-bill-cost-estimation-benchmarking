@@ -1,15 +1,15 @@
 import requests
 from markitdown import MarkItDown
 
-# Turns what the request brought (HTML or a PDF) into Markdown.
 CONVERTER = MarkItDown(enable_plugins=False)
+"""Turns what the request brought (HTML or a PDF) into Markdown."""
 
-# Sent with the request: some sites refuse the requests library's own
-# User-Agent.
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; research-fetch/1.0)"}
+"""Sent with the request: some sites refuse the requests library's own
+User-Agent."""
 
-# How long the site has to answer, in seconds.
 TIMEOUT = 30
+"""How long the site has to answer, in seconds."""
 
 
 def bill_text_of(bill_url: str) -> str:

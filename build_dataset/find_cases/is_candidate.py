@@ -1,9 +1,9 @@
 from build_dataset.find_cases.bill_urls import BILL_NUMBER
 from build_dataset.find_cases.estimate import Estimate
 
-# The first day an estimate may have been published. The agent's model was
-# trained on text up to June 2026, so it cannot have read a later estimate.
 SINCE = "2026-07-01"
+"""The first day an estimate may have been published. The agent's model was
+trained on text up to June 2026, so it cannot have read a later estimate."""
 
 
 def is_candidate(estimate: Estimate, known_urls: set[str]) -> bool:

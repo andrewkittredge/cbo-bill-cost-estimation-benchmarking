@@ -20,8 +20,8 @@ Bills to predict the At a Glance table of a cost estimate of, each with \
 its version, its text and the Congressional Budget Office's own estimate. Found in \
 CBO's list of its newest cost estimates."""
 
-# The longest a case's id may be, in characters.
 ID_LENGTH = 50
+"""The longest a case's id may be, in characters."""
 
 
 def sync_dataset(client: Client, count: int) -> None:

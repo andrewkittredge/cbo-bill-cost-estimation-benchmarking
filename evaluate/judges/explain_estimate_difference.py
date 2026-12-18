@@ -21,22 +21,26 @@ from evaluate.run_model.failed import Failed
 from llm.chat_model import chat_model
 from llm.model import MODEL
 
-# The system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
+"""The file of the system prompt."""
+
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
+"""The system prompt."""
 
-# The message that holds the agent's table and CBO's estimate.
 PROMPT_PATH = Path(__file__).with_name("prompt.md")
+"""The file of the message that holds the agent's table and CBO's estimate."""
+
 PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
+"""The message that holds the agent's table and CBO's estimate."""
 
-# The key of the feedback: its score is the difference, its comment the two
-# figures, the two tables side by side, then the explanation.
 KEY = "estimate_difference"
+"""The key of the feedback: its score is the difference, its comment the two
+figures, the two tables side by side, then the explanation."""
 
-# How the judge's model is asked for its answer: the API's structured
-# output, since the model thinks, and a model that thinks cannot be made to
-# answer with a tool call, which is LangChain's default.
 STRUCTURED_OUTPUT: dict[str, str] = {"method": "json_schema"}
+"""How the judge's model is asked for its answer: the API's structured output,
+since the model thinks, and a model that thinks cannot be made to answer with a
+tool call, which is LangChain's default."""
 
 
 @validate_call

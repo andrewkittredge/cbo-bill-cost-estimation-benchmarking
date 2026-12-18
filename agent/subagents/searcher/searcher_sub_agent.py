@@ -13,22 +13,24 @@ from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMi
 from agent.models.research import Research
 from agent.subagents.page_reader.page_reader_sub_agent import page_reader_sub_agent
 
-# The subagent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
+"""The file of the subagent's system prompt."""
+
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
+"""The subagent's system prompt."""
 
-# The subagent's name: the researcher names it in a `task` call, and its runs
-# have it in a trace.
 NAME = "searcher"
+"""The subagent's name: the researcher names it in a `task` call, and its runs
+have it in a trace."""
 
-# What the researcher's `task` tool says of it, so the researcher knows what
-# to send it.
 DESCRIPTION = """\
 Searches the web for one thing the research needs and reads the pages it \
 finds. Send it one question: the provision's section, what to find (a \
 figure, a fact, where an agency publishes its data) and the years it is \
 for. It answers with what it read, each finding with the URL of the page it \
 read it on, and what it did not find."""
+"""What the researcher's `task` tool says of the subagent, so the researcher
+knows what to send it."""
 
 
 def searcher_sub_agent(

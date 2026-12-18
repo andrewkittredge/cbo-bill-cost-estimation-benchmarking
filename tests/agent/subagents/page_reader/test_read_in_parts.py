@@ -14,8 +14,8 @@ from tests.fake_chat_model import FakeChatModel
 
 QUESTION = "https://example.gov/budget: the appropriation for samples."
 
-# A line that has the model decline the text it is in.
 DECLINED = "A garbled table."
+"""A line that has the model decline the text it is in."""
 
 
 class PageReaderModel(FakeChatModel):
@@ -25,8 +25,8 @@ class PageReaderModel(FakeChatModel):
     sent and not by the order of the requests.
     """
 
-    # The settings of each request, beside the tools.
     settings: list[dict[str, Any]]
+    """The settings of each request, beside the tools."""
 
     def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> "PageReaderModel":
         """Keep the settings the agent asks for."""

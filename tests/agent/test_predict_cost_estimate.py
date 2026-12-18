@@ -23,16 +23,17 @@ BILL = "H.R. 1, Sample Act"
 VERSION = "As ordered reported on July 21, 2026"
 BILL_TEXT = "A BILL To appropriate $100,000,000 for samples."
 
-# The definition of the API's web search, as a caller gives it.
 SEARCH: dict[str, Any] = {"type": "web_search_20260318", "name": "web_search"}
+"""The definition of the API's web search, as a caller gives it."""
 
-# The answers of the first three steps' subagents.
 PROVISION = {
     "section": "Section 2, grants",
     "change": "Authorizes $100 million a year for grants.",
     "row": "spending_subject_to_appropriation",
     "reason": "It authorizes appropriations.",
 }
+"""The provision in `LEGISLATION`."""
+
 LEGISLATION: dict[str, Any] = {
     "bill": "H.R. 1, Sample Act",
     "version": "As ordered reported on July 21, 2026",
@@ -40,43 +41,54 @@ LEGISLATION: dict[str, Any] = {
     "provisions": [PROVISION],
     "notes": "",
 }
+"""The answer of the first step's subagent, the reader."""
+
 FINDING = {
     "section": "Section 2, grants",
     "finding": "The program was appropriated $90 million for 2026.",
     "source": "https://example.gov/budget",
 }
+"""The finding in `RESEARCH`."""
+
 RESEARCH: dict[str, Any] = {"findings": [FINDING], "missing": ""}
+"""The answer of the second step's subagent, the researcher."""
+
 EFFECT = {
     "section": "Section 2, grants",
     "row": "spending_subject_to_appropriation",
     "amounts": {"first": 67.0, "five": 426.0, "ten": 460.0},
     "method": "Assumes the amounts authorized are appropriated.",
 }
+"""The effect in `EFFECTS`."""
+
 EFFECTS: dict[str, Any] = {"effects": [EFFECT]}
+"""The answer of the third step's subagent, the analyst."""
 
 
-# What the page reader answers the searcher with.
 PASSAGE = {
     "text": "Samples: 90,000",
     "context": "Enacted, 2026, in thousands of dollars.",
     "values": ["$90,000 thousand, appropriation for samples, 2026, enacted"],
 }
+"""The passage in `PAGE_ANSWER`."""
+
 PAGE_ANSWER: dict[str, Any] = {
     "covers": "The agency's budget.",
     "passages": [PASSAGE],
     "links": [],
 }
+"""What the page reader answers the searcher with."""
 
-# A page longer than `deepagents` puts in a conversation by default (some
-# 80,000 characters), which writes such a tool's answer to a file, and short
-# enough for the page reader to read whole.
 LONG_PAGE = "A line of the budget.\n" * 5_000
+"""A page longer than `deepagents` puts in a conversation by default (some
+80,000 characters), which writes such a tool's answer to a file, and short
+enough for the page reader to read whole."""
 
-# The id of the model the subagents are asked to use.
 MODEL_NAME = "claude-sample-1"
+"""The id of the model the subagents are asked to use."""
 
-# The id of the model the researcher's searcher is asked to use.
 SEARCHER_MODEL_NAME = "claude-sample-searcher-1"
+"""The id of the model the researcher's searcher is asked to use."""
 
 
 def reply(fields: dict[str, Any]) -> AIMessageChunk:

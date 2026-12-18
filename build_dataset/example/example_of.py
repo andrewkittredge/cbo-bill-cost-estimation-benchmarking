@@ -5,9 +5,9 @@ from build_dataset.example.expected import EXPECTED_ADAPTER, Expected
 from build_dataset.find_cases.estimate import Estimate
 from build_dataset.reference.reference import Reference
 
-# Example ids are derived from case ids under this namespace, so a case's
-# example can be found from its id (the experiment's `--case`).
 NAMESPACE = uuid.UUID("b19a452e-7a95-47cc-82f5-00f6ca8f6989")
+"""Example ids are derived from case ids under this namespace, so a case's
+example can be found from its id (the experiment's `--case`)."""
 
 
 def example_of(

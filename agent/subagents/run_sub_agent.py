@@ -10,16 +10,17 @@ from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMi
 from agent.models.estimate_state import EstimateState
 from agent.models.markdown.template import template
 
-# The message a subagent is sent, a Jinja template beside this file: the
-# bill and its version, then each answer it is given, as JSON, in tags named for the
-# answer's field.
 PROMPT_PATH = Path(__file__).with_name("prompt.md.jinja")
-PROMPT_TEMPLATE = template(PROMPT_PATH)
+"""The Jinja template, beside this file, of the message a subagent is sent."""
 
-# The file the bill's text is put in, among the files a subagent reads with
-# its file tools. The instructions.md of the reader, the researcher and the
-# analyst name it.
+PROMPT_TEMPLATE = template(PROMPT_PATH)
+"""The message a subagent is sent: the bill and its version, then each answer
+it is given, as JSON, in tags named for the answer's field."""
+
 BILL_PATH = "/bill.md"
+"""The file the bill's text is put in, among the files a subagent reads with
+its file tools. The instructions.md of the reader, the researcher and the
+analyst name it."""
 
 
 @dataclass
@@ -33,14 +34,16 @@ class RunSubAgent:
     it can change on the way.
     """
 
-    # The step's subagent: a deep agent whose answer (its run's
-    # `structured_response`) is in its step's form.
     subagent: CompiledStateGraph[Any, Any, Any, Any]
-    # The fields of the state it is sent after the bill and version: the answers of
-    # the earlier steps its step needs, in the order sent.
+    """The step's subagent: a deep agent whose answer (its run's
+    `structured_response`) is in its step's form."""
+
     given: Sequence[str]
-    # The field of the state its own answer is kept in.
+    """The fields of the state the subagent is sent after the bill and version:
+    the answers of the earlier steps its step needs, in the order sent."""
+
     answer: str
+    """The field of the state the subagent's answer is kept in."""
 
     def __call__(self, state: EstimateState) -> dict[str, Any]:
         """Run the subagent once, on the bill, its version and the answers it is given.

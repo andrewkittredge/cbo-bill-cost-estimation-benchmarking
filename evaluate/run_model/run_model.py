@@ -19,19 +19,19 @@ from llm.credentials.shared_client_chat_anthropic import SharedClientChatAnthrop
 
 log = logging.getLogger(__name__)
 
-# The model that reads every page fetched: the small one, since there is one
-# call per page and the question put to it is simple.
 JUDGE_MODEL = "claude-haiku-5-5"
+"""The model that reads every page fetched: the small one, since there is one
+call per page and the question put to it is simple."""
 
-# The version of the API's web search the researcher's searcher is given.
 SEARCH_TYPE = "web_search_20260318"
+"""The version of the API's web search the researcher's searcher is given."""
 
-# The most searches one searcher may make: every result stays in its context
-# and is sent again with each of its later requests.
 MAX_SEARCHES = 4
+"""The most searches one searcher may make: every result stays in its context
+and is sent again with each of its later requests."""
 
-# Writes an answer as the dict LangSmith records.
 ANSWER_ADAPTER = TypeAdapter(Answer)
+"""Writes an answer as the dict LangSmith records."""
 
 
 def run_model(

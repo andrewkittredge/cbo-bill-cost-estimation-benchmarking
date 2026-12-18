@@ -10,16 +10,16 @@ from langchain_core.tools import BaseTool
 from agent.models.page_answer import PageAnswer
 from agent.subagents.page_reader.read_in_parts import read_in_parts
 
-# The subagent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
+"""The file of the subagent's system prompt."""
+
 INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
+"""The subagent's system prompt."""
 
-# The subagent's name: the searcher names it in a `task` call, and its runs
-# have it in a trace.
 NAME = "page_reader"
+"""The subagent's name: the searcher names it in a `task` call, and its runs
+have it in a trace."""
 
-# What the searcher's `task` tool says of it, so the searcher knows what to
-# send it.
 DESCRIPTION = """\
 Fetches one web page or document (HTML, PDF), reads all of it, however long, \
 and answers with the passages that bear on your question, word for word, each \
@@ -29,6 +29,8 @@ the page covers. No passages means \
 the page does not have it, or could not be read. Send it the page's full URL \
 and one question: the figure or fact, the program and agency it is of, and \
 the years. It knows only what you send it."""
+"""What the searcher's `task` tool says of the subagent, so the searcher knows
+what to send it."""
 
 
 def page_reader_sub_agent(model: BaseChatModel, fetch_tool: BaseTool) -> SubAgent:

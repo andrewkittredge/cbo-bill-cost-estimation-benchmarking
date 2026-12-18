@@ -8,12 +8,14 @@ from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMi
 
 from agent.models.effects import Effects
 
-# The subagent's system prompt.
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
-INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
+"""The file of the subagent's system prompt."""
 
-# The subagent's name, which its runs have in a trace.
+INSTRUCTIONS = INSTRUCTIONS_PATH.read_text(encoding="utf-8")
+"""The subagent's system prompt."""
+
 NAME = "analyst"
+"""The subagent's name, which its runs have in a trace."""
 
 
 def analyst_sub_agent(model: BaseChatModel) -> CompiledStateGraph[Any, Any, Any, Any]:

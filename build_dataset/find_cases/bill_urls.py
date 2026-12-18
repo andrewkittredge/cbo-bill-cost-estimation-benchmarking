@@ -2,22 +2,25 @@ import re
 
 from build_dataset.find_cases.estimate import Estimate
 
-# A bill's number, as CBO's list gives it: 'H.R. 2102' or 'S. 410'.
 BILL_NUMBER = re.compile(r"(H\.R\.|S\.) (\d+)")
+"""A bill's number, as CBO's list gives it: 'H.R. 2102' or 'S. 410'."""
 
-# What govinfo.gov calls each kind of bill, and the version of it as introduced.
 KINDS = {"H.R.": "hr", "S.": "s"}
-INTRODUCED = {"H.R.": "ih", "S.": "is"}
+"""What govinfo.gov calls each kind of bill."""
 
-# The stage CBO scored the bill at, in the estimate's description, and what
-# govinfo.gov calls the version of the bill from that stage.
+INTRODUCED = {"H.R.": "ih", "S.": "is"}
+"""What govinfo.gov calls the version of each kind of bill as introduced."""
+
 STAGE = re.compile(r"(passed|reported) by the (House|Senate)", re.IGNORECASE)
+"""The stage CBO scored the bill at, in the estimate's description."""
+
 VERSIONS = {
     ("passed", "house"): "eh",
     ("passed", "senate"): "es",
     ("reported", "house"): "rh",
     ("reported", "senate"): "rs",
 }
+"""What govinfo.gov calls the version of the bill from each stage."""
 
 URL = "https://www.govinfo.gov/content/pkg/BILLS-119{name}/html/BILLS-119{name}.htm"
 

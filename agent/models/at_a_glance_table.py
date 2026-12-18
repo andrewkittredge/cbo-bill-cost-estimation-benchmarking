@@ -5,9 +5,11 @@ from pydantic import BaseModel, ConfigDict, computed_field
 from agent.models.markdown.template import template
 from agent.models.windows import Windows
 
-# The layout of the table as a page, a Jinja template beside this file.
 PATH = Path(__file__).with_name("at_a_glance_table.md.jinja")
+"""The Jinja template, beside this file, of the table's layout as a page."""
+
 TEMPLATE = template(PATH)
+"""The layout of the table as a page."""
 
 
 class AtAGlanceTable(BaseModel):

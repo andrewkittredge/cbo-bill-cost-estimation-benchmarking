@@ -1,8 +1,8 @@
 import math
 
-# The smallest amount told from nothing, in millions of dollars: CBO prints
-# an amount under half a million as an asterisk.
 FLOOR = 0.5
+"""The smallest amount told from nothing, in millions of dollars: CBO prints an
+amount under half a million as an asterisk."""
 
 
 def signed_log(amount: float) -> float:

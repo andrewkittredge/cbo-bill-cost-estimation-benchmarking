@@ -1,6 +1,4 @@
-from typing import Annotated
-
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict
 
 
 class FetchArgs(BaseModel):
@@ -12,4 +10,7 @@ class FetchArgs(BaseModel):
     would end the run.
     """
 
-    url: Annotated[str, Field(description="The page's URL.")]
+    model_config = ConfigDict(use_attribute_docstrings=True)
+
+    url: str
+    """The page's URL."""

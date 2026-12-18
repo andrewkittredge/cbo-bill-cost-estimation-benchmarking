@@ -8,12 +8,14 @@ from leak_resistant_web_fetch.page import Page
 class Answer:
     """What `run_model` answers a case's request with: a run's outputs."""
 
-    # The table as markdown, with the basis of its figures: the same as
-    # `glance`, for reading in LangSmith.
     markdown: str
-    # The predicted At a Glance table, with the deficit's row worked out
-    # from the others.
+    """The table as markdown, with the basis of its figures: the same as
+    `glance`, for reading in LangSmith."""
+
     glance: AtAGlanceTable
-    # Every page the subagent asked to fetch: the ones they read, and the
-    # ones refused as 'blocked' or 'withheld' (see `FetchPage`).
+    """The predicted At a Glance table, with the deficit's row worked out from
+    the others."""
+
     pages: list[Page]
+    """Every page the subagent asked to fetch: the ones they read, and the ones
+    refused as 'blocked' or 'withheld' (see `FetchPage`)."""

@@ -9,26 +9,27 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from agent.models.page_answer import PageAnswer
 
-# The longest page read whole, and the length of the parts a longer one is
-# read in, in characters. Claude Haiku's price per token is five times higher
-# for a prompt of more than 100,000 tokens. The densest pages (tables of
-# figures) have some 1.7 characters to a token, so a part is at most some
-# 88,000, which leaves room for the instructions.
 PART_CHARS = 150_000
+"""The longest page read whole, and the length of the parts a longer one is
+read in, in characters. Claude Haiku's price per token is five times higher for
+a prompt of more than 100,000 tokens. The densest pages (tables of figures)
+have some 1.7 characters to a token, so a part is at most some 88,000, which
+leaves room for the instructions."""
 
-# How much of a part the next one repeats, so that a table or a paragraph cut
-# at the end of one is in the other with what comes before it.
 OVERLAP_CHARS = 10_000
+"""How much of a part the next one repeats, so that a table or a paragraph cut
+at the end of one is in the other with what comes before it."""
 
 SPLITTER = RecursiveCharacterTextSplitter(chunk_size=PART_CHARS, chunk_overlap=OVERLAP_CHARS)
 
-# What stands in a request for a long page other than the one it has a part of.
 READ_APART = "This page is read apart from this one."
+"""What stands in a request for a long page other than the one it has a part
+of."""
 
-# Has Claude answer from the part it is given, not fetch again. It goes in the
-# model's settings: LangChain leaves a request's own `tool_choice` out when
-# the answer has a form (`ProviderStrategy`).
 NO_TOOL = {"type": "none"}
+"""Has Claude answer from the part it is given, not fetch again. It goes in the
+model's settings: LangChain leaves a request's own `tool_choice` out when the
+answer has a form (`ProviderStrategy`)."""
 
 
 @wrap_model_call

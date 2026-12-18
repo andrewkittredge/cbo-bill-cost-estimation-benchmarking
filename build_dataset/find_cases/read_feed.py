@@ -7,17 +7,19 @@ from build_dataset.read_cbo.read_cbo import FETCH_TOOL
 from llm.credentials.client import client
 from llm.llm_error import LLMError
 
-# CBO's list of every cost estimate of the 119th Congress, as XML.
 FEED_URL = "https://www.cbo.gov/rss/119congress-cost-estimates.xml"
+"""CBO's list of every cost estimate of the 119th Congress, as XML."""
 
-# The model that asks for the list. It does nothing with it (the list is
-# read from the fetch's result, not from Claude's reply), so the cheapest
-# one: the list is about 200,000 tokens of input.
 FEED_MODEL = "claude-haiku-5-5"
+"""The model that asks for CBO's list. It does nothing with it (the list is
+read from the fetch's result, not from Claude's reply), so the cheapest one:
+the list is about 200,000 tokens of input."""
 
-# The message that asks for the list.
 PROMPT_PATH = Path(__file__).with_name("feed_prompt.md")
+"""The file of the message that asks for CBO's list."""
+
 PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
+"""The message that asks for CBO's list."""
 
 
 def read_feed() -> list[Estimate]:

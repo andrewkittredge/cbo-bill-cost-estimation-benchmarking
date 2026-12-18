@@ -1,9 +1,5 @@
 import re
 
-# The estimate in the page's Markdown: what follows the list under the first
-# "On This Page" heading (blank lines and list items are passed over), up to
-# the heading of the page's next section. On cbo.gov that is the div with the
-# id `estimate`; the fetch's Markdown has no ids, only these headings.
 ESTIMATE = re.compile(
     r"""
     ^\#\#\ On\ This\ Page\n
@@ -13,6 +9,10 @@ ESTIMATE = re.compile(
     """,
     re.MULTILINE | re.DOTALL | re.VERBOSE,
 )
+"""The estimate in the page's Markdown: what follows the list under the first
+"On This Page" heading (blank lines and list items are passed over), up to the
+heading of the page's next section. On cbo.gov that is the div with the id
+`estimate`; the fetch's Markdown has no ids, only these headings."""
 
 
 def estimate_section(page: str) -> str | None:

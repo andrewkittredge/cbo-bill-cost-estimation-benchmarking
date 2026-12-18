@@ -15,37 +15,44 @@ from leak_resistant_web_fetch.page_leak import page_leak
 
 log = logging.getLogger(__name__)
 
-# Turns what a request brought (HTML, a PDF, a spreadsheet) into Markdown.
 CONVERTER = MarkItDown(enable_plugins=False)
+"""Turns what a request brought (HTML, a PDF, a spreadsheet) into Markdown."""
 
-# Sent with every request: some sites refuse the requests library's own
-# User-Agent.
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; research-fetch/1.0)"}
+"""Sent with every request: some sites refuse the requests library's own
+User-Agent."""
 
-# How long a site has to answer, in seconds.
 TIMEOUT = 30
+"""How long a site has to answer, in seconds."""
 
-# Every page a site answered with is kept in this file, in the machine's
-# temporary folder, and not requested again: a run repeated reads the same
-# pages, so its requests to Claude are the same too, and can be answered from a
-# cache of replies. A failed request is not kept. Delete the file for fresh
-# pages.
 CACHE_FOLDER = Path(tempfile.gettempdir())
+"""The machine's temporary folder."""
+
 CACHE_PATH = CACHE_FOLDER / "leak-resistant-web-fetch-pages.sqlite"
+"""The file that keeps every page a site answered with, so that none is
+requested again: a run repeated reads the same pages, so its requests to Claude
+are the same too, and can be answered from a cache of replies. A failed request
+is not kept. Delete the file for fresh pages."""
+
 SESSION = CachedSession(CACHE_PATH, expire_after=NEVER_EXPIRE)
+"""Makes the requests, and answers one made before from the file
+`CACHE_PATH`."""
 
-# How much of a page Claude gets, in characters: some 600,000 tokens. The judge
-# reads the same text, in parts (see `page_leak`), so nothing reaches Claude
-# unjudged.
 MAX_CHARS = 1_500_000
+"""How much of a page Claude gets, in characters: some 600,000 tokens. The
+judge reads the same text, in parts (see `page_leak`), so nothing reaches
+Claude unjudged."""
 
-# The name and description of the tool a `FetchPage` is given to Claude as
-# (`StructuredTool.from_function`). Its arguments are `FetchArgs`: LangChain
-# cannot read them off a callable object's signature.
 TOOL_NAME = "leak_resistant_web_fetch"
+"""The name of the tool a `FetchPage` is given to Claude as
+(`StructuredTool.from_function`)."""
+
 TOOL_DESCRIPTION = """\
 Fetches the web page or document (HTML, PDF) at a URL and returns its text \
 as Markdown. Give the full URL, with https://."""
+"""The description of the tool a `FetchPage` is given to Claude as. The tool's
+arguments are `FetchArgs`: LangChain cannot read them off a callable object's
+signature."""
 
 BLOCKED_TEXT = "This page is blocked. Use other sources."
 

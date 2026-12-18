@@ -4,9 +4,11 @@ from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.markdown.template import template
 from build_dataset.reference.cbo_glance import CboGlance
 
-# The comparison's layout, a Jinja template beside this file.
 PATH = Path(__file__).with_name("comparison.md.jinja")
+"""The Jinja template, beside this file, of the comparison's layout."""
+
 TEMPLATE = template(PATH)
+"""The comparison's layout."""
 
 
 def comparison_markdown(cbo: CboGlance, glance: AtAGlanceTable) -> str:

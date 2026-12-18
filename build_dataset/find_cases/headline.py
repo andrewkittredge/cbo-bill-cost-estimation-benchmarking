@@ -5,7 +5,9 @@ from dataclasses import dataclass
 class Headline:
     """The headline figure of a cost estimate."""
 
-    # In millions of dollars: positive for a cost, negative for a saving.
     millions: float
-    # The fiscal years it covers, as '2027-2036'.
+    """The figure in millions of dollars: positive for a cost, negative for a
+    saving."""
+
     period: str
+    """The fiscal years the figure covers, as '2027-2036'."""

@@ -4,10 +4,10 @@ from langchain_community.cache import SQLiteCache
 from langchain_core.caches import RETURN_VAL_TYPE
 from sqlalchemy.exc import IntegrityError
 
-# What LangChain adds to the usage of a reply it answers from the cache, as it
-# is written in a request that has the reply among its messages. The same words
-# inside a message's text have their quotes escaped, so they don't match.
 CACHE_HIT_COST = ', "total_cost": 0'
+"""What LangChain adds to the usage of a reply it answers from the cache, as it
+is written in a request that has the reply among its messages. The same words
+inside a message's text have their quotes escaped, so they don't match."""
 
 
 class ReplayableSQLiteCache(SQLiteCache):

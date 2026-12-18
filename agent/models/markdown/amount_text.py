@@ -1,9 +1,9 @@
-# Below this many millions of dollars, either way, a cost estimate prints an
-# amount as an asterisk: between zero and $500,000.
 INSIGNIFICANT = 0.5
+"""Below this many millions of dollars, either way, a cost estimate prints an
+amount as an asterisk: between zero and $500,000."""
 
-# What a cost estimate prints for an amount it does not give.
 NOT_ESTIMATED = "not estimated"
+"""What a cost estimate prints for an amount it does not give."""
 
 
 def amount_text(amount: float | None) -> str:

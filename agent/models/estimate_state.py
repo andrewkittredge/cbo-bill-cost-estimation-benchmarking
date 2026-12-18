@@ -14,17 +14,24 @@ class EstimateState:
     until its subagent has given it.
     """
 
-    # The bill to estimate, its number and title: 'H.R. 1, Sample Act'.
     bill: str
-    # The version of it to estimate: 'As passed by the House on July 15, 2026'.
+    """The bill to estimate, its number and title: 'H.R. 1, Sample Act'."""
+
     version: str
-    # The text of the bill, in that version.
+    """The version of the bill to estimate: 'As passed by the House on July 15,
+    2026'."""
+
     bill_text: str
-    # The reader's answer.
+    """The text of the bill, in that version."""
+
     legislation: Legislation | None = None
-    # The researcher's.
+    """The reader's answer."""
+
     research: Research | None = None
-    # The analyst's.
+    """The researcher's answer."""
+
     effects: Effects | None = None
-    # The writer's: the table.
+    """The analyst's answer."""
+
     glance: AtAGlanceTable | None = None
+    """The writer's answer: the table."""
