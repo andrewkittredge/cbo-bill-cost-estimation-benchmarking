@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 
 def block_url(url: str, blocked_domains: Sequence[str]) -> bool:
-    """Whether the agent's own fetch tool must refuse a URL.
+    """Whether a fetch of a URL must be refused.
 
     Args:
         url: The URL about to be requested, or the one a request ended at.

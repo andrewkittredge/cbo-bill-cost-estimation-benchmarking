@@ -18,4 +18,4 @@ class Answer:
 
     pages: list[Page]
     """Every page the subagent asked to fetch: the ones they read, and the ones
-    refused as 'blocked' or 'withheld' (see `FetchPage`)."""
+    refused as 'blocked' or 'withheld' (see `LeakGuard`)."""

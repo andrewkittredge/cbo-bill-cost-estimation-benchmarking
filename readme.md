@@ -29,18 +29,19 @@ Each case is a bill, its text and CBO's estimate of it.  The estimates come from
 
 CBO's estimates of these bills are on the web, and the agent researches on the
 web, so it could look the answer up instead of working it out. To prevent that,
-the agent reads web pages only through
-[`leak_resistant_web_fetch`](leak_resistant_web_fetch/README.md), a fetch tool
-that checks each page before the agent sees it:
+the agent reads web pages only through a fetch tool
+([`web_fetch`](web_fetch/README.md)) that the eval wraps in two checks
+([`leak_resistant_web_fetch`](leak_resistant_web_fetch/README.md)), which
+each page passes before the agent sees it:
 
-1. **Blocked sites**: it refuses any URL on cbo.gov or among the committee
-   reports on congress.gov, which reprint CBO's estimates, and any redirect to one.
-2. **Leak judge**: Claude Haiku reads every other page, and the tool withholds
-   those that report CBO's estimate of the bill, such as a news article that quotes it.
+1. **Blocked sites**: any URL on cbo.gov or among the committee
+   reports on congress.gov, which reprint CBO's estimates, is refused, and any redirect to one.
+2. **Leak judge**: Claude Haiku reads every other page, and those that report
+   CBO's estimate of the bill, such as a news article that quotes it, are withheld.
 
 Each run records the pages it asked for as `fetched`, `blocked` or `withheld`.
 
-Two gaps remain. The searcher's web search does not go through this tool: the
+Two gaps remain. The searcher's web search does not go through these checks: the
 same sites are blocked there, but no judge reads the results. And the judge is a
 model, so it can miss a page that leaks.
 

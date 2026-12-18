@@ -6,8 +6,8 @@ numbered in the order the graph runs them.
 
 | Folder | Step in CBO's paper | Name (node and subagent) | Sent | Web | Answer |
 |---|---|---|---|---|---|
-| `step_1_reader/` | Understand the Legislative Language | `reader` | the bill and version | `leak_resistant_web_fetch` | `Legislation` |
-| `step_2_researcher/researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `leak_resistant_web_fetch`; `web_search` through the `searcher`, which reads pages through the `page_reader` | `Research` |
+| `step_1_reader/` | Understand the Legislative Language | `reader` | the bill and version | `fetch_page` | `Legislation` |
+| `step_2_researcher/researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `fetch_page`; `web_search` through the `searcher`, which reads pages through the `page_reader` | `Research` |
 | `step_3_analyst/` | Analyze and Quantify Effects | `analyst` | the bill and version, the legislation, the research | none | `Effects` |
 | `step_4_writer/` | Communicate Results | `writer` | the bill and version, the legislation, the effects | none | `AtAGlanceTable` |
 
@@ -28,7 +28,7 @@ rule of the estimator's prompt was dropped; each went to one step.
 
 | Step | From the paper | From the estimator's prompt |
 |---|---|---|
-| 1 | Study the text and how it changes current law; go by what is written, not intent, because the text governs how an agency carries it out; find the provisions that might change the budget, the less obvious ones too (conveying property that earns income, leases, loan terms), and those that change nothing | Read the bill's text; the three rows; the timing rule that sets `first_year`; no search, only `leak_resistant_web_fetch` |
+| 1 | Study the text and how it changes current law; go by what is written, not intent, because the text governs how an agency carries it out; find the provisions that might change the budget, the less obvious ones too (conveying property that earns income, leases, loan terms), and those that change nothing | Read the bill's text; the three rows; the timing rule that sets `first_year`; no search, only `fetch_page` |
 | 2 | Whom analysts ask (agencies, committee and sponsors' staff, states, industry, interest groups, think tanks, academia) and what they read (academic research, historical data, public government data) | Agency sources first, then similar programs and research; what an amount turns on in each row (caseloads, take-up, unit costs, appropriations, how fast money is spent) |
 | 3 | The factors to account for: dates of enactment and whether schedules are feasible, benefit formulas and eligibility, how states, industries and people respond, whether authority is sufficient, triggers, unintended effects; point estimates at the middle of the range | Measure against current law; year by year for ten years, then the three periods; "such sums" and the spend-out of appropriations; the 25 percent offset on fees and penalties; what CBO leaves out by convention |
 | 4 | Clear and concise; the basis gives the probable timing, data sources, key elements of the analysis and significant sources of uncertainty | The table's form; the basis worded as a cost estimate words it; no recommendation |
@@ -77,7 +77,7 @@ that account. Step four does not read it: it estimates nothing. A subagent
 starts with that one file: what another wrote to its own files does not
 reach it.
 
-**The tools.** Steps one and two are given the caller's `leak_resistant_web_fetch` tool,
+**The tools.** Steps one and two are given the caller's fetch tool (`fetch_page`),
 step one's only way to the web. Step two does not search itself: it hands
 each search to a subagent of its own, the searcher
 (`searcher/`), with the `task` tool `deepagents` gives a
@@ -124,9 +124,10 @@ so in its `method`.
 name, the system prompt (the `instructions.md` beside it), its tools and
 the response format. Each is built by a function of the chat model
 (`reader_sub_agent`, `researcher_sub_agent`, `analyst_sub_agent`,
-`writer_sub_agent`); the first two take the fetch tool as well, and the
+`writer_sub_agent`); the first two take the fetch tool as well, with the
+caller's middleware for the subagents that fetch, and the
 researcher's the search tool, which it passes on to the searcher
-(`searcher_sub_agent`). The page reader (`page_reader_sub_agent`) is a
+(`searcher_sub_agent`). The page reader is given that middleware too, after its own. The page reader (`page_reader_sub_agent`) is a
 declarative `SubAgent` of `deepagents`; the searcher, which has a subagent of
 its own, has to be a deep agent already built, a `CompiledSubAgent`.
 `../build_graph.py` builds all four on one model and gives each to a node;

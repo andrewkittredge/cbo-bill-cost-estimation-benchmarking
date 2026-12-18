@@ -1,12 +1,16 @@
 import json
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 from unittest.mock import Mock, call
 
 import pytest
+from langchain.agents.middleware import ToolCallRequest, wrap_tool_call
 from langchain.agents.structured_output import StructuredOutputValidationError
 from langchain_core.exceptions import ModelRefusalError
-from langchain_core.messages import AIMessageChunk
+from langchain_core.messages import AIMessageChunk, ToolMessage
 from langchain_core.tools import StructuredTool
+from langgraph.types import Command
 from pydantic import BaseModel
 
 from agent import build_graph as graph_module
@@ -130,8 +134,8 @@ def asking(subagent: str, question: str, call_id: str) -> AIMessageChunk:
 def fetching(url: str, call_id: str) -> AIMessageChunk:
     """A reply that fetches this page."""
     args = {"url": url}
-    block = {"type": "tool_use", "name": "leak_resistant_web_fetch", "id": call_id, "input": args, "index": 0}
-    call = {"name": "leak_resistant_web_fetch", "args": args, "id": call_id}
+    block = {"type": "tool_use", "name": "fetch_page", "id": call_id, "input": args, "index": 0}
+    call = {"name": "fetch_page", "args": args, "id": call_id}
     return AIMessageChunk(content=[block], tool_calls=[call])
 
 
@@ -140,23 +144,62 @@ def read(url: str) -> str:
     return LONG_PAGE + url
 
 
+@dataclass
+class Noted:
+    """Stands in for a run's context: what `note_fetch` keeps."""
+
+    urls: list[str]
+    """The URLs fetched, in the order they were asked for."""
+
+
+@wrap_tool_call
+def note_fetch(
+    request: ToolCallRequest,
+    handler: Callable[[ToolCallRequest], ToolMessage | Command[Any]],
+) -> ToolMessage | Command[Any]:
+    """Stands in for a caller's middleware: notes each URL fetched in the run's context, where that is a `Noted`."""
+    match (request.tool_call["name"], request.runtime.context):
+        case ("fetch_page", Noted() as noted):
+            url = request.tool_call["args"]["url"]
+            noted.urls.append(url)
+        case _:
+            pass
+    return handler(request)
+
+
 def sent(name: str, answer: BaseModel) -> str:
     """An answer as a later step is sent it: its JSON, in tags named for it."""
     written = answer.model_dump_json(indent=2)
     return f"<{name}>\n{written}\n</{name}>"
 
 
-def predicted_by(monkeypatch: pytest.MonkeyPatch, model: FakeChatModel, searcher: FakeChatModel) -> AtAGlanceTable:
+def predicted_by(
+    monkeypatch: pytest.MonkeyPatch,
+    model: FakeChatModel,
+    searcher: FakeChatModel,
+    context: object = None,
+) -> AtAGlanceTable:
     """Have the graph's subagents, on the model, and the researcher's searcher, on its own, predict the table.
 
     The fakes stand in for `chat_model`, which must be asked for `MODEL_NAME`
-    and `SEARCHER_MODEL_NAME`.
+    and `SEARCHER_MODEL_NAME`. The run's middleware is `note_fetch`, and its
+    context the one given.
     """
     models = {MODEL_NAME: model, SEARCHER_MODEL_NAME: searcher}
     shared = Mock(side_effect=models.__getitem__)
     monkeypatch.setattr(graph_module, "chat_model", shared)
-    fetch = StructuredTool.from_function(read, name="leak_resistant_web_fetch", description="Fetch a page.")
-    glance = predict_cost_estimate(BILL, VERSION, BILL_TEXT, MODEL_NAME, SEARCHER_MODEL_NAME, fetch, SEARCH)
+    fetch = StructuredTool.from_function(read, name="fetch_page", description="Fetch a page.")
+    glance = predict_cost_estimate(
+        BILL,
+        VERSION,
+        BILL_TEXT,
+        MODEL_NAME,
+        SEARCHER_MODEL_NAME,
+        fetch,
+        SEARCH,
+        [note_fetch],
+        context,
+    )
     shared.assert_has_calls([call(MODEL_NAME), call(SEARCHER_MODEL_NAME)], any_order=True)
     return glance
 
@@ -242,6 +285,29 @@ def test_the_searcher_hands_a_page_to_the_page_reader(monkeypatch: pytest.Monkey
     assert after_fetching[-1].content == LONG_PAGE + url
     answered = PageAnswer.model_validate(PAGE_ANSWER)
     assert after_reading[-1].content == answered.model_dump_json()
+
+
+def test_the_caller_s_middleware_is_around_every_fetch_with_the_run_s_context(monkeypatch: pytest.MonkeyPatch):
+    """The reader's fetch, the researcher's and the page reader's each pass through it, and it is handed the context."""
+    legislation, research, effects, table = answers()
+    replies = [
+        fetching("https://example.gov/law", "call_1"),
+        legislation,
+        fetching("https://example.gov/program", "call_2"),
+        asking("searcher", "Find it.", "call_3"),
+        research,
+        effects,
+        table,
+    ]
+    model = FakeChatModel(responses=replies, requests=[])
+    handed_on = asking("page_reader", "https://example.gov/budget: the appropriation.", "call_4")
+    fetch = fetching("https://example.gov/budget", "call_5")
+    found = reply(PAGE_ANSWER)
+    searched = reply(RESEARCH)
+    searcher = FakeChatModel(responses=[handed_on, fetch, found, searched], requests=[])
+    noted = Noted([])
+    predicted_by(monkeypatch, model, searcher, noted)
+    assert noted.urls == ["https://example.gov/law", "https://example.gov/program", "https://example.gov/budget"]
 
 
 def test_a_subagent_s_refusal_fails_the_call(monkeypatch: pytest.MonkeyPatch):

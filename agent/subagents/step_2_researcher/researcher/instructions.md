@@ -32,7 +32,7 @@ that do not turn on one another's answers together, as several `task` calls
 in one reply. When an answer leaves out what you need, ask again in other
 words or about another source.
 
-`leak_resistant_web_fetch` reads the page or document at a URL you give:
+`fetch_page` reads the page or document at a URL you give:
 use it for a page whose address you know, such as a section of the U.S.
 Code.
 

@@ -1,4 +1,5 @@
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -7,6 +8,7 @@ from deepagents import (
     HarnessProfile,
     register_harness_profile,
 )
+from langchain.agents.middleware import AgentMiddleware
 from langchain_core.globals import set_llm_cache
 from langchain_core.tools import BaseTool
 from langgraph.graph import START, StateGraph  # pyright: ignore[reportMissingTypeStubs]
@@ -56,7 +58,8 @@ def build_graph(
     searcher_model_name: str,
     fetch_tool: BaseTool,
     search_tool: dict[str, Any],
-) -> CompiledStateGraph[EstimateState, None, EstimateState, EstimateState]:
+    fetch_middleware: Sequence[AgentMiddleware[Any, Any, Any]],
+) -> CompiledStateGraph[EstimateState, Any, EstimateState, EstimateState]:
     """The graph that predicts the At a Glance table of CBO's cost estimate of a bill.
 
     Four nodes in a row, one for each step by which CBO prepares a cost
@@ -76,22 +79,25 @@ def build_graph(
         searcher_model_name: The id of the Claude model the searcher and its
             page reader use: the same as model_name, or a cheaper one.
         fetch_tool: The tool the reader, the researcher and the page reader
-            fetch web pages with (a `FetchPage` as a tool), the reader's and
-            the researcher's only way to the web. The analyst and the writer
-            have no way to it.
+            fetch web pages with, the reader's and the researcher's only way
+            to the web. The analyst and the writer have no way to it.
         search_tool: The tool the searcher searches the web with: the
             definition of the API's web search, which Anthropic's servers
             run. No other subagent has it.
+        fetch_middleware: The middleware of the three subagents that have
+            the fetch tool, the first outermost: what the caller wants done
+            around each fetch. Empty for nothing.
 
     Returns:
         The graph, to run with `invoke` on an `EstimateState` that has the
-        bill, its version and its text. The run ends with every answer in its
+        bill, its version and its text, and with the context the caller's
+        middleware goes by, if any. The run ends with every answer in its
         state: the table is its `glance`, the writer's answer.
     """
     model = chat_model(model_name)
     searcher_model = chat_model(searcher_model_name)
-    reader = reader_sub_agent(model, fetch_tool)
-    researcher = researcher_sub_agent(model, searcher_model, fetch_tool, search_tool)
+    reader = reader_sub_agent(model, fetch_tool, fetch_middleware)
+    researcher = researcher_sub_agent(model, searcher_model, fetch_tool, search_tool, fetch_middleware)
     analyst = analyst_sub_agent(model)
     writer = writer_sub_agent(model)
     reads = RunSubAgent(reader, [], "legislation")

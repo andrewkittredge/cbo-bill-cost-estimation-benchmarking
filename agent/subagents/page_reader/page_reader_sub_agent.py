@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -33,13 +34,18 @@ the years. It knows only what you send it."""
 what to send it."""
 
 
-def page_reader_sub_agent(model: BaseChatModel, fetch_tool: BaseTool) -> SubAgent:
+def page_reader_sub_agent(
+    model: BaseChatModel,
+    fetch_tool: BaseTool,
+    fetch_middleware: Sequence[AgentMiddleware[Any, Any, Any]],
+) -> SubAgent:
     """The subagent the searcher hands each page it wants read to.
 
     Args:
         model: The chat model it runs on.
-        fetch_tool: The tool it fetches the page with (a `FetchPage` as a
-            tool).
+        fetch_tool: The tool it fetches the page with.
+        fetch_middleware: Its middleware after its own, the first outermost:
+            what the caller wants done around each fetch.
 
     Returns:
         The subagent's spec, one of the searcher's `subagents`. A run of it
@@ -51,9 +57,10 @@ def page_reader_sub_agent(model: BaseChatModel, fetch_tool: BaseTool) -> SubAgen
     # read in parts. This one is to read all of it, so it is given the page
     # itself. `read_file` is the fewest file tools the middleware allows.
     # `read_in_parts` then has a long page read a part at a time.
-    page_middleware: list[AgentMiddleware[Any, None, Any]] = [
+    page_middleware: list[AgentMiddleware[Any, Any, Any]] = [
         FilesystemMiddleware(tools=["read_file"], tool_token_limit_before_evict=None),
         read_in_parts,
+        *fetch_middleware,
     ]
     form = ProviderStrategy(PageAnswer)
     subagent: SubAgent = {

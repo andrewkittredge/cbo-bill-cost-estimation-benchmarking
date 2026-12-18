@@ -1,0 +1,16 @@
+[project]
+name = "web-fetch"
+version = "0.1.0"
+description = "The web fetch tool the agent's subagents read the web with: a page or document as Markdown."
+requires-python = ">=3.13"
+dependencies = [
+    "langchain-core",
+    "markitdown[pdf]>=0.1.10",
+    "requests>=2.34.2",
+    "requests-cache>=1.3.3",
+]
+
+[tool.uv]
+# Not built or installed: the code is imported as `web_fetch` from the repo root.
+# Only the dependencies above are installed.
+package = false

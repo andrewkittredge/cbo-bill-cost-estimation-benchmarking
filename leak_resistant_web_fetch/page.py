@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass
 class Page:
-    """A web page a subagent asked `FetchPage` for."""
+    """A web page a subagent asked to fetch, as `refuse_blocked_sites` and `withhold_leaks` record it."""
 
     url: str
 

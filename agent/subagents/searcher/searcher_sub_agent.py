@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -5,6 +6,7 @@ from deepagents import (
     CompiledSubAgent,
     create_deep_agent,  # pyright: ignore[reportUnknownVariableType]
 )
+from langchain.agents.middleware import AgentMiddleware
 from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
@@ -37,6 +39,7 @@ def searcher_sub_agent(
     model: BaseChatModel,
     fetch_tool: BaseTool,
     search_tool: dict[str, Any],
+    fetch_middleware: Sequence[AgentMiddleware[Any, Any, Any]],
 ) -> CompiledSubAgent:
     """The subagent the researcher hands its web searches to.
 
@@ -46,17 +49,18 @@ def searcher_sub_agent(
 
     Args:
         model: The chat model it and the page reader run on.
-        fetch_tool: The tool the page reader fetches a page with (a
-            `FetchPage` as a tool).
+        fetch_tool: The tool the page reader fetches a page with.
         search_tool: The tool it searches the web with: the definition of
             the API's web search, which Anthropic's servers run.
+        fetch_middleware: The page reader's middleware, not its own: it has
+            no fetch tool, and middleware does not see the API's web search.
 
     Returns:
         The subagent, one of the researcher's `subagents`. A run of it
         starts on the question the researcher sends with its `task` tool,
         and its answer is a `Research`, which the researcher is sent as JSON.
     """
-    page_reader = page_reader_sub_agent(model, fetch_tool)
+    page_reader = page_reader_sub_agent(model, fetch_tool, fetch_middleware)
     form = ProviderStrategy(Research)
     agent: CompiledStateGraph[Any, Any, Any, Any] = create_deep_agent(
         model=model,

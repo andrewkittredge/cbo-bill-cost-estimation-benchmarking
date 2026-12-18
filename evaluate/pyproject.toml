@@ -13,6 +13,7 @@ dependencies = [
     "leak-resistant-web-fetch",
     "openevals>=0.2.6",
     "pydantic",
+    "web-fetch",
 ]
 
 [tool.uv]
@@ -25,3 +26,4 @@ build-dataset = { workspace = true }
 claude-llm = { workspace = true }
 formula-harness-agent = { workspace = true }
 leak-resistant-web-fetch = { workspace = true }
+web-fetch = { workspace = true }

@@ -1,6 +1,8 @@
 import logging
+from collections.abc import Sequence
 from typing import Any
 
+from langchain.agents.middleware import AgentMiddleware
 from langchain_core.tools import BaseTool
 from langsmith import traceable  # pyright: ignore[reportUnknownVariableType]
 
@@ -20,6 +22,8 @@ def predict_cost_estimate(
     searcher_model_name: str,
     fetch_tool: BaseTool,
     search_tool: dict[str, Any],
+    fetch_middleware: Sequence[AgentMiddleware[Any, Any, Any]],
+    context: object,
 ) -> AtAGlanceTable:
     """Predict the At a Glance table of CBO's cost estimate of a bill.
 
@@ -43,13 +47,20 @@ def predict_cost_estimate(
             searches to, and by the page reader, which the searcher hands
             each page to: the same as model_name, or a cheaper one.
         fetch_tool: The tool the subagents that read the bill and research
-            it, and the page reader, fetch web pages with (a `FetchPage` as
-            a tool).
+            it, and the page reader, fetch web pages with (`fetch_page`, of
+            `web_fetch/`, say).
         search_tool: The tool the searcher, which the subagent that
             researches the bill hands its web searches to, searches the web
             with: the definition of the API's web search (its `type` and
             `name`, and any `blocked_domains`), which Anthropic's servers
             run.
+        fetch_middleware: The middleware of the subagents that have the
+            fetch tool, the first outermost: what the caller wants done
+            around each fetch. Empty for nothing.
+        context: The run's context, which LangGraph hands every tool and
+            middleware of every subagent with each call: what the caller's
+            middleware goes by. None if it needs none. An object that is
+            false (an empty list, say) does not reach a subagent.
 
     Returns:
         The table: the last subagent's answer, as it gave it.
@@ -62,9 +73,9 @@ def predict_cost_estimate(
         anthropic.APIError: If an API call fails.
     """
     log.info("predict_cost_estimate: started: %s", bill)
-    graph = build_graph(model_name, searcher_model_name, fetch_tool, search_tool)
+    graph = build_graph(model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware)
     asked = EstimateState(bill=bill, version=version, bill_text=bill_text)
-    result = graph.invoke(asked)  # pyright: ignore[reportUnknownMemberType]
+    result = graph.invoke(asked, context=context)  # pyright: ignore[reportUnknownMemberType]
     glance: AtAGlanceTable = result["glance"]
     log.info("predict_cost_estimate: ended: %s", glance.bill)
     return glance

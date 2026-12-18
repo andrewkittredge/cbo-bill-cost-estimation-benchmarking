@@ -61,7 +61,7 @@ def read_page(text: str) -> tuple[PageAnswer, PageReaderModel]:
 
     model = PageReaderModel(responses=[], requests=[], settings=[])
     tool = StructuredTool.from_function(fetch)
-    spec: Any = page_reader_sub_agent(model, tool)
+    spec: Any = page_reader_sub_agent(model, tool, [])
     agent = create_deep_agent(
         model=model,
         tools=spec["tools"],

@@ -63,8 +63,10 @@ question; here the formula tree is gone and the agent's answer is the table.
 
   `predict_cost_estimate` is given the bill (its number and title), its version, its text and the id of
   the Claude model its subagents use (`model_name`) and the id of the one the searcher uses
-  (`searcher_model_name`: the same, or a cheaper one). It runs
-  the graph once (`invoke`, so nothing is streamed
+  (`searcher_model_name`: the same, or a cheaper one), and the two web tools,
+  the middleware of the subagents that fetch (`fetch_middleware`) and the run's
+  context (`context`), of which below. It runs
+  the graph once (`invoke`, with that context, so nothing is streamed
   and no step is logged: a run's fetches are in its LangSmith
   trace) and returns the writer's answer, the `AtAGlanceTable`, as the
   writer gave it. Each node starts its subagent with the bill's text in the
@@ -82,8 +84,11 @@ question; here the formula tree is gone and the agent's answer is the table.
   Only `build_graph.py` and `predict_cost_estimate.py` are at the top of `agent/`: the rest
   is in folders.
   The reader's only web tool is the fetch tool the caller passes to
-  `predict_cost_estimate`. The researcher has it too, and so does the page
-  reader. The searcher has the API's web search (`web_search`, which Anthropic's
+  `predict_cost_estimate` (`fetch_page`, of `web_fetch/`). The researcher has it too, and so does the page
+  reader. Those three are also given the middleware the caller passes
+  (`fetch_middleware`, a list, the first outermost; the page reader's goes after its own), which is run around
+  each of their tool calls, and LangGraph hands it the run's context with each call (`request.runtime.context`),
+  in a subagent's subagent too: what the caller wants done around a fetch, and what it goes by. The searcher has the API's web search (`web_search`, which Anthropic's
   servers run), whose definition the caller also passes (`search_tool`), and reads pages only through the page reader:
   the researcher does not search itself. The analyst and the writer have no way to the web.
   The subagents use the API's prompt caching
@@ -112,18 +117,29 @@ question; here the formula tree is gone and the agent's answer is the table.
   `credentials/` has the signed-in SDK client (`client`) and
   `SharedClientChatAnthropic`, a `ChatAnthropic` on it.
 
-- `leak_resistant_web_fetch/`: a top-level package, the web fetch tool the eval gives the
-  subagent. Like `agent/` it has its own `pyproject.toml` (the project
+- `web_fetch/`: a top-level package, the web fetch tool the eval gives the
+  subagents. Like `agent/` it has its own `pyproject.toml` (the project
+  `web-fetch`), is a member of the uv workspace, and is imported from the
+  repo root, not built or installed. Nothing in `agent/` imports it, and it
+  imports nothing of the repo's other packages. `fetch_page` is the tool itself
+  (LangChain's `@tool`, so its name is the function's and its argument is read off it): it fetches a page from this
+  machine and answers with its text as Markdown, up to 1,500,000 characters of it (`MAX_CHARS`), or with why the fetch
+  failed. With a page's text goes a `FetchedPage` (the tool message's `artifact`, which Claude does not see): where
+  the request ended and the page's title. It knows nothing of bills, blocked sites or judges.
+
+- `leak_resistant_web_fetch/`: a top-level package, the middleware the eval puts around that tool, which keeps
+  from the subagents the pages that give the answer away. Like `agent/` it has its own `pyproject.toml` (the project
   `leak-resistant-web-fetch`), is a member of the uv workspace, and is imported from the
   repo root, not built or installed. Nothing in `agent/` imports it, and it
-  imports nothing of `agent/`: the chat model of its page judge is passed in
-  (`FetchPage`'s `judge`), so the caller chooses the model and its sign-in.
-  `FetchPage` fetches a page from this machine, up to 1,500,000 characters of it (`MAX_CHARS`), all of which the judge reads (a long page in parts, one call each, for the same reason), and the caller makes it into
-  a tool (`StructuredTool.from_function`, with the `TOOL_NAME`,
-  `TOOL_DESCRIPTION` and, in `fetch_args.py`, the `FetchArgs` beside it). Also here: `block_url`, its
-  page judge (`page_leak`), the judge's `Leak`, and `Page`,
-  a web page a subagent asked it for: `FetchPage` keeps the list of them as
-  `pages`.
+  imports nothing of `agent/`; of `web_fetch/` it imports `FetchedPage`, by which it tells a page from any other
+  tool's answer. Two functions, each a tool-call middleware (LangChain's `@wrap_tool_call`):
+  `refuse_blocked_sites`, which does not run a fetch of a URL on a blocked site (`block_url`) and refuses a page a
+  request led to on one, and `withhold_leaks`, which has the page judge (`page_leak`, answering with a `Leak`)
+  read all of a page fetched (a long one in parts, one call each, for the same reason) and withholds one that
+  reports CBO's estimate. Neither has settings of its own: what they go by is the run's context, a `LeakGuard`
+  (the bill, the blocked sites, the judge's chat model, so the caller chooses the model and its sign-in, and
+  `pages`, the list of every `Page` a subagent asked for, which both add to). The caller lists `withhold_leaks` first,
+  so that it is outside the other and the judge is not asked about a page of a blocked site.
 
 - `build_dataset/`: a top-level package, the eval's dataset: its cases, CBO's
   estimates of them, and what builds and publishes it. Like `agent/` it has its own
@@ -173,13 +189,14 @@ question; here the formula tree is gone and the agent's answer is the table.
   as `<branch>-<model>-searcher-<searcher model>`, and records in its metadata),
   given the example's bill, version and bill text, with the pages that publish CBO's estimates blocked for
   the subagents (`run_model/blocked.py`), in the searcher's web search too (its `blocked_domains`). They fetch with the
-  eval's own `leak_resistant_web_fetch` tool (a `FetchPage`, in `leak_resistant_web_fetch/`), which makes the
+  `fetch_page` tool (in `web_fetch/`), which makes the
   request from this machine (`requests`, through a `requests-cache` session that keeps every page
-  in `leak-resistant-web-fetch-pages.sqlite` in the machine's temporary folder and never asks for it again, until the file is deleted), turns the page or PDF into
-  Markdown (`markitdown`), refuses the blocked sites (`block_url`) and
-  withholds any other page that Claude Haiku (the judge `run_model` makes and passes it) finds to report CBO's estimate
+  in `web-fetch-pages.sqlite` in the machine's temporary folder and never asks for it again, until the file is deleted) and turns the page or PDF into
+  Markdown (`markitdown`). Around it the eval puts the two middleware of `leak_resistant_web_fetch/`
+  (`FETCH_MIDDLEWARE`), with a `LeakGuard` as the run's context: `refuse_blocked_sites` refuses the blocked sites (`block_url`) and
+  `withhold_leaks` withholds any other page that Claude Haiku (the judge `run_model` makes and puts in the guard) finds to report CBO's estimate
   of the bill (`page_leak`, one call per page fetched, or per part of a long one): an article that
-  quotes it, say. A page refused either way is listed in the run's `pages`,
+  quotes it, say. A page refused either way is listed in the run's `pages` (the guard's),
   with the kind `blocked` or `withheld`, beside the ones read (`fetched`). What the searcher's
   web search returned is not in `pages`, and no judge reads it: only the blocked sites are kept out of it. Its output (`Answer`) is the table as markdown, for reading in
   LangSmith (`AtAGlanceTable.markdown`), the
@@ -208,11 +225,11 @@ question; here the formula tree is gone and the agent's answer is the table.
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evaluate/`, laid out the same way.
 
 - `tests/`: pytest unit tests, in folders named after the packages
-  they cover (`agent/`, `leak_resistant_web_fetch/`, `build_dataset/` and `evaluate/`), one file per function
+  they cover (`agent/`, `web_fetch/`, `leak_resistant_web_fetch/`, `build_dataset/` and `evaluate/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/build_graph.py` sets. The helpers they share sit
-  at the top of `tests/`: `sample_glance` (a table with a figure in every row), `sample_answer`, `sample_cbo` and `sample_reference`.
+  at the top of `tests/`: `sample_glance` (a table with a figure in every row), `sample_answer`, `sample_cbo`, `sample_reference`, `sample_tool_call` (a tool call as a middleware is handed it) and `FakeFetch` (a tool, as a middleware's handler).
 
 ## Commands
 
@@ -220,11 +237,12 @@ question; here the formula tree is gone and the agent's answer is the table.
 # install / sync dependencies (pyproject.toml + uv.lock)
 uv sync
 
-# add a dependency (one that agent/, llm/, leak_resistant_web_fetch/, build_dataset/ or evaluate/ imports
+# add a dependency (one that agent/, llm/, web_fetch/, leak_resistant_web_fetch/, build_dataset/ or evaluate/ imports
 # goes in its own pyproject.toml)
 uv add <package>
 uv add --package formula-harness-agent <package>
 uv add --package claude-llm <package>
+uv add --package web-fetch <package>
 uv add --package leak-resistant-web-fetch <package>
 uv add --package build-dataset <package>
 uv add --package evaluate <package>
@@ -258,7 +276,7 @@ uv run --env-file .env python -m build_dataset.hugging_face.publish_dataset --re
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
 
-# type-check agent/, llm/, leak_resistant_web_fetch/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
+# type-check agent/, llm/, web_fetch/, leak_resistant_web_fetch/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```

@@ -43,7 +43,8 @@ The writer's table is the run's answer.
 
 The researcher and the analyst read the parts of `/bill.md` that a
 provision's account leaves unclear. The reader's only
-way to the web is the `leak_resistant_web_fetch` tool the caller passes in. The researcher
+way to the web is the fetch tool the caller passes in (`fetch_page`, of the
+repo's `web_fetch/`). The researcher
 has it too, and hands its web searches to a subagent of its own, the
 **searcher**, with its `task` tool: the searcher has the
 `web_search` tool the caller passes in (the API's web search), and answers
@@ -53,6 +54,13 @@ page, reads all of it and answers with the passages that bear on the
 question, a `PageAnswer`. The analyst and the writer have no way to the web.
 No other subagent can hand work on.
 
+The caller may pass middleware for the three subagents that fetch (the
+reader, the researcher and the page reader), to be run around each of their
+tool calls, and a context for the run, which LangGraph hands that middleware
+with each call. The CBO eval passes two, which keep CBO's own estimate from
+the agent (`leak_resistant_web_fetch/`). Nothing in `agent/` imports either
+package.
+
 An answer reaches a later step as the JSON of what its subagent answered,
 written out in code, so nothing can change on the way. The deficit row is
 worked out in code too (direct spending less revenues). The subagents'
@@ -61,25 +69,23 @@ arithmetic is not checked.
 ## Using it
 
 ```python
-from langchain_core.tools import StructuredTool
-
 from agent.predict_cost_estimate import predict_cost_estimate
-from leak_resistant_web_fetch.fetch_args import FetchArgs
-from leak_resistant_web_fetch.fetch_page import TOOL_DESCRIPTION, TOOL_NAME, FetchPage
-from llm.chat_model import chat_model
+from web_fetch.fetch_page import fetch_page
 
 bill = "H.R. 3168, National Earthquake Hazards Reduction Program Reauthorization Act of 2026"
 version = "As ordered reported by the House Committee on ... on July 21, 2026"
-judge = chat_model("claude-haiku-5-5")
-fetch = FetchPage(bill, blocked_domains=["cbo.gov"], judge=judge)
-tool = StructuredTool.from_function(
-    func=fetch, name=TOOL_NAME, description=TOOL_DESCRIPTION, args_schema=FetchArgs
-)
-search = {"type": "web_search_20260318", "name": "web_search", "blocked_domains": ["cbo.gov"]}
+search = {"type": "web_search_20260318", "name": "web_search"}
 bill_text = "A BILL To ..."
-glance = predict_cost_estimate(bill, version, bill_text, "claude-opus-5-5", "claude-haiku-5-5", tool, search)
+glance = predict_cost_estimate(
+    bill, version, bill_text, "claude-opus-5-5", "claude-haiku-5-5", fetch_page, search, [], None
+)
 print(glance.markdown())
 ```
+
+The last two arguments are the middleware of the subagents that fetch and
+the run's context: none here. To keep CBO's own estimate of the bill from
+the agent, pass the two of `leak_resistant_web_fetch/` and a `LeakGuard`, as
+its README shows.
 
 The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 
@@ -87,8 +93,8 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 
 | File | What it holds |
 |---|---|
-| `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, fetch_tool, search_tool)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
-| `build_graph.py` | `build_graph(model_name, searcher_model_name, fetch_tool, search_tool)`, which builds the graph: the four subagents, and which answers each is sent |
+| `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware, context)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
+| `build_graph.py` | `build_graph(model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware)`, which builds the graph: the four subagents, and which answers each is sent |
 | `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt, `searcher/`, the researcher's own subagent, and `page_reader/`, the searcher's; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
 | `models/` | The answer forms (`Legislation`, `Research`, `PageAnswer`, `Effects`, `AtAGlanceTable` and their parts), the graph's state (`EstimateState`) and the table's markdown template |
 

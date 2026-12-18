@@ -1,7 +1,6 @@
 import logging
 from typing import Any
 
-from langchain_core.tools import StructuredTool
 from langgraph.constants import TAG_NOSTREAM
 from langsmith import get_current_run_tree
 from pydantic import TypeAdapter
@@ -9,13 +8,11 @@ from pydantic import TypeAdapter
 from agent.predict_cost_estimate import predict_cost_estimate
 from evaluate.run_model.answer import Answer
 from evaluate.run_model.blocked import BLOCKED
-from leak_resistant_web_fetch.fetch_args import FetchArgs
-from leak_resistant_web_fetch.fetch_page import (
-    TOOL_DESCRIPTION,
-    TOOL_NAME,
-    FetchPage,
-)
+from leak_resistant_web_fetch.leak_guard import LeakGuard
+from leak_resistant_web_fetch.refuse_blocked_sites import refuse_blocked_sites
+from leak_resistant_web_fetch.withhold_leaks import withhold_leaks
 from llm.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
+from web_fetch.fetch_page import fetch_page
 
 log = logging.getLogger(__name__)
 
@@ -30,6 +27,10 @@ MAX_SEARCHES = 4
 """The most searches one searcher may make: every result stays in its context
 and is sent again with each of its later requests."""
 
+FETCH_MIDDLEWARE = [withhold_leaks, refuse_blocked_sites]
+"""What is done around each fetch of a subagent's, the first outermost: the
+judge reads a page only once it is known not to be of a blocked site."""
+
 ANSWER_ADAPTER = TypeAdapter(Answer)
 """Writes an answer as the dict LangSmith records."""
 
@@ -43,11 +44,11 @@ def run_model(
     """Predict the At a Glance table for one case's bill: the eval's target.
 
     One run of the agent (`predict_cost_estimate`) on the model named: its subagents read
-    the bill, whose text the example holds, and work out the table. They read the web with the fetch tool made
-    here, and the searcher, which the researcher hands its searches to, searches it with the API's web search. CBO's
-    pages are blocked for both (see blocked.py),
+    the bill, whose text the example holds, and work out the table. They read the web with the `fetch_page`
+    tool, and the searcher, which the researcher hands its searches to, searches it with the API's web search. CBO's
+    pages are blocked for both (see blocked.py, and `refuse_blocked_sites` for the fetches),
     and any other page fetched that Claude Haiku (the judge made here) finds to
-    report CBO's estimate of the bill is withheld (see `FetchPage`). No judge
+    report CBO's estimate of the bill is withheld (see `withhold_leaks`). No judge
     reads what a search returns.
 
     The run's trace in LangSmith is named after the case, not this function.
@@ -88,21 +89,25 @@ def run_model(
         stop=None,
         tags=[TAG_NOSTREAM],
     )
-    fetch = FetchPage(bill, BLOCKED, judge)
-    tool = StructuredTool.from_function(
-        func=fetch,
-        name=TOOL_NAME,
-        description=TOOL_DESCRIPTION,
-        args_schema=FetchArgs,
-    )
+    guard = LeakGuard(bill, BLOCKED, judge)
     search: dict[str, Any] = {
         "type": SEARCH_TYPE,
         "name": "web_search",
         "max_uses": MAX_SEARCHES,
         "blocked_domains": BLOCKED,
     }
-    glance = predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, tool, search)
+    glance = predict_cost_estimate(
+        bill,
+        version,
+        bill_text,
+        model_name,
+        searcher_model_name,
+        fetch_page,
+        search,
+        FETCH_MIDDLEWARE,
+        guard,
+    )
     markdown = glance.markdown()
-    answer = Answer(markdown=markdown, glance=glance, pages=fetch.pages)
+    answer = Answer(markdown=markdown, glance=glance, pages=guard.pages)
     log.info("%s: ended", case_id)
     return ANSWER_ADAPTER.dump_python(answer)
