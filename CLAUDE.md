@@ -323,6 +323,10 @@ Python docstrings use Google style: a one-line summary, then `Args:`,
 expected to handle an exception lists it under `Raises:`, with when it
 happens.
 
+Document a class's field in a docstring of its own, a string on the line
+after the field, not in a comment above it or an `Attributes:` section of
+the class's docstring: VS Code shows it when the field is hovered over.
+
 One expression per line: don't nest a call inside another call's arguments.
 Assign the inner result to a named variable on its own line first, so
 `proposal = llm.propose(question)` then `names = formula.variables(proposal.expression)`,

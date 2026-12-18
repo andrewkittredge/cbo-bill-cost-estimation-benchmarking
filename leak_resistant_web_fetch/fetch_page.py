@@ -62,25 +62,25 @@ class FetchPage:
     what Claude reads can be checked first. A page of a blocked site is not
     requested, and a page that the judge finds to report CBO's estimate of
     the bill (see `page_leak`) is withheld.
-
-    Attributes:
-        bill: The bill the agent is estimating, its number and title: the
-            judge is told it, so it knows whose estimate to look for.
-        blocked_domains: The sites that may not be fetched, as domains
-            ('example.com') or domains with a path ('example.com/reports').
-            A URL with one anywhere in it is refused (see `block_url`).
-        judge: The chat model that reads every page fetched and says whether
-            it gives the answer away: the caller's, signed in as the caller
-            chooses.
-        pages: Every page asked for that a site answered with, or that was
-            refused, in the order the answers came: the record of what the
-            run read. Empty to begin with, and added to by each call.
     """
 
     bill: str
+    """The bill the agent is estimating, its number and title: the judge is
+    told it, so it knows whose estimate to look for."""
+
     blocked_domains: Sequence[str]
+    """The sites that may not be fetched, as domains ('example.com') or
+    domains with a path ('example.com/reports'). A URL with one anywhere in
+    it is refused (see `block_url`)."""
+
     judge: BaseChatModel
+    """The chat model that reads every page fetched and says whether it gives
+    the answer away: the caller's, signed in as the caller chooses."""
+
     pages: list[Page] = field(default_factory=list[Page])
+    """Every page asked for that a site answered with, or that was refused,
+    in the order the answers came: the record of what the run read. Empty to
+    begin with, and added to by each call."""
 
     def __call__(self, url: str) -> str:
         """Fetch a page and return its text, or say why it can't be read.
