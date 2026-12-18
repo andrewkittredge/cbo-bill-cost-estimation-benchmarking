@@ -1,4 +1,4 @@
-# CBO Bill Cost Estimate Replication
+# CBO Bill Cost Estimate Benchmarking
 
 The Congressional Budget Office (CBO) [estimates the fiscal impact](https://www.cbo.gov/cost-estimates) of congressional bills.  
 
