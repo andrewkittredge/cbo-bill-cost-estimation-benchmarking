@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!--
+  LangSmith's custom output rendering for the eval's dataset: the page LangSmith shows, in a frame, in place
+  of a run's outputs and of an example's reference outputs.
+  https://docs.langchain.com/langsmith/custom-output-rendering
+
+  LangSmith posts the frame one message: {type, data, metadata}. Where type is "output", data is a run's
+  outputs (an `Answer`, of evaluate/run_model/answer.py, or {"output": null} for a run that failed); where
+  it is "reference", data is an example's (an `Expected`, of build_dataset/example/expected.py). Both are
+  drawn as the same At a Glance table, so that CBO's and the agent's read side by side in an experiment.
+  The message is sent up to six times: each one replaces what the one before it drew.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>At a Glance</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        padding: 8px;
+        background: Canvas;
+        color: CanvasText;
+        font: 13px/1.45 system-ui, sans-serif;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        padding: 3px 8px;
+        border-bottom: 1px solid color-mix(in srgb, CanvasText 18%, transparent);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        white-space: normal;
+      }
+      thead th {
+        border-bottom-color: CanvasText;
+        font-weight: 600;
+      }
+      .note,
+      summary {
+        color: color-mix(in srgb, CanvasText 65%, transparent);
+      }
+      .note {
+        margin: 4px 0 12px;
+        font-size: 12px;
+      }
+      p {
+        margin: 0 0 8px;
+      }
+      details {
+        margin-top: 8px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      ul {
+        margin: 4px 0 0;
+        padding-left: 18px;
+      }
+      pre {
+        margin: 4px 0 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // The table's rows: the field both estimates keep each in, and the label a cost estimate
+      // prints for it. The same as ROWS, in agent/models/markdown/rows.py.
+      const ROWS = {
+        direct_spending: "Direct Spending (Outlays)",
+        revenues: "Revenues",
+        deficit: "Increase or Decrease (-) in the Deficit",
+        spending_subject_to_appropriation: "Spending Subject to Appropriation (Outlays)",
+      };
+
+      // An element with this text, and these children after it. Everything shown is set as text,
+      // never as HTML: a page's title is whatever the web page said it was.
+      function element(tag, text, children = []) {
+        const made = document.createElement(tag);
+        made.textContent = text;
+        made.append(...children);
+        return made;
+      }
+
+      // An amount in millions of dollars as a cost estimate's tables print it. The same as
+      // `amount_text`, in agent/models/markdown/amount_text.py.
+      function amountText(amount) {
+        if (amount === null) return "not estimated";
+        if (amount === 0) return "0";
+        if (Math.abs(amount) < 0.5) return "*";
+        return amount.toLocaleString("en-US", { maximumFractionDigits: 0 });
+      }
+
+      // The At a Glance table of an estimate, CBO's or the agent's, under these three column headings.
+      function glanceTable(estimate, periods) {
+        const headings = ["By Fiscal Year, Millions of Dollars", ...periods];
+        const headingCells = headings.map((heading) => element("th", heading));
+        const head = element("thead", "", [element("tr", "", headingCells)]);
+        const bodyRows = Object.entries(ROWS).map(([name, label]) => {
+          const row = estimate[name];
+          const amounts = [row.first, row.five, row.ten];
+          const amountCells = amounts.map((amount) => element("td", amountText(amount)));
+          return element("tr", "", [element("td", label), ...amountCells]);
+        });
+        const note = element("p", "* = between zero and $500,000.");
+        note.className = "note";
+        return [element("table", "", [head, element("tbody", "", bodyRows)]), note];
+      }
+
+      // A link that opens in a new tab, or the plain text where the address is not a web page's.
+      function link(url, text) {
+        if (!/^https?:\/\//.test(url)) return element("span", text);
+        const anchor = element("a", text);
+        anchor.href = url;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        return anchor;
+      }
+
+      // A run's outputs: the agent's table, the basis of its figures, then the pages it asked for.
+      function output(answer) {
+        const glance = answer.glance;
+        const first = glance.first_year;
+        const periods = [`${first}`, `${first}-${first + 4}`, `${first}-${first + 9}`];
+        const paragraphs = glance.basis.split(/\n+/).map((paragraph) => element("p", paragraph));
+        const pages = answer.pages.map((page) => {
+          const title = page.title || page.url;
+          return element("li", `${page.kind}: `, [link(page.url, title)]);
+        });
+        const summary = element("summary", `Pages asked for (${pages.length})`);
+        const asked = element("details", "", [summary, element("ul", "", pages)]);
+        return [...glanceTable(glance, periods), ...paragraphs, asked];
+      }
+
+      // An example's reference outputs: CBO's box, a link to its estimate, then the estimate's text.
+      function reference(expected) {
+        const source = element("p", "", [link(expected.cbo_url, "CBO's cost estimate")]);
+        const summary = element("summary", "The estimate's text");
+        const text = element("details", "", [summary, element("pre", expected.page)]);
+        return [...glanceTable(expected.cbo, expected.cbo.periods), source, text];
+      }
+
+      // What to draw for LangSmith's message: a table where the data has one, the data as JSON
+      // where it has not (a run that failed, or a run of another dataset).
+      function drawn(type, data) {
+        if (type === "output" && data?.glance) return output(data);
+        if (type === "reference" && data?.cbo) return reference(data);
+        return [element("pre", JSON.stringify(data, null, 2))];
+      }
+
+      // A message of any other type is not LangSmith's (a browser extension's, say) and draws nothing.
+      window.addEventListener("message", (event) => {
+        const { type, data } = event.data ?? {};
+        if (type !== "output" && type !== "reference") return;
+        const children = drawn(type, data);
+        document.body.replaceChildren(...children);
+      });
+    </script>
+  </body>
+</html>

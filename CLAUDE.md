@@ -235,6 +235,14 @@ question; here the formula tree is gone and the agent's answer is the table.
   on it builds its `Answer` (or `Failed`) and `Expected` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evaluate/`, laid out the same way.
 
+- `docs/`: one static page, `output_renderer.html`, LangSmith's custom output rendering for the eval's dataset
+  (set by hand on the dataset in LangSmith, as the page's URL: no code here sets it). LangSmith shows it in a frame in
+  place of a run's outputs and of an example's reference outputs, and posts it the outputs (`window.postMessage`):
+  it draws an `Answer`'s table and an `Expected`'s box as the same At a Glance table, so the two read side by side
+  in an experiment, with the basis and the pages under the agent's and a link to CBO's estimate and its text under
+  CBO's. It has its own copy of `ROWS` and of `amount_text`. The evaluator's feedback is not sent to it. No test
+  covers it.
+
 - `tests/`: pytest unit tests, in folders named after the packages
   they cover (`agent/`, `answer_form/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
