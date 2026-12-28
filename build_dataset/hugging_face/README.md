@@ -27,13 +27,9 @@ The code that builds the dataset, with an agent that makes the prediction and
 an evaluation that scores it, is on GitHub:
 [andrewkittredge/cbo-budge-estimation-replication](https://github.com/andrewkittredge/cbo-budge-estimation-replication).
 
-The code that builds the dataset, with an agent that makes the prediction and
-an evaluation that scores it, is on GitHub:
-[andrewkittredge/cbo-budge-estimation-replication](https://github.com/andrewkittredge/cbo-budge-estimation-replication).
-
 ## The task
 
-Given `bill`, `version` and `bill_text`, predict the effects of the bill, in
+Given `bill`, `bill_version` and `bill_text`, predict the effects of the bill, in
 millions of dollars, on:
 
 - direct spending (outlays),
@@ -56,14 +52,14 @@ the second. 0.3 is a factor of two, 1 a factor of ten.
 | Column | What it holds |
 |---|---|
 | `id` | A short name for the case. |
+| `cbo_estimate_published` | The day CBO published its estimate. |
 | `bill` | The bill's number and title. |
-| `published` | The day CBO published its estimate. |
-| `version` | The version of the bill CBO scored, as CBO describes it. |
-| `bill_url` | Where govinfo.gov publishes the text CBO scored: the printing from the stage `version` names or, where a committee reported the bill without changing it and that printing is not published, the text the committee took up, which is the same. |
+| `bill_version` | The version of the bill CBO scored, as CBO describes it. |
+| `bill_url` | Where govinfo.gov publishes the text CBO scored: the printing from the stage `bill_version` names or, where a committee reported the bill without changing it and that printing is not published, the text the committee took up, which is the same. |
 | `bill_text` | The text at `bill_url`, as Markdown. |
-| `cbo_url` | The page of CBO's estimate. |
-| `cbo` | The At a Glance box of CBO's estimate. `periods` has the headings of its three columns, as printed, for example `2027`, `2027-2031`, `2027-2036`. `direct_spending`, `revenues`, `deficit` and `spending_subject_to_appropriation` are its four rows: each has `first`, `five` and `ten`, the amount in each column, in millions of dollars. |
-| `cbo_page` | CBO's estimate as its page gives it (the At a Glance box and the text), as Markdown, for explaining a difference. Never show it to the model being tested. |
+| `cbo_estimate_url` | The page of CBO's estimate. |
+| `cbo_at_a_glance` | The At a Glance box of CBO's estimate. `periods` has the headings of its three columns, as printed, for example `2027`, `2027-2031`, `2027-2036`. `direct_spending`, `revenues`, `deficit` and `spending_subject_to_appropriation` are its four rows: each has `first`, `five` and `ten`, the amount in each column, in millions of dollars. |
+| `cbo_estimate_text` | CBO's estimate as its page gives it (the At a Glance box and the text), as Markdown, for explaining a difference. Never show it to the model being tested. |
 
 In the four rows an asterisk in CBO's box (under $500,000 either way) is 0,
 and "not estimated" is null.
@@ -80,9 +76,9 @@ bill: the steps it took in Congress and the printings of its text.
 ## How the columns were made
 
 `bill_text` was downloaded from `bill_url` and converted to Markdown.
-`cbo_page` is the estimate in the text of the page at `cbo_url`. The figures of the At a
-Glance box (`cbo`) were copied from that page by a language model (Claude), not by
-hand: check a figure against `cbo_url` before relying on it.
+`cbo_estimate_text` is the estimate in the text of the page at `cbo_estimate_url`. The figures of the At a
+Glance box (`cbo_at_a_glance`) were copied from that page by a language model (Claude), not by
+hand: check a figure against `cbo_estimate_url` before relying on it.
 
 ## Limits
 

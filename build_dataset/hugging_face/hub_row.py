@@ -17,13 +17,13 @@ class HubRow:
     id: str
     """A short name for the case."""
 
-    published: str
+    cbo_estimate_published: str
     """The day CBO published its estimate."""
 
     bill: str
     """The bill's number and title."""
 
-    version: str
+    bill_version: str
     """The version of the bill CBO scored, as CBO describes it."""
 
     bill_url: str
@@ -32,17 +32,17 @@ class HubRow:
     bill_text: str
     """The text at `bill_url`, as Markdown."""
 
-    cbo_url: str
+    cbo_estimate_url: str
     """The page of CBO's estimate."""
 
-    cbo: CboGlance
+    cbo_at_a_glance: CboGlance
     """The At a Glance box of CBO's estimate, as the LangSmith example has
     it: `periods`, the headings of its three columns as printed, and its
     four rows (`direct_spending`, `revenues`, `deficit`,
     `spending_subject_to_appropriation`), each with `first`, `five` and
     `ten`."""
 
-    cbo_page: str
+    cbo_estimate_text: str
     """CBO's estimate as its page gives it (the box and the text), as Markdown."""
 
 
