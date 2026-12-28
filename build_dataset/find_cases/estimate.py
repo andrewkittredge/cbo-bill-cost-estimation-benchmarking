@@ -34,10 +34,17 @@ class Estimate:
 
     @property
     def case_id(self) -> str:
-        """What names the estimate's case in LangSmith: its bill's title,
-        without the number, as a slug of at most `ID_LENGTH` characters."""
-        name = self.title.removeprefix(self.bill_number + ", ")
-        return slugify(name, max_length=ID_LENGTH, word_boundary=True)
+        """What names the estimate's case in LangSmith: its bill's number and
+        title, as a slug of at most `ID_LENGTH` characters, cut before the
+        first word that does not fit ('hr-2102-sample-act-of-2026'). Two bills
+        with one title have ids of their own."""
+        return slugify(
+            self.title,
+            max_length=ID_LENGTH,
+            word_boundary=True,
+            save_order=True,
+            replacements=[["H.R.", "hr"]],
+        )
 
     @property
     def example_id(self) -> uuid.UUID:

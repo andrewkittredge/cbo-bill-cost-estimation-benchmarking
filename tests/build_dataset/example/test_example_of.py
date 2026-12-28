@@ -58,7 +58,7 @@ def test_the_metadata_names_the_case():
     """Its id, its bill and the day CBO published the estimate."""
     example = sample_example()
     assert example.metadata == Metadata(
-        case="sample-act",
+        case="hr-1-sample-act",
         bill="H.R. 1, Sample Act",
         published="2026-07-17",
     )
@@ -84,7 +84,7 @@ def test_the_dict_has_what_langsmith_makes_an_example_from():
         "bill_text": "A BILL",
     }
     assert example["metadata"] == {
-        "case": "sample-act",
+        "case": "hr-1-sample-act",
         "bill": "H.R. 1, Sample Act",
         "published": "2026-07-17",
     }

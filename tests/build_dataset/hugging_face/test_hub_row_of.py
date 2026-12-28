@@ -31,7 +31,7 @@ def test_row_holds_the_case_the_bill_and_cbos_estimate() -> None:
     row = hub_row_of(example)
 
     assert row == HubRow(
-        id="sample-act",
+        id="hr-1-sample-act",
         published="2026-07-17",
         bill="H.R. 1, Sample Act",
         version="As passed by the House",
