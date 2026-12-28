@@ -178,8 +178,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   returned (`page_text`), cut down to its section "Estimate" (`estimate_section`: the At a Glance box and the estimate's text, without the site's menus and the sections after it), the box is Claude's copy of it. An example's outputs are an `Expected`
   (`example/expected.py`): the `Reference` and two keys more, `CBO_estimate`,
   the headline figure, which the evaluator scores the agent against, and `periods`, the box's three column headings. Its
-  metadata has the case's id (`case`, the `Estimate`'s `case_id`, made from the bill's number and title, as `hr-2102-sample-act-of-2026`: the example's id, its `example_id`, is derived from it), the `bill` and
-  the day CBO `published` the estimate.
+  metadata has the case's id (`case`, the `Estimate`'s `case_id`, made from the bill's number and title, as `hr-2102-sample-act-of-2026`: the example's id, its `example_id`, is derived from it), the `bill`,
+  the day CBO `published` the estimate and `CBO_estimate` again: LangSmith's table of the dataset's examples has a column for
+  each key of an example's metadata, and none for a key of its outputs.
   Beside `sync_dataset` it has six folders: `hugging_face/`, which publishes the
   LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
   Commands): a row for each example (`hub_row_of`, which answers with a `HubRow`), in the split `test`, under the card `README.md`

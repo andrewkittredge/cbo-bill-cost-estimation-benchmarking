@@ -28,7 +28,8 @@ def lang_smith_example(
         bill's text (with its address) as inputs, an `Expected` as outputs (CBO's
         estimate: its address, page and At a Glance box; then
         `CBO_estimate`, the headline figure, and `periods`, the headings of
-        the box's three columns), and what else names the case as metadata.
+        the box's three columns), and what else names the case as metadata,
+        with the headline figure again.
     """
     inputs = Inputs(
         bill=estimate.title,
@@ -43,5 +44,10 @@ def lang_smith_example(
         CBO_estimate=cbo_millions,
         periods=reference.cbo.periods,
     )
-    metadata = Metadata(case=estimate.case_id, bill=estimate.title, published=estimate.published)
+    metadata = Metadata(
+        case=estimate.case_id,
+        bill=estimate.title,
+        published=estimate.published,
+        CBO_estimate=cbo_millions,
+    )
     return CaseExample(id=estimate.example_id, inputs=inputs, outputs=expected, metadata=metadata)
