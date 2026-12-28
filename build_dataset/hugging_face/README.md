@@ -59,8 +59,7 @@ the second. 0.3 is a factor of two, 1 a factor of ten.
 | `bill_url` | Where govinfo.gov publishes the text CBO scored: the printing from the stage `version` names or, where a committee reported the bill without changing it and that printing is not published, the text the committee took up, which is the same. |
 | `bill_text` | The text at `bill_url`, as Markdown. |
 | `cbo_url` | The page of CBO's estimate. |
-| `periods` | The headings of the three columns of the At a Glance box, as printed, for example `2027`, `2027-2031`, `2027-2036`. |
-| `direct_spending`, `revenues`, `deficit`, `spending_subject_to_appropriation` | The four rows of the box. Each has `first`, `five` and `ten`: the amount in each column, in millions of dollars. |
+| `cbo` | The At a Glance box of CBO's estimate. `periods` has the headings of its three columns, as printed, for example `2027`, `2027-2031`, `2027-2036`. `direct_spending`, `revenues`, `deficit` and `spending_subject_to_appropriation` are its four rows: each has `first`, `five` and `ten`, the amount in each column, in millions of dollars. |
 | `cbo_page` | CBO's estimate as its page gives it (the At a Glance box and the text), as Markdown, for explaining a difference. Never show it to the model being tested. |
 
 In the four rows an asterisk in CBO's box (under $500,000 either way) is 0,
@@ -80,7 +79,7 @@ printings of its text.
 
 `bill_text` was downloaded from `bill_url` and converted to Markdown.
 `cbo_page` is the estimate in the text of the page at `cbo_url`. The figures of the At a
-Glance box were copied from that page by a language model (Claude), not by
+Glance box (`cbo`) were copied from that page by a language model (Claude), not by
 hand: check a figure against `cbo_url` before relying on it.
 
 ## Limits

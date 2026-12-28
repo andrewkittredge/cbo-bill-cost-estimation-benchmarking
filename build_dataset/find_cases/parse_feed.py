@@ -4,7 +4,7 @@ from xml.etree import ElementTree
 from build_dataset.find_cases.estimate import Estimate
 
 
-def parse_feed(xml: str) -> list[Estimate]:
+def parse_feed(xml: bytes) -> list[Estimate]:
     """Read CBO's list of a Congress's cost estimates.
 
     Args:
@@ -16,7 +16,7 @@ def parse_feed(xml: str) -> list[Estimate]:
         line breaks and repeated spaces taken out.
 
     Raises:
-        xml.etree.ElementTree.ParseError: If the text is not XML.
+        xml.etree.ElementTree.ParseError: If it is not XML.
     """
     root = ElementTree.fromstring(xml)
     estimates: list[Estimate] = []

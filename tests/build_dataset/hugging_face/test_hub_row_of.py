@@ -5,7 +5,6 @@ from build_dataset.example.example_of import example_of
 from build_dataset.find_cases.estimate import Estimate
 from build_dataset.hugging_face.hub_row import HubRow
 from build_dataset.hugging_face.hub_row_of import hub_row_of
-from build_dataset.reference.glance_row import GlanceRow
 from build_dataset.reference.reference import Reference
 from tests.sample_cbo import sample_cbo
 
@@ -21,7 +20,7 @@ ESTIMATE = Estimate(
 
 
 def test_row_holds_the_case_the_bill_and_cbos_estimate() -> None:
-    """A row has the case's metadata, the inputs and CBO's estimate, flat."""
+    """A row has the case's metadata, the inputs and CBO's estimate, its box nested."""
     cbo = sample_cbo()
     reference = Reference(cbo_url=CBO_URL, cbo=cbo, page="# H.R. 1, Sample Act")
     case_example = example_of(ESTIMATE, BILL_URL, "A BILL", reference, 130)
@@ -38,10 +37,6 @@ def test_row_holds_the_case_the_bill_and_cbos_estimate() -> None:
         bill_url=BILL_URL,
         bill_text="A BILL",
         cbo_url=CBO_URL,
-        periods=["2027", "2027-2031", "2027-2036"],
-        direct_spending=GlanceRow(first=8, five=60, ten=130),
-        revenues=GlanceRow(first=None, five=None, ten=None),
-        deficit=GlanceRow(first=8, five=60, ten=130),
-        spending_subject_to_appropriation=GlanceRow(first=82, five=659, ten=None),
+        cbo=cbo,
         cbo_page="# H.R. 1, Sample Act",
     )

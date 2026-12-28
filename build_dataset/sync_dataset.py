@@ -43,9 +43,9 @@ def sync_dataset(client: Client, count: int) -> None:
         count: How many cases to add. Fewer are added if the list runs out.
 
     Raises:
-        LLMError: If CBO's list could not be read.
+        requests.RequestException: If the request to cbo.gov for its list or
+            one to govinfo.gov fails.
         anthropic.APIError: If an API call fails.
-        requests.RequestException: If a request to govinfo.gov fails.
         xml.etree.ElementTree.ParseError: If CBO's list or govinfo.gov's
             record of a bill is not XML.
         MarkItDownException: If a bill's text came back as something that

@@ -1,7 +1,7 @@
 from build_dataset.find_cases.estimate import Estimate
 from build_dataset.find_cases.parse_feed import parse_feed
 
-FEED = """\
+FEED = b"""\
 <?xml version="1.0"?>
 <response><item key="0"><Title>S. 4448, Accelerating Broadband Permits Act of 2026</Title>\
 <Date>Fri, 16 Oct 2026 10:02:00 -0400</Date><Link>https://www.cbo.gov/publication/62861</Link>\

@@ -1,12 +1,14 @@
 from pydantic import TypeAdapter
 from pydantic.dataclasses import dataclass
 
-from build_dataset.reference.glance_row import GlanceRow
+from build_dataset.reference.cbo_glance import CboGlance
 
 
 @dataclass
 class HubRow:
-    """A row of the dataset on the Hugging Face Hub: one case, flat.
+    """A row of the dataset on the Hugging Face Hub: one case. Its inputs
+    and CBO's estimate are columns of their own; the At a Glance box is one
+    column, nested as in the LangSmith example.
 
     Each field is a column, in this order, and is described in the dataset's
     card (README.md, beside this file).
@@ -33,20 +35,12 @@ class HubRow:
     cbo_url: str
     """The page of CBO's estimate."""
 
-    periods: list[str]
-    """The headings of the three columns of the At a Glance box, as printed."""
-
-    direct_spending: GlanceRow
-    """The box's row 'Direct Spending (Outlays)'."""
-
-    revenues: GlanceRow
-    """Its row 'Revenues'."""
-
-    deficit: GlanceRow
-    """Its row 'Increase or Decrease (-) in the Deficit'."""
-
-    spending_subject_to_appropriation: GlanceRow
-    """Its row 'Spending Subject to Appropriation (Outlays)'."""
+    cbo: CboGlance
+    """The At a Glance box of CBO's estimate, as the LangSmith example has
+    it: `periods`, the headings of its three columns as printed, and its
+    four rows (`direct_spending`, `revenues`, `deficit`,
+    `spending_subject_to_appropriation`), each with `first`, `five` and
+    `ten`."""
 
     cbo_page: str
     """CBO's estimate as its page gives it (the box and the text), as Markdown."""
