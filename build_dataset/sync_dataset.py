@@ -5,7 +5,7 @@ from tqdm import tqdm
 
 from build_dataset.bill_text.bill_text_of import bill_text_of
 from build_dataset.example.case_example import CASE_EXAMPLE_ADAPTER
-from build_dataset.example.example_of import example_of
+from build_dataset.example.lang_smith_example import lang_smith_example
 from build_dataset.find_cases.bill_status_of import bill_status_of
 from build_dataset.find_cases.bill_url_of import bill_url_of
 from build_dataset.find_cases.headline_of import headline_of
@@ -33,7 +33,7 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
     (`headline_of`). An estimate passed over because that text is not
     published is tried again by a later run, when it may be. The
     bill's text is then read (`bill_text_of`) and the case is written to
-    the dataset as an example (`example_of`), one at a time, so what was
+    the dataset as an example (`lang_smith_example`), one at a time, so what was
     found is kept if a later call fails. The examples the dataset already
     holds are left as they are. A progress bar counts the cases added, and
     each estimate added or passed over is listed above it.
@@ -87,7 +87,7 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
                 progress.write(f"skipped (no budgetary effect): {estimate.title}")
                 continue
             bill_text = bill_text_of(bill_url)
-            example = example_of(estimate, bill_url, bill_text, reference, headline.millions)
+            example = lang_smith_example(estimate, bill_url, bill_text, reference, headline.millions)
             example_dict = CASE_EXAMPLE_ADAPTER.dump_python(example)
             client.create_examples(dataset_id=dataset.id, examples=[example_dict])  # pyright: ignore[reportUnknownMemberType]
             saved_ids.add(estimate.example_id)

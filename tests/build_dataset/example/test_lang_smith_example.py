@@ -1,8 +1,8 @@
 from typing import Any
 
 from build_dataset.example.case_example import CASE_EXAMPLE_ADAPTER, CaseExample
-from build_dataset.example.example_of import example_of
 from build_dataset.example.inputs import Inputs
+from build_dataset.example.lang_smith_example import lang_smith_example
 from build_dataset.example.metadata import Metadata
 from build_dataset.find_cases.estimate import Estimate
 from build_dataset.reference.reference import REFERENCE_ADAPTER, Reference
@@ -28,7 +28,7 @@ def sample_reference() -> Reference:
 def sample_example() -> CaseExample:
     """The example of the sample bill's case."""
     reference = sample_reference()
-    return example_of(ESTIMATE, BILL_URL, "A BILL", reference, 130)
+    return lang_smith_example(ESTIMATE, BILL_URL, "A BILL", reference, 130)
 
 
 def sample_example_dict() -> dict[str, Any]:

@@ -6,7 +6,7 @@ from build_dataset.find_cases.estimate import Estimate
 from build_dataset.reference.reference import Reference
 
 
-def example_of(
+def lang_smith_example(
     estimate: Estimate,
     bill_url: str,
     bill_text: str,

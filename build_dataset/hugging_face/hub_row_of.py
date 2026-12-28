@@ -8,7 +8,7 @@ def hub_row_of(example: Example) -> HubRow:
     """Turn an example of the LangSmith dataset into a row of the Hugging Face one.
 
     Args:
-        example: The example `example_of` made of a case.
+        example: The example `lang_smith_example` made of a case.
 
     Returns:
         The row: the case's id and the day CBO published its estimate, the
