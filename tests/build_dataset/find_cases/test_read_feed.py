@@ -4,7 +4,7 @@ import pytest
 import requests
 
 from build_dataset.find_cases import read_feed as read_feed_module
-from build_dataset.find_cases.read_feed import FEED_URL, read_feed
+from build_dataset.find_cases.read_feed import read_feed
 
 FEED = b"""\
 <?xml version="1.0" encoding="utf-8"?>
@@ -23,13 +23,13 @@ def answer(status_code: int, content: bytes) -> requests.Response:
 
 
 def test_the_list_is_read_with_one_request(monkeypatch: pytest.MonkeyPatch):
-    """To CBO's list, whose bytes are read as the encoding it declares."""
+    """To CBO's list of the Congress, whose bytes are read as the encoding it declares."""
     listed = answer(200, FEED)
     get = Mock(return_value=listed)
     monkeypatch.setattr(read_feed_module.requests, "get", get)
-    estimates = read_feed()
+    estimates = read_feed(118)
     assert [estimate.title for estimate in estimates] == ["S. 410, Café Act"]
-    assert get.call_args.args == (FEED_URL,)
+    assert get.call_args.args == ("https://www.cbo.gov/rss/118congress-cost-estimates.xml",)
 
 
 def test_a_list_the_site_refuses_is_an_error(monkeypatch: pytest.MonkeyPatch):
@@ -38,4 +38,4 @@ def test_a_list_the_site_refuses_is_an_error(monkeypatch: pytest.MonkeyPatch):
     get = Mock(return_value=refused)
     monkeypatch.setattr(read_feed_module.requests, "get", get)
     with pytest.raises(requests.HTTPError):
-        read_feed()
+        read_feed(119)

@@ -42,7 +42,7 @@ def bill_url_of(estimate: Estimate, status: BillStatus) -> str | None:
     """Where govinfo.gov publishes the text CBO scored of an estimate's bill.
 
     Args:
-        estimate: An estimate of one bill of the 119th Congress.
+        estimate: An estimate of one bill.
         status: What govinfo.gov's record says of the bill.
 
     Returns:

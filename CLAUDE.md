@@ -155,8 +155,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   `agent/` or `evaluate/`. No file holds the cases: the LangSmith
   dataset `cbo-cost-estimates-v3` does (not `formula-harness-cbo`, which
   is formula-harness's), an example for each. `sync_dataset` (run on its own: see Commands) adds cases to it from
-  CBO's newest estimates, and leaves the examples it already holds as they are: it reads CBO's list of the 119th Congress's
-  estimates (`read_feed`, one request from this machine: cbo.gov answers a script for its list, though not for an estimate's page) and makes a case of each
+  CBO's newest estimates, and leaves the examples it already holds as they are: it reads CBO's list of a Congress's
+  estimates (the 119th's, or the one `--congress` names: `read_feed`, one request from this machine: cbo.gov answers a script for its list, though not for an estimate's page) and makes a case of each
   estimate, newest first, that is of one bill, was published since July 2026 (after the agent's
   model was trained), is not in the dataset yet, has the text CBO scored of its bill on govinfo.gov (`bill_url_of`, which
   goes by govinfo.gov's record of the bill, a `BillStatus`: its steps in Congress and the printings of its text, read by
@@ -278,7 +278,8 @@ uv run --env-file .env python -m evaluate
 # one request reads CBO's list of them, then one Claude call reads
 # each estimate tried (the estimate in its page, as Markdown, and its At a Glance box),
 # and most are passed over (no budgetary effect). The bill's text of each case
-# added is read from govinfo.gov. The experiment does not sync the dataset itself
+# added is read from govinfo.gov. --congress <n> reads that Congress's list
+# (default: 119). The experiment does not sync the dataset itself
 uv run --env-file .env python -m build_dataset.sync_dataset --count 10
 
 # publish the LangSmith dataset as a public dataset on the Hugging Face Hub

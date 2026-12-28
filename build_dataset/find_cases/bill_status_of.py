@@ -9,15 +9,16 @@ from build_dataset.find_cases.parse_bill_status import parse_bill_status
 KINDS = {"H.R.": "hr", "S.": "s"}
 """What govinfo.gov calls each kind of bill."""
 
-URL = "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/{kind}/BILLSTATUS-119{kind}{digits}.xml"
-"""Where govinfo.gov publishes its record of a bill of the 119th Congress."""
+URL = "https://www.govinfo.gov/bulkdata/BILLSTATUS/{congress}/{kind}/BILLSTATUS-{congress}{kind}{digits}.xml"
+"""Where govinfo.gov publishes its record of a bill of a Congress."""
 
 
-def bill_status_of(estimate: Estimate) -> BillStatus | None:
+def bill_status_of(estimate: Estimate, congress: int) -> BillStatus | None:
     """What govinfo.gov's record says of an estimate's bill.
 
     Args:
-        estimate: An estimate of one bill of the 119th Congress.
+        estimate: An estimate of one bill.
+        congress: The number of the bill's Congress, as 119.
 
     Returns:
         The bill's steps in Congress and the printings of its text
@@ -34,7 +35,7 @@ def bill_status_of(estimate: Estimate) -> BillStatus | None:
     if number is None:
         return None
     kind, digits = number.groups()
-    url = URL.format(kind=KINDS[kind], digits=digits)
+    url = URL.format(congress=congress, kind=KINDS[kind], digits=digits)
     response = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
     match response.status_code:
         case 404:

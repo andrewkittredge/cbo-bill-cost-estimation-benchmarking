@@ -26,12 +26,12 @@ def answer(status_code: int, content: bytes) -> requests.Response:
 
 
 def test_the_record_is_read_from_the_bill_s_address(monkeypatch: pytest.MonkeyPatch):
-    """One request, to the record of the bill's kind and number."""
+    """One request, to the record of the bill's Congress, kind and number."""
     record = answer(200, b"<billStatus><bill/></billStatus>")
     get = Mock(return_value=record)
     monkeypatch.setattr(bill_status_of_module.requests, "get", get)
-    assert bill_status_of(ESTIMATE) == BillStatus(actions=[], texts=[])
-    assert get.call_args.args == ("https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s410.xml",)
+    assert bill_status_of(ESTIMATE, 118) == BillStatus(actions=[], texts=[])
+    assert get.call_args.args == ("https://www.govinfo.gov/bulkdata/BILLSTATUS/118/s/BILLSTATUS-118s410.xml",)
 
 
 def test_a_bill_govinfo_has_no_record_of_has_no_status(monkeypatch: pytest.MonkeyPatch):
@@ -39,4 +39,4 @@ def test_a_bill_govinfo_has_no_record_of_has_no_status(monkeypatch: pytest.Monke
     missing = answer(404, b"")
     get = Mock(return_value=missing)
     monkeypatch.setattr(bill_status_of_module.requests, "get", get)
-    assert bill_status_of(ESTIMATE) is None
+    assert bill_status_of(ESTIMATE, 119) is None

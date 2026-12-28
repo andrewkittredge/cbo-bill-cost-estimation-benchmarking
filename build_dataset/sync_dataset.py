@@ -20,10 +20,10 @@ Bills to predict the At a Glance table of a cost estimate of, each with \
 its version, its text and the Congressional Budget Office's own estimate. Found in \
 CBO's list of its newest cost estimates."""
 
-def sync_dataset(client: Client, count: int) -> None:
-    """Add cases to the LangSmith dataset from CBO's newest cost estimates.
+def sync_dataset(client: Client, count: int, congress: int) -> None:
+    """Add cases to the LangSmith dataset from a Congress's newest cost estimates.
 
-    Creates the dataset on first use. Reads CBO's list of estimates
+    Creates the dataset on first use. Reads CBO's list of the Congress's estimates
     (`read_feed`) and goes down it, newest first, past the estimates the
     dataset already holds. An estimate becomes a case when govinfo.gov
     publishes the text CBO scored of its bill (`bill_url_of`, which goes by
@@ -41,10 +41,11 @@ def sync_dataset(client: Client, count: int) -> None:
     Args:
         client: The LangSmith client.
         count: How many cases to add. Fewer are added if the list runs out.
+        congress: The number of the Congress whose estimates are read, as 119.
 
     Raises:
         requests.RequestException: If the request to cbo.gov for its list or
-            one to govinfo.gov fails.
+            one to govinfo.gov fails, or cbo.gov has no list of the Congress.
         anthropic.APIError: If an API call fails.
         xml.etree.ElementTree.ParseError: If CBO's list or govinfo.gov's
             record of a bill is not XML.
@@ -59,7 +60,7 @@ def sync_dataset(client: Client, count: int) -> None:
     saved = list(examples)
     saved_ids = {example.id for example in saved}
     known_urls = {example.outputs["cbo_url"] for example in saved if example.outputs}
-    estimates = read_feed()
+    estimates = read_feed(congress)
     candidates = [estimate for estimate in estimates if is_candidate(estimate, known_urls)]
     with tqdm(total=count, desc="Finding cases", unit="case") as progress:
         for estimate in candidates:
@@ -68,7 +69,7 @@ def sync_dataset(client: Client, count: int) -> None:
             if estimate.example_id in saved_ids:
                 progress.write(f"skipped (a case is named {estimate.case_id}): {estimate.title}")
                 continue
-            status = bill_status_of(estimate)
+            status = bill_status_of(estimate, congress)
             if status is None:
                 progress.write(f"skipped (no record on govinfo.gov): {estimate.title}")
                 continue
@@ -95,10 +96,12 @@ def sync_dataset(client: Client, count: int) -> None:
 
 
 if __name__ == "__main__":
-    # `python -m build_dataset.sync_dataset --count 5`: add five cases to the
-    # dataset. Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY.
+    # `python -m build_dataset.sync_dataset --count 5 --congress 120`: add five
+    # cases to the dataset from the 120th Congress's estimates. Needs
+    # LANGSMITH_API_KEY and ANTHROPIC_API_KEY.
     parser = argparse.ArgumentParser(description="Add cases from CBO's newest cost estimates.")
     parser.add_argument("--count", type=int, default=10, help="how many cases to add")
+    parser.add_argument("--congress", type=int, default=119, help="the Congress whose estimates are read")
     arguments = parser.parse_args()
     langsmith_client = Client()
-    sync_dataset(langsmith_client, arguments.count)
+    sync_dataset(langsmith_client, arguments.count, arguments.congress)
