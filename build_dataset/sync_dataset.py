@@ -4,6 +4,7 @@ from langsmith import Client
 from tqdm import tqdm
 
 from build_dataset.bill_text.bill_text_of import bill_text_of
+from build_dataset.example.case_example import CASE_EXAMPLE_ADAPTER
 from build_dataset.example.example_of import example_of
 from build_dataset.find_cases.bill_status_of import bill_status_of
 from build_dataset.find_cases.bill_url_of import bill_url_of
@@ -86,7 +87,8 @@ def sync_dataset(client: Client, count: int) -> None:
                 continue
             bill_text = bill_text_of(bill_url)
             example = example_of(estimate, bill_url, bill_text, reference, headline.millions)
-            client.create_examples(dataset_id=dataset.id, examples=[example])  # pyright: ignore[reportUnknownMemberType]
+            example_dict = CASE_EXAMPLE_ADAPTER.dump_python(example)
+            client.create_examples(dataset_id=dataset.id, examples=[example_dict])  # pyright: ignore[reportUnknownMemberType]
             saved_ids.add(estimate.example_id)
             progress.update(1)
             progress.write(f"added {estimate.case_id}: {headline.millions:,.0f} over {headline.period}")

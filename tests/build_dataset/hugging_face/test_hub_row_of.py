@@ -1,5 +1,6 @@
 from langsmith.schemas import Example
 
+from build_dataset.example.case_example import CASE_EXAMPLE_ADAPTER
 from build_dataset.example.example_of import example_of
 from build_dataset.find_cases.estimate import Estimate
 from build_dataset.hugging_face.hub_row import HubRow
@@ -23,7 +24,8 @@ def test_row_holds_the_case_the_bill_and_cbos_estimate() -> None:
     """A row has the case's metadata, the inputs and CBO's estimate, flat."""
     cbo = sample_cbo()
     reference = Reference(cbo_url=CBO_URL, cbo=cbo, page="# H.R. 1, Sample Act")
-    wanted = example_of(ESTIMATE, BILL_URL, "A BILL", reference, 130)
+    case_example = example_of(ESTIMATE, BILL_URL, "A BILL", reference, 130)
+    wanted = CASE_EXAMPLE_ADAPTER.dump_python(case_example)
     example = Example(dataset_id=wanted["id"], **wanted)
 
     row = hub_row_of(example)

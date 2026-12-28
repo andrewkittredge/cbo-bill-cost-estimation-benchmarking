@@ -1,6 +1,7 @@
-from typing import Any
-
-from build_dataset.example.expected import EXPECTED_ADAPTER, Expected
+from build_dataset.example.case_example import CaseExample
+from build_dataset.example.expected import Expected
+from build_dataset.example.inputs import Inputs
+from build_dataset.example.metadata import Metadata
 from build_dataset.find_cases.estimate import Estimate
 from build_dataset.reference.reference import Reference
 
@@ -11,7 +12,7 @@ def example_of(
     bill_text: str,
     reference: Reference,
     cbo_millions: float,
-) -> dict[str, Any]:
+) -> CaseExample:
     """Turn an estimate in CBO's list into the LangSmith example of its case.
 
     Args:
@@ -29,6 +30,12 @@ def example_of(
         `CBO_estimate`, the headline figure, and `periods`, the headings of
         the box's three columns), and what else names the case as metadata.
     """
+    inputs = Inputs(
+        bill=estimate.title,
+        version=estimate.description,
+        bill_url=bill_url,
+        bill_text=bill_text,
+    )
     expected = Expected(
         cbo_url=reference.cbo_url,
         cbo=reference.cbo,
@@ -36,14 +43,5 @@ def example_of(
         CBO_estimate=cbo_millions,
         periods=reference.cbo.periods,
     )
-    return {
-        "id": estimate.example_id,
-        "inputs": {
-            "bill": estimate.title,
-            "version": estimate.description,
-            "bill_url": bill_url,
-            "bill_text": bill_text,
-        },
-        "outputs": EXPECTED_ADAPTER.dump_python(expected),
-        "metadata": {"case": estimate.case_id, "bill": estimate.title, "published": estimate.published},
-    }
+    metadata = Metadata(case=estimate.case_id, bill=estimate.title, published=estimate.published)
+    return CaseExample(id=estimate.example_id, inputs=inputs, outputs=expected, metadata=metadata)

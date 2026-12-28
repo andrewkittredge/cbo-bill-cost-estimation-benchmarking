@@ -165,7 +165,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   is not published, the text the committee took up: the bill as introduced, or as the other chamber passed it. An estimate
   of a bill a committee changed is passed over until its report is printed, and a later run tries it again) and a headline figure
   that is not zero in its At a Glance box (`headline_of`: the change in the deficit over ten years or, where that is zero, the
-  spending subject to appropriation over five). Each case is written as it is found (`example_of`). Its example's inputs are the `bill` (its number and title), the `version` CBO scored, the
+  spending subject to appropriation over five). Each case is written as it is found (`example_of`, which answers with a `CaseExample`: its id, `Inputs`, `Expected` and `Metadata`, written as the dict LangSmith takes by `CASE_EXAMPLE_ADAPTER`). Its example's inputs are the `bill` (its number and title), the `version` CBO scored, the
   `bill_url` and the bill's text (`bill_text`), which `bill_text_of` reads
   from there with one request from this machine (`requests`, then
   `markitdown`; a request govinfo.gov sends on to another page is an error: that is its answer for a text it does not
