@@ -2,7 +2,9 @@ from langsmith.schemas import Example
 
 from build_dataset.example.example_of import example_of
 from build_dataset.find_cases.estimate import Estimate
-from build_dataset.hugging_face.row_of import row_of
+from build_dataset.hugging_face.hub_row import HubRow
+from build_dataset.hugging_face.hub_row_of import hub_row_of
+from build_dataset.reference.glance_row import GlanceRow
 from build_dataset.reference.reference import Reference
 from tests.sample_cbo import sample_cbo
 
@@ -24,20 +26,20 @@ def test_row_holds_the_case_the_bill_and_cbos_estimate() -> None:
     wanted = example_of("sample", ESTIMATE, BILL_URL, "A BILL", reference, 130)
     example = Example(dataset_id=wanted["id"], **wanted)
 
-    row = row_of(example)
+    row = hub_row_of(example)
 
-    assert row == {
-        "id": "sample",
-        "bill": "H.R. 1, Sample Act",
-        "published": "2026-07-17",
-        "version": "As passed by the House",
-        "bill_url": BILL_URL,
-        "bill_text": "A BILL",
-        "cbo_url": CBO_URL,
-        "periods": ["2027", "2027-2031", "2027-2036"],
-        "direct_spending": {"first": 8, "five": 60, "ten": 130},
-        "revenues": {"first": None, "five": None, "ten": None},
-        "deficit": {"first": 8, "five": 60, "ten": 130},
-        "spending_subject_to_appropriation": {"first": 82, "five": 659, "ten": None},
-        "cbo_page": "# H.R. 1, Sample Act",
-    }
+    assert row == HubRow(
+        id="sample",
+        published="2026-07-17",
+        bill="H.R. 1, Sample Act",
+        version="As passed by the House",
+        bill_url=BILL_URL,
+        bill_text="A BILL",
+        cbo_url=CBO_URL,
+        periods=["2027", "2027-2031", "2027-2036"],
+        direct_spending=GlanceRow(first=8, five=60, ten=130),
+        revenues=GlanceRow(first=None, five=None, ten=None),
+        deficit=GlanceRow(first=8, five=60, ten=130),
+        spending_subject_to_appropriation=GlanceRow(first=82, five=659, ten=None),
+        cbo_page="# H.R. 1, Sample Act",
+    )

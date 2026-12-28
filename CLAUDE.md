@@ -178,7 +178,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   the day CBO `published` the estimate.
   Beside `sync_dataset` it has six folders: `hugging_face/`, which publishes the
   LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
-  Commands): a row for each example (`row_of`), in the split `test`, under the card `README.md`
+  Commands): a row for each example (`hub_row_of`, which answers with a `HubRow`), in the split `test`, under the card `README.md`
   beside it; `find_cases/`, what `sync_dataset` finds the cases with (`read_feed`, `is_candidate`,
   `bill_url_of`, `headline_of`); `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each

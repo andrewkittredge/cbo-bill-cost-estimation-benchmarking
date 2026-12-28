@@ -1,11 +1,13 @@
 import argparse
+from operator import attrgetter
 from pathlib import Path
 
 from datasets import Dataset  # pyright: ignore[reportMissingTypeStubs]
 from huggingface_hub import HfApi
 from langsmith import Client
 
-from build_dataset.hugging_face.row_of import row_of
+from build_dataset.hugging_face.hub_row import HUB_ROWS_ADAPTER
+from build_dataset.hugging_face.hub_row_of import hub_row_of
 from build_dataset.sync_dataset import DATASET
 
 CARD = Path(__file__).parent / "README.md"
@@ -28,8 +30,9 @@ def publish_dataset(client: Client, hub: HfApi, repo: str) -> None:
         huggingface_hub.errors.HfHubHTTPError: If the Hub refuses a request.
     """
     examples = client.list_examples(dataset_name=DATASET)  # pyright: ignore[reportUnknownMemberType]
-    rows = [row_of(example) for example in examples]
-    rows.sort(key=_id_of)
+    rows = [hub_row_of(example) for example in examples]
+    rows.sort(key=attrgetter("id"))
+    records = HUB_ROWS_ADAPTER.dump_python(rows)
     hub.create_repo(repo, repo_type="dataset", exist_ok=True)
     hub.upload_file(
         path_or_fileobj=CARD,
@@ -37,12 +40,8 @@ def publish_dataset(client: Client, hub: HfApi, repo: str) -> None:
         repo_id=repo,
         repo_type="dataset",
     )
-    dataset = Dataset.from_list(rows)  # pyright: ignore[reportUnknownMemberType]
+    dataset = Dataset.from_list(records)  # pyright: ignore[reportUnknownMemberType]
     dataset.push_to_hub(repo, split="test")  # pyright: ignore[reportUnknownMemberType]
-
-
-def _id_of(row: dict[str, str]) -> str:
-    return row["id"]
 
 
 if __name__ == "__main__":
