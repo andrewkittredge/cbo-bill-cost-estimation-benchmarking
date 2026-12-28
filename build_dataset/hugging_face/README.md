@@ -27,6 +27,10 @@ The code that builds the dataset, with an agent that makes the prediction and
 an evaluation that scores it, is on GitHub:
 [andrewkittredge/cbo-budge-estimation-replication](https://github.com/andrewkittredge/cbo-budge-estimation-replication).
 
+The code that builds the dataset, with an agent that makes the prediction and
+an evaluation that scores it, is on GitHub:
+[andrewkittredge/cbo-budge-estimation-replication](https://github.com/andrewkittredge/cbo-budge-estimation-replication).
+
 ## The task
 
 Given `bill`, `version` and `bill_text`, predict the effects of the bill, in
