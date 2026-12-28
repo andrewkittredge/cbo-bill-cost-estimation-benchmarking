@@ -157,8 +157,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   is formula-harness's), an example for each. `sync_dataset` (run on its own: see Commands) adds cases to it from
   CBO's newest estimates, and leaves the examples it already holds as they are: it reads CBO's list of a Congress's
   estimates (the 119th's, or the one `--congress` names: `read_feed`, one request from this machine: cbo.gov answers a script for its list, though not for an estimate's page) and makes a case of each
-  estimate, newest first, that is of one bill, was published since July 2026 (after the agent's
-  model was trained), is not in the dataset yet, has the text CBO scored of its bill on govinfo.gov (`bill_url_of`, which
+  estimate, newest first, that is of one bill, is not in the dataset yet, has the text CBO scored of its bill on govinfo.gov (`bill_url_of`, which
   goes by govinfo.gov's record of the bill, a `BillStatus`: its steps in Congress and the printings of its text, read by
   `bill_status_of` with one request from this machine. The text is the printing from the stage the estimate's description
   names, dated on or after the day it names, or, where a committee reported the bill without changing it and that printing

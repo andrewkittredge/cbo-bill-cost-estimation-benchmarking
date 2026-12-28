@@ -30,8 +30,7 @@ until it has added `--count` cases. An estimate becomes a case if it passes
 every step:
 
 1. **`read_feed`** reads CBO's list: one request to cbo.gov.
-2. **`is_candidate`** keeps an estimate of one bill, published since July
-   2026 (after the agent's model was trained), that is not a case yet.
+2. **`is_candidate`** keeps an estimate of one bill that is not a case yet.
 3. **`bill_status_of`** reads govinfo.gov's record of the bill: its steps in
    Congress and the printings of its text. One request.
 4. **`bill_url_of`** finds the text CBO scored: the printing from the stage

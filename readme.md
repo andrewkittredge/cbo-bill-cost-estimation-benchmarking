@@ -45,9 +45,6 @@ Two gaps remain. The searcher's web search does not go through these checks: the
 same sites are blocked there, but no judge reads the results. And the judge is a
 model, so it can miss a page that leaks.
 
-The cases are estimates published since July 2026, after the agent's model was
-trained, so that it has not seen them in training.
-
 ## Judges
 
 The evaluation uses two LLM judges:

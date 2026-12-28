@@ -23,11 +23,6 @@ Congressional Budget Office does? Each row is one bill of the 119th Congress:
 the bill, the version CBO scored, its text, and the "At a Glance" table of the
 cost estimate CBO published of it.
 
-Every estimate here was published in July 2026 or later, so that it is newer
-than the training data of the models the dataset was first used to test. The
-column `published` has the day: check it against the training cutoff of the
-model you test, and drop the rows that are older.
-
 ## The task
 
 Given `bill`, `version` and `bill_text`, predict the effects of the bill, in
@@ -68,12 +63,11 @@ and "not estimated" is null.
 ## How the cases were chosen
 
 From CBO's list of its cost estimates for the 119th Congress, newest first,
-an estimate became a case if it is of one bill, was published in July 2026 or
-later, has the text CBO scored of its bill on govinfo.gov, and has a headline
-figure in its At a Glance box that is not zero. Most estimates are passed over
-because the bill has no budgetary effect. Which text CBO scored is worked out
-from govinfo.gov's record of the bill: the steps it took in Congress and the
-printings of its text.
+an estimate became a case if it is of one bill, has the text CBO scored of its
+bill on govinfo.gov, and has a headline figure in its At a Glance box that is
+not zero. Most estimates are passed over because the bill has no budgetary
+effect. Which text CBO scored is worked out from govinfo.gov's record of the
+bill: the steps it took in Congress and the printings of its text.
 
 ## How the columns were made
 

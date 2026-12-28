@@ -77,5 +77,3 @@ These causes come from the difference judge's explanations, mostly of the larger
   decrease, the score adds up how far each is from zero, so seven bills have scores from 2.3 to 7.5. The median
   describes a typical bill better.
 - **Only one figure per bill is scored.** The rest of the table can be wrong without changing the score.
-- **One case is older than the rest.** CBO published its estimate of H.R. 2978 in June 2026,
-  before the July start of the other cases.
