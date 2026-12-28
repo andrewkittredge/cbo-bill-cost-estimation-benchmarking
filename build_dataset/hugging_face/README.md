@@ -56,7 +56,7 @@ the second. 0.3 is a factor of two, 1 a factor of ten.
 | `bill` | The bill's number and title. |
 | `published` | The day CBO published its estimate. |
 | `version` | The version of the bill CBO scored, as CBO describes it. |
-| `bill_url` | Where the bill's text is published on govinfo.gov: the version CBO scored, or the nearest one published. |
+| `bill_url` | Where govinfo.gov publishes the text CBO scored: the printing from the stage `version` names or, where a committee reported the bill without changing it and that printing is not published, the text the committee took up, which is the same. |
 | `bill_text` | The text at `bill_url`, as Markdown. |
 | `cbo_url` | The page of CBO's estimate. |
 | `periods` | The headings of the three columns of the At a Glance box, as printed, for example `2027`, `2027-2031`, `2027-2036`. |
@@ -70,9 +70,11 @@ and "not estimated" is null.
 
 From CBO's list of its cost estimates for the 119th Congress, newest first,
 an estimate became a case if it is of one bill, was published in July 2026 or
-later, has its bill's text on govinfo.gov, and has a headline figure in its
-At a Glance box that is not zero. Most estimates are passed over because the
-bill has no budgetary effect.
+later, has the text CBO scored of its bill on govinfo.gov, and has a headline
+figure in its At a Glance box that is not zero. Most estimates are passed over
+because the bill has no budgetary effect. Which text CBO scored is worked out
+from govinfo.gov's record of the bill: the steps it took in Congress and the
+printings of its text.
 
 ## How the columns were made
 
@@ -86,8 +88,10 @@ hand: check a figure against `cbo_url` before relying on it.
 - The dataset is small, and its bills are not a sample of all legislation:
   bills with no budgetary effect are left out.
 - CBO's estimate is itself a forecast, not what the bill turned out to cost.
-- `bill_text` is sometimes a different version of the bill from the one CBO
-  scored, where that one is not published.
+- A bill a committee changed is left out until the committee's report is
+  printed, which may be months later or never: the text CBO scored of it is
+  published nowhere else. The dataset has fewer such bills than Congress
+  considers.
 
 ## License
 

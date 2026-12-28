@@ -1,4 +1,14 @@
+import uuid
 from dataclasses import dataclass
+
+from slugify import slugify
+
+NAMESPACE = uuid.UUID("b19a452e-7a95-47cc-82f5-00f6ca8f6989")
+"""Example ids are derived from case ids under this namespace, so a case's
+example can be found from its id (the experiment's `--case`)."""
+
+ID_LENGTH = 50
+"""The longest a case's id may be, in characters."""
 
 
 @dataclass
@@ -21,3 +31,16 @@ class Estimate:
 
     published: str
     """The day CBO published the estimate."""
+
+    @property
+    def case_id(self) -> str:
+        """What names the estimate's case in LangSmith: its bill's title,
+        without the number, as a slug of at most `ID_LENGTH` characters."""
+        name = self.title.removeprefix(self.bill_number + ", ")
+        return slugify(name, max_length=ID_LENGTH, word_boundary=True)
+
+    @property
+    def example_id(self) -> uuid.UUID:
+        """The id of the LangSmith example of the estimate's case, derived
+        from `case_id` under `NAMESPACE`."""
+        return uuid.uuid5(NAMESPACE, self.case_id)

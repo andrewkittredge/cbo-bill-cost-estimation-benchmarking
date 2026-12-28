@@ -23,13 +23,13 @@ def test_row_holds_the_case_the_bill_and_cbos_estimate() -> None:
     """A row has the case's metadata, the inputs and CBO's estimate, flat."""
     cbo = sample_cbo()
     reference = Reference(cbo_url=CBO_URL, cbo=cbo, page="# H.R. 1, Sample Act")
-    wanted = example_of("sample", ESTIMATE, BILL_URL, "A BILL", reference, 130)
+    wanted = example_of(ESTIMATE, BILL_URL, "A BILL", reference, 130)
     example = Example(dataset_id=wanted["id"], **wanted)
 
     row = hub_row_of(example)
 
     assert row == HubRow(
-        id="sample",
+        id="sample-act",
         published="2026-07-17",
         bill="H.R. 1, Sample Act",
         version="As passed by the House",

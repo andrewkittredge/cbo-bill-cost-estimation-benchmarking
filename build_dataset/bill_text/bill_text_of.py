@@ -23,11 +23,16 @@ def bill_text_of(bill_url: str) -> str:
         machine (govinfo.gov answers a script, which congress.gov does not).
 
     Raises:
-        requests.RequestException: If the request fails or the site answers
-            with an error.
+        requests.RequestException: If the request fails, the site answers
+            with an error, or it sends the request on to another page:
+            that is how govinfo.gov answers for a text it does not publish,
+            and the page it sends to does not answer with an error.
         MarkItDownException: If what came back could not be read as text.
     """
-    response = requests.get(bill_url, headers=HEADERS, timeout=TIMEOUT)
+    response = requests.get(bill_url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=False)
     response.raise_for_status()
+    if response.is_redirect:
+        elsewhere = response.headers["Location"]
+        raise requests.HTTPError(f"{bill_url} is not published: the request was sent on to {elsewhere}.", response=response)
     converted = CONVERTER.convert_response(response)
     return converted.text_content

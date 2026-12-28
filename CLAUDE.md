@@ -153,18 +153,23 @@ question; here the formula tree is gone and the agent's answer is the table.
   `pyproject.toml` (the project `build-dataset`), is a member of the uv workspace, and is
   imported from the repo root, not built or installed. It imports `llm/` and `answer_form/`, and nothing of
   `agent/` or `evaluate/`. No file holds the cases: the LangSmith
-  dataset `cbo-cost-estimates-v2` does (not `formula-harness-cbo`, which
+  dataset `cbo-cost-estimates-v3` does (not `formula-harness-cbo`, which
   is formula-harness's), an example for each. `sync_dataset` (run on its own: see Commands) adds cases to it from
   CBO's newest estimates, and leaves the examples it already holds as they are: it reads CBO's list of the 119th Congress's
   estimates (`read_feed`, one Claude Haiku call with the API's web fetch) and makes a case of each
   estimate, newest first, that is of one bill, was published since July 2026 (after the agent's
-  model was trained), is not in the dataset yet, has its bill's text on govinfo.gov (`bill_url_of`: the version CBO scored, or
-  the bill as introduced) and a headline figure
+  model was trained), is not in the dataset yet, has the text CBO scored of its bill on govinfo.gov (`bill_url_of`, which
+  goes by govinfo.gov's record of the bill, a `BillStatus`: its steps in Congress and the printings of its text, read by
+  `bill_status_of` with one request from this machine. The text is the printing from the stage the estimate's description
+  names, dated on or after the day it names, or, where a committee reported the bill without changing it and that printing
+  is not published, the text the committee took up: the bill as introduced, or as the other chamber passed it. An estimate
+  of a bill a committee changed is passed over until its report is printed, and a later run tries it again) and a headline figure
   that is not zero in its At a Glance box (`headline_of`: the change in the deficit over ten years or, where that is zero, the
   spending subject to appropriation over five). Each case is written as it is found (`example_of`). Its example's inputs are the `bill` (its number and title), the `version` CBO scored, the
   `bill_url` and the bill's text (`bill_text`), which `bill_text_of` reads
   from there with one request from this machine (`requests`, then
-  `markitdown`). Its reference output (`Reference`) is
+  `markitdown`; a request govinfo.gov sends on to another page is an error: that is its answer for a text it does not
+  publish). Its reference output (`Reference`) is
   CBO's estimate: its `cbo_url`, the estimate in its page as Markdown (`page`) and its At a
   Glance box, `cbo` (a `CboGlance`: the three column headings as printed and
   four rows, a `GlanceRow` each; an asterisk is 0, "not estimated" is null).
@@ -174,13 +179,13 @@ question; here the formula tree is gone and the agent's answer is the table.
   returned (`page_text`), cut down to its section "Estimate" (`estimate_section`: the At a Glance box and the estimate's text, without the site's menus and the sections after it), the box is Claude's copy of it. An example's outputs are an `Expected`
   (`example/expected.py`): the `Reference` and two keys more, `CBO_estimate`,
   the headline figure, which the evaluator scores the agent against, and `periods`, the box's three column headings. Its
-  metadata has the case's id (`case`, made from the bill's title: the example's id is derived from it), the `bill` and
+  metadata has the case's id (`case`, the `Estimate`'s `case_id`, made from the bill's title: the example's id, its `example_id`, is derived from it), the `bill` and
   the day CBO `published` the estimate.
   Beside `sync_dataset` it has six folders: `hugging_face/`, which publishes the
   LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
   Commands): a row for each example (`hub_row_of`, which answers with a `HubRow`), in the split `test`, under the card `README.md`
   beside it; `find_cases/`, what `sync_dataset` finds the cases with (`read_feed`, `is_candidate`,
-  `bill_url_of`, `headline_of`); `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`;
+  `bill_status_of`, `bill_url_of`, `headline_of`); `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
   case becomes. Its tests are in `tests/build_dataset/`, laid out the same way.
 

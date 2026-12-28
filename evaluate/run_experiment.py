@@ -7,7 +7,7 @@ from typing import Any
 from langsmith import Client
 from langsmith.env import get_git_info
 
-from build_dataset.example.example_of import NAMESPACE
+from build_dataset.find_cases.estimate import NAMESPACE
 from build_dataset.sync_dataset import DATASET
 from evaluate.judges.explain_estimate_difference import (
     explain_estimate_difference,

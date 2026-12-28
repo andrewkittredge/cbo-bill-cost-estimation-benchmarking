@@ -1,12 +1,11 @@
 import argparse
-import uuid
 
 from langsmith import Client
-from slugify import slugify
 from tqdm import tqdm
 
 from build_dataset.bill_text.bill_text_of import bill_text_of
-from build_dataset.example.example_of import NAMESPACE, example_of
+from build_dataset.example.example_of import example_of
+from build_dataset.find_cases.bill_status_of import bill_status_of
 from build_dataset.find_cases.bill_url_of import bill_url_of
 from build_dataset.find_cases.headline_of import headline_of
 from build_dataset.find_cases.is_candidate import is_candidate
@@ -14,15 +13,11 @@ from build_dataset.find_cases.read_feed import read_feed
 from build_dataset.read_cbo.read_cbo import read_cbo
 from llm.llm_error import LLMError
 
-DATASET = "cbo-cost-estimates-v2"
+DATASET = "cbo-cost-estimates-v3"
 DESCRIPTION = """\
 Bills to predict the At a Glance table of a cost estimate of, each with \
 its version, its text and the Congressional Budget Office's own estimate. Found in \
 CBO's list of its newest cost estimates."""
-
-ID_LENGTH = 50
-"""The longest a case's id may be, in characters."""
-
 
 def sync_dataset(client: Client, count: int) -> None:
     """Add cases to the LangSmith dataset from CBO's newest cost estimates.
@@ -30,9 +25,12 @@ def sync_dataset(client: Client, count: int) -> None:
     Creates the dataset on first use. Reads CBO's list of estimates
     (`read_feed`) and goes down it, newest first, past the estimates the
     dataset already holds. An estimate becomes a case when govinfo.gov
-    publishes its bill's text (`bill_url_of`), its page and At a Glance box
-    can be read (`read_cbo`, one Claude call for each estimate tried) and
-    the box has a headline figure that is not zero (`headline_of`). The
+    publishes the text CBO scored of its bill (`bill_url_of`, which goes by
+    govinfo.gov's record of the bill, `bill_status_of`), its page and At a
+    Glance box can be read (`read_cbo`, one Claude call for each estimate
+    tried) and the box has a headline figure that is not zero
+    (`headline_of`). An estimate passed over because that text is not
+    published is tried again by a later run, when it may be. The
     bill's text is then read (`bill_text_of`) and the case is written to
     the dataset as an example (`example_of`), one at a time, so what was
     found is kept if a later call fails. The examples the dataset already
@@ -47,6 +45,8 @@ def sync_dataset(client: Client, count: int) -> None:
         LLMError: If CBO's list could not be read.
         anthropic.APIError: If an API call fails.
         requests.RequestException: If a request to govinfo.gov fails.
+        xml.etree.ElementTree.ParseError: If CBO's list or govinfo.gov's
+            record of a bill is not XML.
         MarkItDownException: If a bill's text came back as something that
             could not be read.
     """
@@ -64,15 +64,16 @@ def sync_dataset(client: Client, count: int) -> None:
         for estimate in candidates:
             if progress.n == count:
                 break
-            name = estimate.title.removeprefix(estimate.bill_number + ", ")
-            case_id = slugify(name, max_length=ID_LENGTH, word_boundary=True)
-            example_id = uuid.uuid5(NAMESPACE, case_id)
-            if example_id in saved_ids:
-                progress.write(f"skipped (a case is named {case_id}): {estimate.title}")
+            if estimate.example_id in saved_ids:
+                progress.write(f"skipped (a case is named {estimate.case_id}): {estimate.title}")
                 continue
-            bill_url = bill_url_of(estimate)
+            status = bill_status_of(estimate)
+            if status is None:
+                progress.write(f"skipped (no record on govinfo.gov): {estimate.title}")
+                continue
+            bill_url = bill_url_of(estimate, status)
             if bill_url is None:
-                progress.write(f"skipped (no text on govinfo.gov): {estimate.title}")
+                progress.write(f"skipped (the text CBO scored is not on govinfo.gov): {estimate.title}")
                 continue
             try:
                 reference = read_cbo(estimate.title, estimate.cbo_url)
@@ -84,11 +85,11 @@ def sync_dataset(client: Client, count: int) -> None:
                 progress.write(f"skipped (no budgetary effect): {estimate.title}")
                 continue
             bill_text = bill_text_of(bill_url)
-            example = example_of(case_id, estimate, bill_url, bill_text, reference, headline.millions)
+            example = example_of(estimate, bill_url, bill_text, reference, headline.millions)
             client.create_examples(dataset_id=dataset.id, examples=[example])  # pyright: ignore[reportUnknownMemberType]
-            saved_ids.add(example_id)
+            saved_ids.add(estimate.example_id)
             progress.update(1)
-            progress.write(f"added {case_id}: {headline.millions:,.0f} over {headline.period}")
+            progress.write(f"added {estimate.case_id}: {headline.millions:,.0f} over {headline.period}")
 
 
 if __name__ == "__main__":

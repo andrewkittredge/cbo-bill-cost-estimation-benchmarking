@@ -25,7 +25,7 @@ def sample_reference() -> Reference:
 def sample_example() -> dict[str, Any]:
     """The example of the sample bill's case."""
     reference = sample_reference()
-    return example_of("sample", ESTIMATE, BILL_URL, "A BILL", reference, 130)
+    return example_of(ESTIMATE, BILL_URL, "A BILL", reference, 130)
 
 
 def test_the_inputs_are_the_bill_the_version_cbo_scored_and_the_text():
@@ -43,7 +43,7 @@ def test_the_metadata_names_the_case():
     """Its id, its bill and the day CBO published the estimate."""
     example = sample_example()
     assert example["metadata"] == {
-        "case": "sample",
+        "case": "sample-act",
         "bill": "H.R. 1, Sample Act",
         "published": "2026-07-17",
     }

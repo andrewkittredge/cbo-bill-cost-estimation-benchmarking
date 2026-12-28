@@ -1,17 +1,11 @@
-import uuid
 from typing import Any
 
 from build_dataset.example.expected import EXPECTED_ADAPTER, Expected
 from build_dataset.find_cases.estimate import Estimate
 from build_dataset.reference.reference import Reference
 
-NAMESPACE = uuid.UUID("b19a452e-7a95-47cc-82f5-00f6ca8f6989")
-"""Example ids are derived from case ids under this namespace, so a case's
-example can be found from its id (the experiment's `--case`)."""
-
 
 def example_of(
-    case_id: str,
     estimate: Estimate,
     bill_url: str,
     bill_text: str,
@@ -21,7 +15,6 @@ def example_of(
     """Turn an estimate in CBO's list into the LangSmith example of its case.
 
     Args:
-        case_id: What names the case in LangSmith.
         estimate: The estimate, as CBO's list has it.
         bill_url: Where govinfo.gov publishes the text of the estimate's bill.
         bill_text: The text read from there.
@@ -44,7 +37,7 @@ def example_of(
         periods=reference.cbo.periods,
     )
     return {
-        "id": uuid.uuid5(NAMESPACE, case_id),
+        "id": estimate.example_id,
         "inputs": {
             "bill": estimate.title,
             "version": estimate.description,
@@ -52,5 +45,5 @@ def example_of(
             "bill_text": bill_text,
         },
         "outputs": EXPECTED_ADAPTER.dump_python(expected),
-        "metadata": {"case": case_id, "bill": estimate.title, "published": estimate.published},
+        "metadata": {"case": estimate.case_id, "bill": estimate.title, "published": estimate.published},
     }

@@ -1,4 +1,4 @@
-from build_dataset.find_cases.bill_urls import BILL_NUMBER
+from build_dataset.find_cases.bill_number import BILL_NUMBER
 from build_dataset.find_cases.estimate import Estimate
 
 SINCE = "2026-07-01"

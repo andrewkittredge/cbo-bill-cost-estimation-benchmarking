@@ -29,3 +29,14 @@ def test_the_text_is_read_from_the_bill_s_address(monkeypatch: pytest.MonkeyPatc
     assert bill_text_of(BILL_URL) == "A BILL"
     assert get.call_count == 1
     assert get.call_args.args == (BILL_URL,)
+
+
+def test_a_text_the_site_does_not_publish_is_an_error(monkeypatch: pytest.MonkeyPatch):
+    """govinfo.gov sends the request on to its error page, which answers 200."""
+    sent_on = requests.Response()
+    sent_on.status_code = 302
+    sent_on.headers["Location"] = "https://www.govinfo.gov/error"
+    get = Mock(return_value=sent_on)
+    monkeypatch.setattr(bill_text_of_module.requests, "get", get)
+    with pytest.raises(requests.HTTPError):
+        bill_text_of(BILL_URL)
