@@ -34,20 +34,21 @@ question; here the formula tree is gone and the agent's answer is the table.
   `Finding`s, each with the page it was read on, and what is missing. The
   analyst, sent the legislation and the research, answers with an `Effects`: an `Effect` for
   each provision that changes a row, its amounts and how they were worked
-  out. The writer, sent the legislation and the effects, adds them up and answers with an
-  `AtAGlanceTable` (`subagents/step_4_writer/at_a_glance_table.py`):
-  the bill, its version, the first fiscal year, three rows (`direct_spending`,
+  out. The writer, sent the legislation and the effects, adds them up and answers with a
+  `Prediction` (`subagents/step_4_writer/prediction.py`):
+  the bill, its version, the table (`table`, an `AtAGlanceTable`, of `at_a_glance/`: the headings of its
+  three columns, `periods`, and three rows, `direct_spending`,
   `revenues`, `spending_subject_to_appropriation`, each a `Windows`: the
   amount in millions of dollars over the first year, the first five and the
-  first ten) and the basis of the figures in prose. That table is the run's
-  answer. There are no components, figures
+  first ten) and the basis of the figures in prose. That prediction is the run's
+  answer. The table has no row for the deficit. There are no components, figures
   by year or formulas: the arithmetic is Claude's, and nothing in the code
   checks it. Each
   subagent is a folder under `subagents/` (`step_1_reader/`, `step_2_researcher/`,
   `step_3_analyst/`, `step_4_writer/`) with its own `instructions.md` and the form it answers in,
   with that form's parts: `Legislation`, `Provision` and `Row` in the reader's, `Effects` and `Effect` in the analyst's,
-  `AtAGlanceTable` and `Windows` in the writer's, `PageAnswer` and `Passage` in the page reader's. The
-  analyst's `Effect` takes its `Row` from the reader's folder and its `Windows` from the writer's.
+  `Prediction` in the writer's, `PageAnswer` and `Passage` in the page reader's. The
+  analyst's `Effect` takes its `Row` from the reader's folder and its `Windows` from `at_a_glance/`.
   `Research` and its `Finding`, which the researcher and the searcher both answer in, are in no
   subagent's folder but in `models/`. `subagents/README.md`
   says how they were built. `build_graph.py` turns off the general-purpose
@@ -73,18 +74,16 @@ question; here the formula tree is gone and the agent's answer is the table.
   context (`context`), of which below. It runs
   the graph once (`invoke`, with that context, so nothing is streamed
   and no step is logged: a run's fetches are in its LangSmith
-  trace) and returns the writer's answer, the `AtAGlanceTable`, as the
+  trace) and returns the writer's answer, the `Prediction`, as the
   writer gave it. Each node starts its subagent with the bill's text in the
   file `/bill.md` (`BILL_PATH`) and no other file: the reader reads all of
   it with `read_file`, and the researcher and the analyst may.
-  The table's fourth row is a computed field of `AtAGlanceTable`, `deficit`: direct
-  spending less revenues. Written out (`model_dump`), a table has it too,
-  and it is worked out again when the table is read back. The table
-  lays itself out as a page of markdown (`AtAGlanceTable.markdown`, which
-  fills the Jinja template `at_a_glance_table.md.jinja` beside it: the bill,
-  the table, then the basis). `models/markdown/` has what that template and the
-  eval's share: `template`, which loads one, its filter `amount_text` and
-  `ROWS`, the table's rows and their labels. `models/` has nothing else but the
+  The prediction
+  lays itself out as a page of markdown (`Prediction.markdown`, which
+  fills the Jinja template `prediction.md.jinja` beside it: the bill,
+  the table, then the basis). Beside them, in `subagents/step_4_writer/`, are `template`, which loads a Jinja
+  template that writes markdown, and its filter `amount_text`: `RunSubAgent` loads its message with
+  `template`, and the eval its comparison. `models/` has nothing but the
   graph's state and `Research` with its `Finding`.
 
   Only `build_graph.py` and `predict_cost_estimate.py` are at the top of `agent/`: the rest
@@ -118,7 +117,18 @@ question; here the formula tree is gone and the agent's answer is the table.
   description in the JSON schema Claude is sent (`use_attribute_docstrings`). A new answer form extends it. Like
   `agent/` it has its own `pyproject.toml` (the project `answer-form`), is a member of the uv workspace, and is
   imported from the repo root, not built or installed. It imports nothing of the repo's other packages;
-  `agent/`, `leak_detection/`, `build_dataset/` and `evaluate/` import it.
+  `agent/`, `at_a_glance/`, `leak_detection/`, `build_dataset/` and `evaluate/` import it.
+
+- `at_a_glance/`: a top-level package, the At a Glance table of a cost estimate, the one model CBO's table and the
+  agent's are both kept in. Like `agent/` it has its own `pyproject.toml` (the project `at-a-glance`), is a member of the
+  uv workspace, and is imported from the repo root, not built or installed. Of the repo's other packages it imports
+  `answer_form/` alone; `agent/`, `build_dataset/` and `evaluate/` import it. `AtAGlanceTable` is the table: `periods`,
+  the headings of its three columns (CBO's as printed, which are not always one, five and ten years: '2026',
+  '2026-2031', '2026-2036'), and three rows, `direct_spending`, `revenues` and `spending_subject_to_appropriation`, each a
+  `Windows` (`first`, `five`, `ten`: the amount under each column in millions of dollars, None where it is not
+  estimated). The table's row for the deficit is not kept: nothing is scored on it. Claude fills the model in twice,
+  told how by each caller's instructions: the writer with the agent's figures (every amount a number, an amount under
+  half a million dollars as its estimate), and `read_cbo` with CBO's (an asterisk is 0, "not estimated" is null).
 
 - `llm/`: a top-level package, the Claude model and its sign-in, which the
   agent and the eval both use. Like `agent/` it has its own `pyproject.toml`
@@ -160,7 +170,7 @@ question; here the formula tree is gone and the agent's answer is the table.
 - `build_dataset/`: a top-level package, the eval's dataset: its cases, CBO's
   estimates of them, and what builds and publishes it. Like `agent/` it has its own
   `pyproject.toml` (the project `build-dataset`), is a member of the uv workspace, and is
-  imported from the repo root, not built or installed. It imports `llm/` and `answer_form/`, and nothing of
+  imported from the repo root, not built or installed. It imports `llm/`, `answer_form/` and `at_a_glance/`, and nothing of
   `agent/` or `evaluate/`. No file holds the cases: the LangSmith
   dataset `cbo-cost-estimates-v3` does (not `formula-harness-cbo`, which
   is formula-harness's), an example for each. `sync_dataset` (run on its own: see Commands) adds cases to it from
@@ -171,35 +181,40 @@ question; here the formula tree is gone and the agent's answer is the table.
   `bill_status_of` with one request from this machine. The text is the printing from the stage the estimate's description
   names, dated on or after the day it names, or, where a committee reported the bill without changing it and that printing
   is not published, the text the committee took up: the bill as introduced, or as the other chamber passed it. An estimate
-  of a bill a committee changed is passed over until its report is printed, and a later run tries it again) and a headline figure
-  that is not zero in its At a Glance box (`headline_of`: the change in the deficit over ten years or, where that is zero, the
-  spending subject to appropriation over five). Claude then says whether that figure is a specified authorization
-  (`headline_source_of`, in `headline_source/`, which answers with a `HeadlineSource`: one call of `MODEL` (`chat_model`) for each case added, sent
+  of a bill a committee changed is passed over until its report is printed, and a later run tries it again) and, in its At a Glance box, one of the
+  two figures the agent is scored on that is not zero (`has_budgetary_effect`: direct spending over ten years, the box's third column, and
+  spending subject to appropriation over five, its second). Where the second is not zero, Claude then says whether it is a specified authorization
+  (`authorization_source_of`, in `authorization_source/`, which answers with an `AuthorizationSource`: one call of `MODEL` (`chat_model`) for each such case added, sent
   the figure and the estimate in CBO's page, not the bill's text; its system prompt `instructions.md` and its message `prompt.md` are beside it): spending subject to
   appropriation of which more than half is the outlays from amounts named in dollars, by the bill or by the law whose
-  authorization it extends to later years. A change in the deficit is never one. Predicting such a figure is adding the
+  authorization it extends to later years. Predicting such a figure is adding the
   amounts up, not estimating, so the case is added all the same, marked, and the experiment leaves it out. Each case is written as it is found (`lang_smith_example`, which answers with a `CaseExample`: its id, `Inputs`, `Expected` and `Metadata`, written as the dict LangSmith takes by `CASE_EXAMPLE_ADAPTER`). Its example's inputs are the `bill` (its number and title), the `version` CBO scored, the
   `bill_url` and the bill's text (`bill_text`), which `bill_text_of` reads
   from there with one request from this machine (`requests`, then
   `markitdown`; a request govinfo.gov sends on to another page is an error: that is its answer for a text it does not
   publish). Its reference output (`Reference`) is
   CBO's estimate: its `cbo_url`, the estimate in its page as Markdown (`page`) and its At a
-  Glance box, `cbo` (a `CboGlance`: the three column headings as printed and
-  four rows, a `GlanceRow` each; an asterisk is 0, "not estimated" is null).
+  Glance box, `cbo` (an `AtAGlanceTable`, of `at_a_glance/`: the three column headings as printed and
+  three of its rows, a `Windows` each; an asterisk is 0, "not estimated" is null; the row of the deficit is not copied).
   `read_cbo` reads both with one Claude call through the Anthropic client,
   whose one tool is the API's web fetch allowed on cbo.gov only (cbo.gov
   refuses a download from a script here): the page is the text the fetch
   returned (`page_text`), cut down to its section "Estimate" (`estimate_section`: the At a Glance box and the estimate's text, without the site's menus and the sections after it), the box is Claude's copy of it. An example's outputs are an `Expected`
-  (`example/expected.py`): the `Reference` and two keys more, `CBO_estimate`,
-  the headline figure, which the evaluator scores the agent against, and `periods`, the box's three column headings. Its
+  (`example/expected.py`): the `Reference` and three keys more, which repeat what the box holds for reading in LangSmith
+  and which nothing reads back: `CBO_direct_spending` and `CBO_spending_subject_to_appropriation`,
+  the two figures the agent is scored on, and `periods`, the box's three column headings. Its
   metadata has the case's id (`case`, the `Estimate`'s `case_id`, made from the bill's number and title, as `hr-2102-sample-act-of-2026`: the example's id, its `example_id`, is derived from it), the `bill`,
-  the day CBO `published` the estimate, `CBO_estimate` again and `specified_authorization`, the `HeadlineSource`'s verdict: LangSmith's table of the dataset's examples has a column for
+  the day CBO `published` the estimate, the two figures again and `specified_authorization`, the `AuthorizationSource`'s verdict (false where the spending subject to appropriation is zero): LangSmith's table of the dataset's examples has a column for
   each key of an example's metadata, and none for a key of its outputs, and its examples can be listed by a key of their metadata.
+  The examples made before the agent was scored on two figures were chosen by a headline figure (the change in the deficit over
+  ten years or, where that was zero, the spending subject to appropriation over five): they keep the box's row of the deficit and
+  that figure (`CBO_estimate`), which are passed over when an example is read, and lack the two keys that replaced it. Where the
+  deficit was the headline, no model was asked whether the spending subject to appropriation is a specified authorization.
   Beside `sync_dataset` it has seven folders: `hugging_face/`, which publishes the
   LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
   Commands): a row for each example (`hub_row_of`, which answers with a `HubRow`), in the split `test`, under the card `README.md`
   beside it; `find_cases/`, what `sync_dataset` finds the cases with (`read_feed`, `is_candidate`,
-  `bill_status_of`, `bill_url_of`, `headline_of`); `headline_source/`, `headline_source_of`; `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`;
+  `bill_status_of`, `bill_url_of`, `has_budgetary_effect`); `authorization_source/`, `authorization_source_of`; `bill_text/`, `bill_text_of`; `reference/`, the `Reference`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
   case becomes. Its tests are in `tests/build_dataset/`, laid out the same way.
 
@@ -208,9 +223,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`python -m evaluate`). Like `agent/` it has its own `pyproject.toml` (the project
   `evaluate`), is a member of the uv workspace, and is imported from the repo root, not
   built or installed. It runs over the LangSmith dataset `build_dataset/` builds: an example's inputs are the
-  `bill`, its `version`, the `bill_url` and the bill's text, and its outputs an `Expected` (CBO's estimate, a `Reference`, and
-  the headline figure the evaluator scores the agent against, `CBO_estimate`). It runs over the cases whose headline figure CBO
-  estimated: `run_experiment` lists the examples whose metadata has `specified_authorization` false (`ESTIMATED`), and
+  `bill`, its `version`, the `bill_url` and the bill's text, and its outputs an `Expected`, read as the `Reference` it holds (CBO's estimate,
+  with its At a Glance table). It runs over the cases whose spending subject to appropriation is not marked a specified
+  authorization: `run_experiment` lists the examples whose metadata has `specified_authorization` false (`ESTIMATED`), and
   those marked true only when they are named (`--case`). `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
   on the models the experiment was started with (`--model`, and `--searcher-model` for the searcher, by default the same,
   which `run_experiment` binds to it with `partial`, names the experiment after, following the git branch checked out,
@@ -228,30 +243,32 @@ question; here the formula tree is gone and the agent's answer is the table.
   of the bill (`page_leak`, one call per page fetched, or per part of a long one): an article that
   quotes it, say. A page refused either way is listed in the run's `pages` (the guard's),
   with the kind `blocked` or `withheld`, beside the ones read (`fetched`). What the searcher's
-  web search returned is not in `pages`, and no judge reads it: only the blocked sites are kept out of it. Its output (`Answer`) is the table as markdown, for reading in
-  LangSmith (`AtAGlanceTable.markdown`), the
-  `AtAGlanceTable` (with its `deficit`) and the pages the subagents asked
+  web search returned is not in `pages`, and no judge reads it: only the blocked sites are kept out of it. Its output (`Answer`) is the prediction as markdown, for reading in
+  LangSmith (`Prediction.markdown`), the
+  `Prediction` (`glance`, whose `table` is the `AtAGlanceTable`) and the pages the subagents asked
   to fetch.
   There is one evaluator, `explain_estimate_difference`. CBO's estimate is the example's reference
-  output, so it fetches nothing. `amount_text` (in `agent/models/markdown/`) prints an
-  amount under half a million dollars as `*`, as CBO does. `explain_estimate_difference` has Claude explain why the
-  agent's figure differs from CBO's headline figure (the example's `CBO_estimate`; the agent's is its own for
-  the same row and column, which `agent_estimate_of` picks as `headline_of` picked CBO's: its `deficit` over
-  ten years where CBO's is not zero, otherwise its spending subject to appropriation over five): one call of `MODEL`, whichever model the agent used
+  output, so it fetches nothing. `amount_text` (in `agent/subagents/step_4_writer/`) prints an
+  amount under half a million dollars as `*`, as CBO does. `explain_estimate_difference` has Claude explain why each of the
+  agent's two scored figures differs from CBO's (`figures_of`, beside it, reads the two from CBO's table and from the agent's in the same
+  way, a `Figure` each: direct spending over ten years, the third column, and spending subject to appropriation over five, the second, which CBO
+  seldom estimates over ten; each is headed as CBO's column is): one call of `MODEL`, whichever model the agent used
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
-  `Explanation` as its answer form, so it gives no score), sent the agent's table with its basis (the `Answer`'s
+  `Explanation` as its answer form, an explanation of each figure, so it gives no score), sent the agent's table with its basis (the `Answer`'s
   `markdown`), the two boxes side by side as markdown (`comparison_markdown`, beside it, which fills the Jinja template
-  `comparison.md.jinja`: CBO's whole table on the left, the agent's on the right, an empty column between them, in one markdown table; the agent's amounts are taken from its `AtAGlanceTable`), the figure to explain (its row, CBO's column and the two amounts) and the page of CBO's estimate
-  (the `Reference`'s `page`). Its feedback `estimate_difference` has the base-10 logarithm of the factor between the
-  agent's figure and `CBO_estimate` (the larger over the smaller, so never negative: 0.3 where one is twice the other, 1 where
+  `comparison.md.jinja`: CBO's table on the left, the agent's on the right, each under its own column headings, an empty column between them, in one markdown table), the two figures to explain (each with its row, CBO's column and the two amounts) and the page of CBO's estimate
+  (the `Reference`'s `page`). It gives a feedback for each figure (`figure_feedback`, beside it), `direct_spending_difference` and
+  `spending_subject_to_appropriation_difference`, which has the base-10 logarithm of the factor between the
+  agent's amount and CBO's (the larger over the smaller, so never negative: 0.3 where one is twice the other, 1 where
   ten times) as its score (`estimate_error`, worked out in code, not
   by Claude; an amount under half a million dollars counts as half a million, and where one is an increase and
-  the other a decrease the logarithms of the two factors from half a million are added: `signed_log`, beside it), and as its comment, as markdown, a header with the two figures (`dollars_text`, beside it), the two boxes side by side (the same markdown Claude is sent), then the explanation. Its system prompt
+  the other a decrease the logarithms of the two factors from half a million are added: `signed_log`, beside it), and as its comment, as markdown, a header with the row, the column and the two amounts (`dollars_text`, beside it), the two boxes side by side (the same markdown Claude is sent), then the explanation of that figure. A figure either side did not
+  estimate (None) gets no feedback. Revenues are not scored. Its system prompt
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in two
   folders: `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
   the outputs of a run that failed) and `judges/`, the evaluator and what it uses. LangSmith passes an evaluator dicts; pydantic's `validate_call`
-  on it builds its `Answer` (or `Failed`) and `Expected` from them. Only what starts the experiment (`main`,
+  on it builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evaluate/`, laid out the same way.
 
 - `docs/`: one static page, `output_renderer.html`, LangSmith's custom output rendering for the eval's dataset
@@ -259,15 +276,16 @@ question; here the formula tree is gone and the agent's answer is the table.
   place of a run's outputs and of an example's reference outputs, and posts it the outputs (`window.postMessage`):
   it draws an `Answer`'s table and an `Expected`'s box as the same At a Glance table, so the two read side by side
   in an experiment, with the basis and the pages under the agent's and a link to CBO's estimate and its text under
-  CBO's. It has its own copy of `ROWS` and of `amount_text`. The evaluator's feedback is not sent to it. No test
+  CBO's. It has its own list of the table's rows and its own copy of `amount_text`, and still draws a run made before the
+  prediction had a `table` of its own (its rows beside its basis, its headings worked out from its `first_year`). The evaluator's feedback is not sent to it. No test
   covers it.
 
 - `tests/`: pytest unit tests, in folders named after the packages
-  they cover (`agent/`, `answer_form/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
+  they cover (`agent/`, `answer_form/`, `at_a_glance/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/build_graph.py` sets. The helpers they share sit
-  at the top of `tests/`: `sample_glance` (a table with a figure in every row), `sample_answer`, `sample_cbo`, `sample_reference`, `sample_tool_call` (a tool call as a middleware is handed it) and `FakeFetch` (a tool, as a middleware's handler).
+  at the top of `tests/`: `sample_glance` (a prediction with a figure in every row of its table), `sample_answer`, `sample_cbo`, `sample_reference`, `sample_tool_call` (a tool call as a middleware is handed it) and `FakeFetch` (a tool, as a middleware's handler).
 
 ## Commands
 
@@ -275,11 +293,12 @@ question; here the formula tree is gone and the agent's answer is the table.
 # install / sync dependencies (pyproject.toml + uv.lock)
 uv sync
 
-# add a dependency (one that agent/, answer_form/, llm/, web_fetch/, leak_detection/, build_dataset/ or
+# add a dependency (one that agent/, answer_form/, at_a_glance/, llm/, web_fetch/, leak_detection/, build_dataset/ or
 # evaluate/ imports goes in its own pyproject.toml)
 uv add <package>
 uv add --package formula-harness-agent <package>
 uv add --package answer-form <package>
+uv add --package at-a-glance <package>
 uv add --package claude-llm <package>
 uv add --package web-fetch <package>
 uv add --package leak-detection <package>
@@ -291,10 +310,10 @@ uv run pytest
 
 # run the CBO eval as a LangSmith experiment (needs LANGSMITH_API_KEY and
 # ANTHROPIC_API_KEY in .env; every case is one run of the agent: its four
-# subagents, then one Claude call that explains how its deficit differs from
-# CBO's). It runs the cases whose headline figure CBO estimated: one whose
-# figure is a specified authorization (the spending of amounts the law names)
-# is run only when named. --case <id> runs one case, --limit <n> runs at most n cases
+# subagents, then one Claude call that explains how its direct spending and its
+# spending subject to appropriation differ from CBO's). It runs the cases not
+# marked a specified authorization: one whose spending subject to appropriation
+# is the spending of amounts the law names is run only when named. --case <id> runs one case, --limit <n> runs at most n cases
 # (the first n as LangSmith lists them), --repetitions <n> repeats each
 # (a repetition is the first run's replies again, from the response cache),
 # --model <id> has the agent use that Claude model (default: MODEL, in
@@ -306,7 +325,7 @@ uv run --env-file .env python -m evaluate
 # one request reads CBO's list of them, then one Claude call reads
 # each estimate tried (the estimate in its page, as Markdown, and its At a Glance box),
 # and most are passed over (no budgetary effect). One Claude call more for each case
-# added says whether its headline figure is a specified authorization. The bill's text of each case
+# added with spending subject to appropriation says whether it is a specified authorization. The bill's text of each case
 # added is read from govinfo.gov. --congress <n> reads that Congress's list
 # (default: 119). The experiment does not sync the dataset itself
 uv run --env-file .env python -m build_dataset.sync_dataset --count 10
@@ -319,7 +338,7 @@ uv run --env-file .env python -m build_dataset.hugging_face.publish_dataset --re
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
 
-# type-check agent/, answer_form/, llm/, web_fetch/, leak_detection/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
+# type-check agent/, answer_form/, at_a_glance/, llm/, web_fetch/, leak_detection/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```

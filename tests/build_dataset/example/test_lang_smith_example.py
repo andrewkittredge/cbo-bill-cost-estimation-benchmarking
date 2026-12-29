@@ -28,7 +28,7 @@ def sample_reference() -> Reference:
 def sample_example() -> CaseExample:
     """The example of the sample bill's case."""
     reference = sample_reference()
-    return lang_smith_example(ESTIMATE, BILL_URL, "A BILL", reference, 130, False)
+    return lang_smith_example(ESTIMATE, BILL_URL, "A BILL", reference, False)
 
 
 def sample_example_dict() -> dict[str, Any]:
@@ -54,23 +54,25 @@ def test_the_inputs_are_the_bill_the_version_cbo_scored_and_the_text():
     )
 
 
-def test_the_metadata_names_the_case_and_has_the_headline_figure():
-    """Its id, its bill, the day CBO published the estimate, the figure LangSmith's table shows and where it comes from."""
+def test_the_metadata_names_the_case_and_has_the_two_figures():
+    """Its id, its bill, the day CBO published the estimate, the two figures LangSmith's table shows and where the second comes from."""
     example = sample_example()
     assert example.metadata == Metadata(
         case="hr-1-sample-act",
         bill="H.R. 1, Sample Act",
         published="2026-07-17",
-        CBO_estimate=130,
+        CBO_direct_spending=130,
+        CBO_spending_subject_to_appropriation=659,
         specified_authorization=False,
     )
 
 
-def test_the_outputs_have_the_headline_figure_and_the_periods():
+def test_the_outputs_have_the_two_figures_and_the_periods():
     """Each is a field of its own, beside CBO's estimate."""
     example = sample_example()
     outputs = example.outputs
-    assert outputs.CBO_estimate == 130
+    assert outputs.CBO_direct_spending == 130
+    assert outputs.CBO_spending_subject_to_appropriation == 659
     assert outputs.periods == ["2027", "2027-2031", "2027-2036"]
     assert outputs.cbo_url == CBO_URL
 
@@ -89,13 +91,14 @@ def test_the_dict_has_what_langsmith_makes_an_example_from():
         "case": "hr-1-sample-act",
         "bill": "H.R. 1, Sample Act",
         "published": "2026-07-17",
-        "CBO_estimate": 130,
+        "CBO_direct_spending": 130,
+        "CBO_spending_subject_to_appropriation": 659,
         "specified_authorization": False,
     }
 
 
 def test_the_outputs_are_still_read_as_a_reference():
-    """The two keys more do not stop the report reading CBO's estimate."""
+    """The three keys more do not stop the evaluator reading CBO's estimate."""
     example = sample_example_dict()
     read = REFERENCE_ADAPTER.validate_python(example["outputs"])
     assert read == sample_reference()

@@ -6,6 +6,7 @@ requires-python = ">=3.13"
 dependencies = [
     "answer-form",
     "anthropic>=2.13",
+    "at-a-glance",
     "claude-llm",
     "datasets>=5.2.0",
     "huggingface-hub",
@@ -25,4 +26,5 @@ package = false
 
 [tool.uv.sources]
 answer-form = { workspace = true }
+at-a-glance = { workspace = true }
 claude-llm = { workspace = true }

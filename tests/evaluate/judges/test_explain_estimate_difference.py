@@ -12,12 +12,14 @@ from tests.fake_chat_model import FakeChatModel
 from tests.sample_answer import sample_answer
 from tests.sample_reference import CBO_URL, sample_reference
 
-EXPLANATION = "CBO counted a provision the agent left out."
+DIRECT = "CBO counted a provision the agent left out."
+APPROPRIATED = "The agent assumed slower spending."
 
 
 def fake_model(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
-    """Put a fake that answers with the explanation in place of the chat model."""
-    call = {"name": "Explanation", "args": {"explanation": EXPLANATION}, "id": "call_1"}
+    """Put a fake that answers with the two explanations in place of the chat model."""
+    answer = {"direct_spending": DIRECT, "spending_subject_to_appropriation": APPROPRIATED}
+    call = {"name": "Explanation", "args": answer, "id": "call_1"}
     reply = AIMessage("", tool_calls=[call])
     model = FakeChatModel(responses=[reply], requests=[])
     fake = Mock(return_value=model)
@@ -25,24 +27,30 @@ def fake_model(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
     return model
 
 
-def test_the_feedback_is_the_difference_with_claude_s_explanation(monkeypatch: pytest.MonkeyPatch):
-    """Its score is the logarithm of the factor between the agent's figure and `CBO_estimate`, its comment the two figures, the two tables, then what Claude answered."""
+def test_each_figure_gets_its_difference_with_claude_s_explanation(monkeypatch: pytest.MonkeyPatch):
+    """A score is the logarithm of the factor between the agent's amount and CBO's, a comment the two amounts, the two tables, then what Claude answered."""
     fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
     feedback = explain_estimate_difference(outputs, reference)
-    [difference] = feedback["results"]
-    assert difference["key"] == "estimate_difference"
-    expected = math.log10(130 / 98)
-    assert difference["score"] == pytest.approx(expected)
-    comment = difference["comment"]
-    assert comment.startswith("## CBO Estimate: \\$130 million | LLM Analyst Estimate: \\$98 million\n\n")
+    [direct, appropriated] = feedback["results"]
+    assert direct["key"] == "direct_spending_difference"
+    expected = math.log10(130 / 100)
+    assert direct["score"] == pytest.approx(expected)
+    comment = direct["comment"]
+    assert comment.startswith(
+        "## Direct Spending (Outlays), 2027-2036: CBO Estimate: \\$130 million | LLM Analyst Estimate: \\$100 million\n\n"
+    )
     assert "| Direct Spending (Outlays) | 8 | 60 | 130 | | Direct Spending (Outlays) | 10 | 50 | 100 |" in comment
-    assert comment.endswith(f"\n\n{EXPLANATION}")
+    assert comment.endswith(f"\n\n{DIRECT}")
+    assert appropriated["key"] == "spending_subject_to_appropriation_difference"
+    expected = math.log10(659 / 426)
+    assert appropriated["score"] == pytest.approx(expected)
+    assert appropriated["comment"].endswith(f"\n\n{APPROPRIATED}")
 
 
-def test_claude_is_sent_both_estimates(monkeypatch: pytest.MonkeyPatch):
-    """The request holds the agent's basis, the two tables and CBO's page."""
+def test_claude_is_sent_both_estimates_in_one_request(monkeypatch: pytest.MonkeyPatch):
+    """The request holds the agent's basis, the two tables, the two figures and CBO's page."""
     model = fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
@@ -51,25 +59,39 @@ def test_claude_is_sent_both_estimates(monkeypatch: pytest.MonkeyPatch):
     prompt = request[-1].text
     assert "Based on historical spending patterns." in prompt
     assert "| Direct Spending (Outlays) | 8 | 60 | 130 | | Direct Spending (Outlays) | 10 | 50 | 100 |" in prompt
-    assert "Increase or Decrease (-) in the Deficit, 2027-2036: CBO 130, the analyst 98" in prompt
+    assert "Direct Spending (Outlays), 2027-2036: CBO 130, the analyst 100" in prompt
+    assert "Spending Subject to Appropriation (Outlays), 2027-2031: CBO 659, the analyst 426" in prompt
     assert CBO_URL in prompt
     assert "# H.R. 1, Sample Act" in prompt
 
 
-def test_appropriated_spending_is_scored_where_cbo_s_deficit_is_zero(monkeypatch: pytest.MonkeyPatch):
-    """`CBO_estimate` is then CBO's 659 over five years, against the agent's 426."""
+def test_a_figure_cbo_did_not_estimate_gets_no_feedback(monkeypatch: pytest.MonkeyPatch):
+    """The other figure still gets its own, and Claude is told the figure is not estimated."""
     model = fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
-    reference["cbo"]["deficit"] = {"first": 0, "five": 0, "ten": 0}
-    reference["CBO_estimate"] = 659
+    reference["cbo"]["direct_spending"]["ten"] = None
     feedback = explain_estimate_difference(outputs, reference)
-    [difference] = feedback["results"]
-    expected = math.log10(659 / 426)
-    assert difference["score"] == pytest.approx(expected)
+    [appropriated] = feedback["results"]
+    assert appropriated["key"] == "spending_subject_to_appropriation_difference"
     (request,) = model.requests
     prompt = request[-1].text
-    assert "Spending Subject to Appropriation (Outlays), 2027-2031: CBO 659, the analyst 426" in prompt
+    assert "Direct Spending (Outlays), 2027-2036: CBO not estimated, the analyst 100" in prompt
+
+
+def test_an_example_made_before_the_two_figures_is_still_read(monkeypatch: pytest.MonkeyPatch):
+    """Its outputs have the headline figure and the deficit's row, and not the two columns: the table is what is read."""
+    fake_model(monkeypatch)
+    outputs = sample_answer()
+    reference = sample_reference()
+    del reference["CBO_direct_spending"]
+    del reference["CBO_spending_subject_to_appropriation"]
+    reference["CBO_estimate"] = 130
+    reference["cbo"]["deficit"] = {"first": 8, "five": 60, "ten": 130}
+    feedback = explain_estimate_difference(outputs, reference)
+    [direct, appropriated] = feedback["results"]
+    assert direct["score"] == pytest.approx(math.log10(130 / 100))
+    assert appropriated["score"] == pytest.approx(math.log10(659 / 426))
 
 
 def test_a_failed_run_is_not_explained(monkeypatch: pytest.MonkeyPatch):

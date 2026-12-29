@@ -8,7 +8,7 @@ from langsmith import traceable  # pyright: ignore[reportUnknownVariableType]
 
 from agent.build_graph import build_graph
 from agent.models.estimate_state import EstimateState
-from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
+from agent.subagents.step_4_writer.prediction import Prediction
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ def predict_cost_estimate(
     search_tool: dict[str, Any],
     fetch_middleware: Sequence[AgentMiddleware[Any, Any, Any]],
     context: object,
-) -> AtAGlanceTable:
+) -> Prediction:
     """Predict the At a Glance table of CBO's cost estimate of a bill.
 
     One run of the graph: its four subagents, in turn, read the bill (each
@@ -63,7 +63,8 @@ def predict_cost_estimate(
             false (an empty list, say) does not reach a subagent.
 
     Returns:
-        The table: the last subagent's answer, as it gave it.
+        The prediction (the table, with the basis of its figures): the last
+        subagent's answer, as it gave it.
 
     Raises:
         ModelRefusalError: If Claude declines to answer a subagent. The
@@ -76,6 +77,6 @@ def predict_cost_estimate(
     graph = build_graph(model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware)
     asked = EstimateState(bill=bill, version=version, bill_text=bill_text)
     result = graph.invoke(asked, context=context)  # pyright: ignore[reportUnknownMemberType]
-    glance: AtAGlanceTable = result["glance"]
+    glance: Prediction = result["glance"]
     log.info("predict_cost_estimate: ended: %s", glance.bill)
     return glance

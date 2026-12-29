@@ -50,10 +50,10 @@ model, so it can miss a page that leaks.
 The evaluation uses two LLM judges:
 
 1. **[Difference judge](evaluate/judges/README.md)**: explains why the agent's
-   figure differs from CBO's, after each run. It compares the change in the deficit
-   over ten years or, where CBO's is zero, the spending subject to appropriation
-   over five. It gives no score: the score is worked out in code, as the base-10
-   logarithm of the factor between the two figures (0 where they are the same,
+   figures differ from CBO's, after each run. It compares two: direct spending
+   over ten years and spending subject to appropriation over five. It gives no
+   score: each figure's score is worked out in code, as the base-10
+   logarithm of the factor between the two amounts (0 where they are the same,
    0.3 where one is twice the other, 1 where one is ten times the other).
 
 ## Results
@@ -74,6 +74,6 @@ uv sync                                         # install dependencies
 uv run --env-file .env python -m evaluate      # run the evaluation
 ```
 
-Each run's feedback `estimate_difference` in LangSmith has the two tables side by side, then the explanation, as its comment.
+Each run's feedbacks `direct_spending_difference` and `spending_subject_to_appropriation_difference` in LangSmith have the two tables side by side, then the explanation, as their comment.
 
 See [CLAUDE.md](CLAUDE.md) for how the code is laid out.

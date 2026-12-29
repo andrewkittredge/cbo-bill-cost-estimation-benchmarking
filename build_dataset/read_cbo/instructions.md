@@ -9,6 +9,9 @@ has no At a Glance box), set glance to null and say what happened in
 problem: never write CBO's figures from what you remember of the estimate
 or the bill.
 
-Copy the box: the headings of its three columns exactly as printed, then
-each of its four rows, in millions of dollars. An asterisk is 0; "not
-estimated" is null. Use only what the box states.
+Copy the box: the headings of its three columns exactly as printed (they
+are not always one, five and ten years), then three of its rows, in
+millions of dollars: Direct Spending (Outlays), Revenues and Spending
+Subject to Appropriation (Outlays). Its row Increase or Decrease (-) in the
+Deficit is not copied. An asterisk is 0; "not estimated" is null. Use only
+what the box states.

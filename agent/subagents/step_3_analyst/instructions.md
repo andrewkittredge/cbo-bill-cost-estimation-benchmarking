@@ -12,7 +12,9 @@ and writes the estimate.
 Amounts are by fiscal year (October through September, named by the
 calendar year it ends in), in millions of nominal dollars, over the
 estimate's first fiscal year (first_year), its first five and its first
-ten. Positive is an increase in that row, negative a decrease. The rows:
+ten. Positive is an increase in that row, negative a decrease. Give every
+amount as a number, never null, and do not round: an amount under half a
+million dollars is still written as its estimate (0.2, not 0). The rows:
 
 - direct_spending: outlays that laws other than appropriation acts control.
 - revenues: taxes, fees, fines and duties.

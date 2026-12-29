@@ -1,8 +1,9 @@
 from langchain_core.messages import AIMessage
 
-from build_dataset.find_cases.headline import Headline
-from build_dataset.headline_source.headline_source import HeadlineSource
-from build_dataset.headline_source.headline_source_of import headline_source_of
+from build_dataset.authorization_source.authorization_source import AuthorizationSource
+from build_dataset.authorization_source.authorization_source_of import (
+    authorization_source_of,
+)
 from tests.fake_chat_model import FakeChatModel
 
 BILL = "H.R. 1, Sample Act"
@@ -12,14 +13,13 @@ PAGE = "H.R. 1 would authorize the appropriation of $10 million annually over th
 def test_claude_is_sent_the_bill_the_figure_and_the_estimate_and_its_answer_returned():
     """The request holds the bill, the figure with its period and CBO's estimate."""
     answer = {"reason": "The bill names $10 million a year.", "specified_authorization": True}
-    call = {"name": "HeadlineSource", "args": answer, "id": "call_1"}
+    call = {"name": "AuthorizationSource", "args": answer, "id": "call_1"}
     reply = AIMessage("", tool_calls=[call])
     model = FakeChatModel(responses=[reply], requests=[])
-    headline = Headline(millions=1047, period="2027-2031")
 
-    source = headline_source_of(model, BILL, headline, PAGE)
+    source = authorization_source_of(model, BILL, 1047, "2027-2031", PAGE)
 
-    assert source == HeadlineSource(reason="The bill names $10 million a year.", specified_authorization=True)
+    assert source == AuthorizationSource(reason="The bill names $10 million a year.", specified_authorization=True)
     (request,) = model.requests
     prompt = request[-1].text
     assert BILL in prompt

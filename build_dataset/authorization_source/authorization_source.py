@@ -1,8 +1,8 @@
 from answer_form.answer_form import AnswerForm
 
 
-class HeadlineSource(AnswerForm):
-    """Claude's answer: where the headline figure of CBO's estimate comes from.
+class AuthorizationSource(AnswerForm):
+    """Claude's answer: where the spending subject to appropriation of CBO's estimate comes from.
 
     Each field's docstring is its description in the answer form Claude is
     given, so it is written for Claude.

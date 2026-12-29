@@ -5,8 +5,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
 
-from build_dataset.find_cases.headline import Headline
-from build_dataset.headline_source.headline_source import HeadlineSource
+from build_dataset.authorization_source.authorization_source import AuthorizationSource
 
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 """The file of the system prompt."""
@@ -21,8 +20,14 @@ PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
 """The message that holds the bill, the figure and CBO's estimate."""
 
 
-def headline_source_of(model: BaseChatModel, bill: str, headline: Headline, page: str) -> HeadlineSource:
-    """Have Claude say whether an estimate's headline figure is a specified authorization.
+def authorization_source_of(
+    model: BaseChatModel,
+    bill: str,
+    millions: float,
+    period: str,
+    page: str,
+) -> AuthorizationSource:
+    """Have Claude say whether an estimate's spending subject to appropriation is a specified authorization.
 
     One Claude call, which fetches nothing: Claude is sent CBO's estimate
     as the case keeps it, and goes by what it says of where the figure
@@ -31,7 +36,10 @@ def headline_source_of(model: BaseChatModel, bill: str, headline: Headline, page
     Args:
         model: The chat model that reads the estimate.
         bill: The bill's number and title.
-        headline: The estimate's headline figure (`headline_of`).
+        millions: The estimate's spending subject to appropriation under
+            the second column of its At a Glance table (five years), in
+            millions of dollars.
+        period: That column's heading, as '2027-2031'.
         page: CBO's estimate in its page (a `Reference`'s `page`).
 
     Returns:
@@ -41,13 +49,13 @@ def headline_source_of(model: BaseChatModel, bill: str, headline: Headline, page
     Raises:
         anthropic.APIError: If the Claude call fails.
         langchain_core.exceptions.OutputParserException: If Claude's answer
-            is not a `HeadlineSource`.
+            is not an `AuthorizationSource`.
     """
     # The API's structured output: a model that thinks cannot be made to
     # answer with a tool call, which is LangChain's default.
-    reader: Runnable[Any, Any] = model.with_structured_output(HeadlineSource, method="json_schema")  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
-    prompt = PROMPT_TEMPLATE.format(bill=bill, millions=headline.millions, period=headline.period, page=page)
+    reader: Runnable[Any, Any] = model.with_structured_output(AuthorizationSource, method="json_schema")  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
+    prompt = PROMPT_TEMPLATE.format(bill=bill, millions=millions, period=period, page=page)
     system = SystemMessage(INSTRUCTIONS)
     asked = HumanMessage(prompt)
-    source: HeadlineSource = reader.invoke([system, asked])
+    source: AuthorizationSource = reader.invoke([system, asked])
     return source

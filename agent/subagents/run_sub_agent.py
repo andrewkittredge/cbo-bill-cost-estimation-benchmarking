@@ -8,7 +8,7 @@ from langchain_core.messages import HumanMessage
 from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
 from agent.models.estimate_state import EstimateState
-from agent.models.markdown.template import template
+from agent.subagents.step_4_writer.template import template
 
 PROMPT_PATH = Path(__file__).with_name("prompt.md.jinja")
 """The Jinja template, beside this file, of the message a subagent is sent."""

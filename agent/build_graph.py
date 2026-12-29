@@ -90,7 +90,7 @@ def build_graph(
         The graph, to run with `invoke` on an `EstimateState` that has the
         bill, its version and its text, and with the context the caller's
         middleware goes by, if any. The run ends with every answer in its
-        state: the table is its `glance`, the writer's answer.
+        state: the prediction is its `glance`, the writer's answer.
     """
     model = chat_model(model_name)
     searcher_model = chat_model(searcher_model_name)

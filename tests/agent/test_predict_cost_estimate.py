@@ -19,7 +19,7 @@ from agent.predict_cost_estimate import predict_cost_estimate
 from agent.subagents.page_reader.page_answer import PageAnswer
 from agent.subagents.step_1_reader.legislation import Legislation
 from agent.subagents.step_3_analyst.effects import Effects
-from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
+from agent.subagents.step_4_writer.prediction import Prediction
 from tests.fake_chat_model import FakeChatModel
 from tests.sample_glance import sample_glance
 
@@ -178,7 +178,7 @@ def predicted_by(
     model: FakeChatModel,
     searcher: FakeChatModel,
     context: object = None,
-) -> AtAGlanceTable:
+) -> Prediction:
     """Have the graph's subagents, on the model, and the researcher's searcher, on its own, predict the table.
 
     The fakes stand in for `chat_model`, which must be asked for `MODEL_NAME`

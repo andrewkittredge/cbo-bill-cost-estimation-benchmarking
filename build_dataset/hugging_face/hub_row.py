@@ -1,7 +1,7 @@
 from pydantic import TypeAdapter
 from pydantic.dataclasses import dataclass
 
-from build_dataset.reference.cbo_glance import CboGlance
+from at_a_glance.at_a_glance_table import AtAGlanceTable
 
 
 @dataclass
@@ -35,10 +35,10 @@ class HubRow:
     cbo_estimate_url: str
     """The page of CBO's estimate."""
 
-    cbo_at_a_glance: CboGlance
-    """The At a Glance box of CBO's estimate, as the LangSmith example has
-    it: `periods`, the headings of its three columns as printed, and its
-    four rows (`direct_spending`, `revenues`, `deficit`,
+    cbo_at_a_glance: AtAGlanceTable
+    """The At a Glance table of CBO's estimate, as the LangSmith example has
+    it: `periods`, the headings of its three columns as printed, and three
+    of its rows (`direct_spending`, `revenues`,
     `spending_subject_to_appropriation`), each with `first`, `five` and
     `ten`."""
 

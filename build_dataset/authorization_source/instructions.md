@@ -8,13 +8,11 @@ figure follows from amounts the law names, predicting it is adding them up
 and spreading them over the years. The evaluation is of estimating, so it
 leaves those bills out and keeps the ones whose figure CBO estimated.
 
-The figure is the estimate's headline: the change in the deficit over the
-box's third column (ten years) where that is not zero, otherwise the
-spending subject to appropriation over its second (five years).
+The figure is the estimate's spending subject to appropriation under the
+box's second column (five years).
 
-It is a specified authorization when it is spending subject to
-appropriation and more than half of it is the outlays CBO expects from
-appropriating amounts named in dollars:
+It is a specified authorization when more than half of it is the outlays
+CBO expects from appropriating amounts named in dollars:
 
 - by the bill: an amount for each of several fiscal years ("there is
   authorized to be appropriated $10,000,000 for each of fiscal years 2027
@@ -34,9 +32,6 @@ names only a total.
 
 It is not a specified authorization when:
 
-- it is a change in the deficit. Direct spending and revenues are not
-  authorizations of appropriations, even where the bill itself appropriates
-  a named amount.
 - the bill authorizes "such sums as may be necessary", "whatever amounts
   are necessary" or no amount at all, and CBO works out what the work would
   take: from staff and their pay, a caseload, what similar work has cost, or

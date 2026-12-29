@@ -34,7 +34,6 @@ millions of dollars, on:
 
 - direct spending (outlays),
 - revenues,
-- the deficit (direct spending less revenues),
 - spending subject to appropriation (outlays),
 
 each over three periods: the first fiscal year, the first five and the first
@@ -43,9 +42,10 @@ the bill or anything that reports it: block cbo.gov, and pages that quote the
 estimate.
 
 A simple score is the base-10 logarithm of the factor between a predicted
-figure and CBO's (the larger over the smaller): the deficit over the third
-period or, where CBO's is zero, the spending subject to appropriation over
-the second. 0.3 is a factor of two, 1 a factor of ten.
+figure and CBO's (the larger over the smaller), for each of two figures:
+direct spending over the third period, and spending subject to
+appropriation over the second (CBO seldom estimates it over the third). 0.3
+is a factor of two, 1 a factor of ten.
 
 ## Columns
 
@@ -58,19 +58,20 @@ the second. 0.3 is a factor of two, 1 a factor of ten.
 | `bill_url` | Where govinfo.gov publishes the text CBO scored: the printing from the stage `bill_version` names or, where a committee reported the bill without changing it and that printing is not published, the text the committee took up, which is the same. |
 | `bill_text` | The text at `bill_url`, as Markdown. |
 | `cbo_estimate_url` | The page of CBO's estimate. |
-| `cbo_at_a_glance` | The At a Glance box of CBO's estimate. `periods` has the headings of its three columns, as printed, for example `2027`, `2027-2031`, `2027-2036`. `direct_spending`, `revenues`, `deficit` and `spending_subject_to_appropriation` are its four rows: each has `first`, `five` and `ten`, the amount in each column, in millions of dollars. |
+| `cbo_at_a_glance` | The At a Glance box of CBO's estimate. `periods` has the headings of its three columns, as printed, for example `2027`, `2027-2031`, `2027-2036`. `direct_spending`, `revenues` and `spending_subject_to_appropriation` are three of its rows (the row of the deficit is left out): each has `first`, `five` and `ten`, the amount in each column, in millions of dollars. |
 | `cbo_estimate_text` | CBO's estimate as its page gives it (the At a Glance box and the text), as Markdown, for explaining a difference. Never show it to the model being tested. |
 
-In the four rows an asterisk in CBO's box (under $500,000 either way) is 0,
+In the three rows an asterisk in CBO's box (under $500,000 either way) is 0,
 and "not estimated" is null.
 
 ## How the cases were chosen
 
 From CBO's list of its cost estimates for the 119th Congress, newest first,
 an estimate became a case if it is of one bill, has the text CBO scored of its
-bill on govinfo.gov, and has a headline figure in its At a Glance box that is
-not zero. Most estimates are passed over because the bill has no budgetary
-effect. Which text CBO scored is worked out from govinfo.gov's record of the
+bill on govinfo.gov, and one of the two scored figures in its At a Glance box
+is not zero. Most estimates are passed over because the bill has no budgetary
+effect. The earliest cases were chosen by the change in the deficit in place
+of direct spending, so a few of them change revenues alone. Which text CBO scored is worked out from govinfo.gov's record of the
 bill: the steps it took in Congress and the printings of its text.
 
 ## How the columns were made

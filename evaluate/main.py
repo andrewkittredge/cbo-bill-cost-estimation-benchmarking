@@ -7,9 +7,10 @@ from llm.model import MODEL
 DESCRIPTION = """\
 Run the CBO eval as a LangSmith experiment: have the agent prepare a cost \
 estimate for each case in the dataset with CBO's pages blocked, then have \
-Claude explain why its figure differs from CBO's. A case whose figure is the \
-spending of amounts the law names (a specified authorization) is run only \
-when named with --case. Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY."""
+Claude explain why its direct spending and its spending subject to \
+appropriation differ from CBO's. A case whose spending subject to \
+appropriation is the spending of amounts the law names (a specified \
+authorization) is run only when named with --case. Needs LANGSMITH_API_KEY and ANTHROPIC_API_KEY."""
 
 
 def main() -> None:
@@ -19,7 +20,7 @@ def main() -> None:
         "--case",
         action="append",
         default=[],
-        help="the id of a case to run; repeat for several (default: every case whose figure CBO estimated)",
+        help="the id of a case to run; repeat for several (default: every case not marked a specified authorization)",
     )
     parser.add_argument(
         "--limit",

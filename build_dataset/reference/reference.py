@@ -1,7 +1,7 @@
 from pydantic import TypeAdapter
 from pydantic.dataclasses import dataclass
 
-from build_dataset.reference.cbo_glance import CboGlance
+from at_a_glance.at_a_glance_table import AtAGlanceTable
 
 
 @dataclass
@@ -11,8 +11,8 @@ class Reference:
     cbo_url: str
     """The estimate's page on cbo.gov."""
 
-    cbo: CboGlance
-    """The At a Glance box of CBO's estimate, read from its page."""
+    cbo: AtAGlanceTable
+    """The At a Glance table of CBO's estimate, read from its page."""
 
     page: str
     """The estimate in its page (the section "Estimate": the box and the text),

@@ -1,0 +1,19 @@
+{% macro amounts(row) %}{{ row.first | amount }} | {{ row.five | amount }} | {{ row.ten | amount }}{% endmacro %}
+{% set table = prediction.table %}
+# {{ prediction.bill }}
+
+{{ prediction.version }}
+
+## At a Glance
+
+| By Fiscal Year, Millions of Dollars | {{ table.periods[0] }} | {{ table.periods[1] }} | {{ table.periods[2] }} |
+|:---|---:|---:|---:|
+| Direct Spending (Outlays) | {{ amounts(table.direct_spending) }} |
+| Revenues | {{ amounts(table.revenues) }} |
+| Spending Subject to Appropriation (Outlays) | {{ amounts(table.spending_subject_to_appropriation) }} |
+
+\* = between zero and $500,000.
+
+## Basis of Estimate
+
+{{ prediction.basis }}

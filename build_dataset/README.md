@@ -42,24 +42,27 @@ every step:
 5. **`read_cbo`** reads CBO's estimate: one Claude call, with the API's web
    fetch (cbo.gov refuses a script from this machine). The estimate's text
    is the fetch's own; the At a Glance box is Claude's copy of it.
-6. **`headline_of`** picks the figure the agent is scored against: the
-   change in the deficit over ten years or, where that is zero, the spending
-   subject to appropriation over five. Most estimates have neither and end
-   here.
-7. **`headline_source_of`** says whether that figure is a specified
-   authorization: spending subject to appropriation that is mostly the
-   outlays from amounts the bill, or the law whose authorization it extends,
-   names in dollars. One Claude call, sent CBO's estimate. The case is added
-   either way.
+6. **`has_budgetary_effect`** looks for the two figures the agent is scored
+   against: direct spending over ten years and spending subject to
+   appropriation over five. Most estimates have neither and end here.
+7. **`authorization_source_of`** says whether the spending subject to
+   appropriation, where it is not zero, is a specified authorization: mostly
+   the outlays from amounts the bill, or the law whose authorization it
+   extends, names in dollars. One Claude call, sent CBO's estimate. The case
+   is added either way.
 8. **`bill_text_of`** reads the bill's text from govinfo.gov, as Markdown.
 9. **`lang_smith_example`** makes the LangSmith example: the bill, its version and
-   its text as inputs; CBO's estimate and the headline figure as outputs;
-   whether the figure is a specified authorization in its metadata
-   (`specified_authorization`).
+   its text as inputs; CBO's estimate and the two figures as outputs;
+   whether the spending subject to appropriation is a specified
+   authorization in its metadata (`specified_authorization`).
 
-The experiment runs over the cases whose figure CBO estimated. Predicting a
-specified authorization is adding up the amounts the law names, so a case
-marked as one is left out unless it is named (`--case`).
+The experiment runs over the cases not marked a specified authorization.
+Predicting one is adding up the amounts the law names, so a case marked as
+one is left out unless it is named (`--case`).
+
+CBO's At a Glance table is kept in an `AtAGlanceTable` (in the repo's
+`at_a_glance/`), the model the agent's own table is in: the headings of its
+three columns and three of its rows. The row of the deficit is not kept.
 
 Each estimate added or passed over is listed as the run goes, with why.
 
@@ -67,6 +70,14 @@ Each estimate added or passed over is listed as the run goes, with why.
 
 - The box's figures are copied by a model, not by hand, and a model says
   which figures are specified authorizations, from CBO's estimate alone.
+- The examples added before the agent was scored on two figures were chosen
+  by their headline figure (the change in the deficit over ten years or,
+  where that was zero, the spending subject to appropriation over five).
+  They keep the row of the deficit and that figure (`CBO_estimate`), which
+  nothing reads, and lack the two columns `CBO_direct_spending` and
+  `CBO_spending_subject_to_appropriation`. A few change revenues alone. Where
+  the deficit was the headline, no model was asked whether the spending
+  subject to appropriation is a specified authorization.
 - The cases are not a sample of all legislation: bills with no budgetary
   effect are left out.
 - A bill is a case once: a second estimate of it, at a later stage, is

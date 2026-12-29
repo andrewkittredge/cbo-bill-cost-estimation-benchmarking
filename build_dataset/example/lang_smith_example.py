@@ -11,7 +11,6 @@ def lang_smith_example(
     bill_url: str,
     bill_text: str,
     reference: Reference,
-    cbo_millions: float,
     specified_authorization: bool,
 ) -> CaseExample:
     """Turn an estimate in CBO's list into the LangSmith example of its case.
@@ -21,20 +20,23 @@ def lang_smith_example(
         bill_url: Where govinfo.gov publishes the text of the estimate's bill.
         bill_text: The text read from there.
         reference: CBO's estimate, read from its page.
-        cbo_millions: CBO's headline figure in millions of dollars: positive
-            for a cost, negative for a saving.
-        specified_authorization: Whether that figure is the spending of
-            amounts the law names in dollars (`headline_source_of`).
+        specified_authorization: Whether its spending subject to
+            appropriation is the spending of amounts the law names in
+            dollars (`authorization_source_of`).
 
     Returns:
         The example: its id, the bill, the version CBO scored and the
         bill's text (with its address) as inputs, an `Expected` as outputs (CBO's
-        estimate: its address, page and At a Glance box; then
-        `CBO_estimate`, the headline figure, and `periods`, the headings of
-        the box's three columns), and what else names the case as metadata,
-        with the headline figure again and whether it is a specified
-        authorization.
+        estimate: its address, page and At a Glance table; then the two
+        figures the agent is scored on, `CBO_direct_spending` (the table's
+        third column) and `CBO_spending_subject_to_appropriation` (its
+        second), and `periods`, the headings of its three columns), and
+        what else names the case as metadata, with the two figures again
+        and whether the second is a specified authorization.
     """
+    table = reference.cbo
+    direct = table.direct_spending.ten
+    appropriated = table.spending_subject_to_appropriation.five
     inputs = Inputs(
         bill=estimate.title,
         version=estimate.description,
@@ -43,16 +45,18 @@ def lang_smith_example(
     )
     expected = Expected(
         cbo_url=reference.cbo_url,
-        cbo=reference.cbo,
+        cbo=table,
         page=reference.page,
-        CBO_estimate=cbo_millions,
-        periods=reference.cbo.periods,
+        CBO_direct_spending=direct,
+        CBO_spending_subject_to_appropriation=appropriated,
+        periods=table.periods,
     )
     metadata = Metadata(
         case=estimate.case_id,
         bill=estimate.title,
         published=estimate.published,
-        CBO_estimate=cbo_millions,
+        CBO_direct_spending=direct,
+        CBO_spending_subject_to_appropriation=appropriated,
         specified_authorization=specified_authorization,
     )
     return CaseExample(id=estimate.example_id, inputs=inputs, outputs=expected, metadata=metadata)

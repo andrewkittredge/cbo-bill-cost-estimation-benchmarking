@@ -2,16 +2,13 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, Template
 
-from agent.models.markdown.amount_text import amount_text
-from agent.models.markdown.rows import ROWS
+from agent.subagents.step_4_writer.amount_text import amount_text
 
 
 def template(path: Path) -> Template:
     """Load a Jinja template that writes markdown.
 
-    Its filter `amount` writes an amount as a cost estimate's tables do, and
-    its global `rows` is the rows of At a Glance (`ROWS`): each row's field
-    and its label.
+    Its filter `amount` writes an amount as a cost estimate's tables do.
 
     Args:
         path: The template's file.
@@ -28,4 +25,4 @@ def template(path: Path) -> Template:
         lstrip_blocks=True,
     )
     environment.filters["amount"] = amount_text
-    return environment.get_template(path.name, globals={"rows": ROWS})
+    return environment.get_template(path.name)

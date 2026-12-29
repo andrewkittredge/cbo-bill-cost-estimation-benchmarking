@@ -77,12 +77,11 @@
   </head>
   <body>
     <script>
-      // The table's rows: the field both estimates keep each in, and the label a cost estimate
-      // prints for it. The same as ROWS, in agent/models/markdown/rows.py.
+      // The table's rows: the field of `AtAGlanceTable` (at_a_glance/at_a_glance_table.py) each is
+      // in, and the label a cost estimate prints for it. The row of the deficit is not drawn.
       const ROWS = {
         direct_spending: "Direct Spending (Outlays)",
         revenues: "Revenues",
-        deficit: "Increase or Decrease (-) in the Deficit",
         spending_subject_to_appropriation: "Spending Subject to Appropriation (Outlays)",
       };
 
@@ -96,7 +95,7 @@
       }
 
       // An amount in millions of dollars as a cost estimate's tables print it. The same as
-      // `amount_text`, in agent/models/markdown/amount_text.py.
+      // `amount_text`, in agent/subagents/step_4_writer/amount_text.py.
       function amountText(amount) {
         if (amount === null) return "not estimated";
         if (amount === 0) return "0";
@@ -104,13 +103,13 @@
         return amount.toLocaleString("en-US", { maximumFractionDigits: 0 });
       }
 
-      // The At a Glance table of an estimate, CBO's or the agent's, under these three column headings.
-      function glanceTable(estimate, periods) {
-        const headings = ["By Fiscal Year, Millions of Dollars", ...periods];
+      // An At a Glance table, CBO's or the agent's, under its own three column headings.
+      function glanceTable(table) {
+        const headings = ["By Fiscal Year, Millions of Dollars", ...table.periods];
         const headingCells = headings.map((heading) => element("th", heading));
         const head = element("thead", "", [element("tr", "", headingCells)]);
         const bodyRows = Object.entries(ROWS).map(([name, label]) => {
-          const row = estimate[name];
+          const row = table[name];
           const amounts = [row.first, row.five, row.ten];
           const amountCells = amounts.map((amount) => element("td", amountText(amount)));
           return element("tr", "", [element("td", label), ...amountCells]);
@@ -130,11 +129,18 @@
         return anchor;
       }
 
+      // The table of a run made before a prediction had a table of its own: its rows were beside
+      // its basis, and its column headings are worked out from its first fiscal year.
+      function earlierTable(glance) {
+        const first = glance.first_year;
+        const periods = [`${first}`, `${first}-${first + 4}`, `${first}-${first + 9}`];
+        return { ...glance, periods };
+      }
+
       // A run's outputs: the agent's table, the basis of its figures, then the pages it asked for.
       function output(answer) {
         const glance = answer.glance;
-        const first = glance.first_year;
-        const periods = [`${first}`, `${first}-${first + 4}`, `${first}-${first + 9}`];
+        const table = glance.table ?? earlierTable(glance);
         const paragraphs = glance.basis.split(/\n+/).map((paragraph) => element("p", paragraph));
         const pages = answer.pages.map((page) => {
           const title = page.title || page.url;
@@ -142,15 +148,15 @@
         });
         const summary = element("summary", `Pages asked for (${pages.length})`);
         const asked = element("details", "", [summary, element("ul", "", pages)]);
-        return [...glanceTable(glance, periods), ...paragraphs, asked];
+        return [...glanceTable(table), ...paragraphs, asked];
       }
 
-      // An example's reference outputs: CBO's box, a link to its estimate, then the estimate's text.
+      // An example's reference outputs: CBO's table, a link to its estimate, then the estimate's text.
       function reference(expected) {
         const source = element("p", "", [link(expected.cbo_url, "CBO's cost estimate")]);
         const summary = element("summary", "The estimate's text");
         const text = element("details", "", [summary, element("pre", expected.page)]);
-        return [...glanceTable(expected.cbo, expected.cbo.periods), source, text];
+        return [...glanceTable(expected.cbo), source, text];
       }
 
       // What to draw for LangSmith's message: a table where the data has one, the data as JSON

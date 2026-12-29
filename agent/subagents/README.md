@@ -9,7 +9,7 @@ numbered in the order the graph runs them.
 | `step_1_reader/` | Understand the Legislative Language | `reader` | the bill and version | `fetch_page` | `Legislation` |
 | `step_2_researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `fetch_page`; `web_search` through the `searcher`, which reads pages through the `page_reader` | `Research` |
 | `step_3_analyst/` | Analyze and Quantify Effects | `analyst` | the bill and version, the legislation, the research | none | `Effects` |
-| `step_4_writer/` | Communicate Results | `writer` | the bill and version, the legislation, the effects | none | `AtAGlanceTable` |
+| `step_4_writer/` | Communicate Results | `writer` | the bill and version, the legislation, the effects | none | `Prediction` |
 
 ## How they were built
 
@@ -66,10 +66,15 @@ it as its response format
 (`ProviderStrategy`), so the next step is sent fields and not prose. A form
 is in its subagent's folder, with its parts: `Legislation`, `Provision` and
 `Row` in `step_1_reader/`, `Effects`
-and `Effect` in `step_3_analyst/`, `AtAGlanceTable`, its template and
-`Windows` in `step_4_writer/`, `PageAnswer` and `Passage` in `page_reader/`.
-The analyst's `Effect` takes its `Row` from the reader's folder and its
-`Windows` from the writer's. `Research` and its `Finding`, which the
+and `Effect` in `step_3_analyst/`, `Prediction` and its template in
+`step_4_writer/`, `PageAnswer` and `Passage` in `page_reader/`.
+The prediction's table, an `AtAGlanceTable`, and its rows, a `Windows`
+each, are in the repo's `at_a_glance/`, which the eval's dataset keeps CBO's
+table in too. The analyst's `Effect` takes its `Row` from the reader's
+folder and its `Windows` from there. `step_4_writer/` also has `template`,
+which loads a Jinja template that writes markdown, and its filter
+`amount_text`: `RunSubAgent` and the eval load theirs with it.
+`Research` and its `Finding`, which the
 researcher and the searcher both answer in, are in no subagent's folder but
 in `../models/`. The
 description Claude sees of each field is the field's docstring. A

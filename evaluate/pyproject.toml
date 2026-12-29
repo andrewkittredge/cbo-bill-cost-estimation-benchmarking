@@ -5,6 +5,7 @@ description = "The evaluation of the agent's tables against CBO's cost estimates
 requires-python = ">=3.13"
 dependencies = [
     "answer-form",
+    "at-a-glance",
     "build-dataset",
     "claude-llm",
     "formula-harness-agent",
@@ -25,6 +26,7 @@ package = false
 
 [tool.uv.sources]
 answer-form = { workspace = true }
+at-a-glance = { workspace = true }
 build-dataset = { workspace = true }
 claude-llm = { workspace = true }
 formula-harness-agent = { workspace = true }

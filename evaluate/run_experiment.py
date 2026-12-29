@@ -17,10 +17,10 @@ from evaluate.run_model.run_model import run_model
 
 ESTIMATED: dict[str, Any] = {"specified_authorization": False}
 """The metadata of the cases the experiment runs over when none is named:
-those whose headline figure CBO estimated. Where the figure is the spending
-of amounts the law names in dollars (a specified authorization, as
-`headline_source_of` found when the case was added), predicting it is adding
-them up, which the eval is not of."""
+those whose spending subject to appropriation CBO estimated. Where it is the
+spending of amounts the law names in dollars (a specified authorization, as
+`authorization_source_of` found when the case was added), predicting it is
+adding them up, which the eval is not of."""
 
 
 def run_experiment(
@@ -33,19 +33,19 @@ def run_experiment(
     """Run the eval as one LangSmith experiment.
 
     Over the LangSmith dataset as it stands (`python -m build_dataset.sync_dataset`
-    adds cases to it; this does not), without the cases whose headline
-    figure is a specified authorization (`ESTIMATED`) unless they are named:
+    adds cases to it; this does not), without the cases whose spending
+    subject to appropriation is a specified authorization (`ESTIMATED`) unless they are named:
     has the agent, on the model
     named, prepare a cost
-    estimate for each case's bill, and has Claude explain why its figure
-    differs from CBO's headline figure (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
+    estimate for each case's bill, and has Claude explain why its two scored
+    figures differ from CBO's (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
     where to see the experiment. Its name is the git branch checked out, then the
     model's id, then `searcher-` and the searcher's model's id, with `claude-run-` before them when Claude
     Code ran it (`CLAUDECODE` is set in the shells Claude Code starts).
 
     Args:
         case_ids: The ids of the cases to run, a specified authorization
-            or not. Empty: every case whose headline figure CBO estimated.
+            or not. Empty: every case not marked a specified authorization.
         limit: The most cases to run, in the order LangSmith lists the
             dataset's examples. None: all of those.
         repetitions: How many times to run each case.

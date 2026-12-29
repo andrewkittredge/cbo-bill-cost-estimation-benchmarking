@@ -11,7 +11,7 @@ def written() -> str:
     """The sample comparison as markdown, each run of spaces as one."""
     cbo = sample_cbo()
     glance = sample_glance()
-    markdown = comparison_markdown(cbo, glance)
+    markdown = comparison_markdown(cbo, glance.table)
     return re.sub(" +", " ", markdown)
 
 

@@ -1,5 +1,5 @@
 from answer_form.answer_form import AnswerForm
-from build_dataset.reference.cbo_glance import CboGlance
+from at_a_glance.at_a_glance_table import AtAGlanceTable
 
 
 class CboAnswer(AnswerForm):
@@ -9,7 +9,7 @@ class CboAnswer(AnswerForm):
     given, so it is written for Claude.
     """
 
-    glance: CboGlance | None
+    glance: AtAGlanceTable | None
     """The box, copied from the estimate. null if you could not read it."""
 
     problem: str

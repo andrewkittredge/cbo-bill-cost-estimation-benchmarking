@@ -6,7 +6,7 @@ from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.language_models import BaseChatModel
 from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
-from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
+from agent.subagents.step_4_writer.prediction import Prediction
 
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 """The file of the subagent's system prompt."""
@@ -28,9 +28,9 @@ def writer_sub_agent(model: BaseChatModel) -> CompiledStateGraph[Any, Any, Any, 
 
     Returns:
         The subagent, a deep agent named NAME, to run with `invoke`. Its
-        answer (the run's `structured_response`) is an `AtAGlanceTable`.
+        answer (the run's `structured_response`) is a `Prediction`.
     """
-    form = ProviderStrategy(AtAGlanceTable)
+    form = ProviderStrategy(Prediction)
     subagent: CompiledStateGraph[Any, Any, Any, Any] = create_deep_agent(
         model=model,
         system_prompt=INSTRUCTIONS,

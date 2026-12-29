@@ -12,14 +12,17 @@ figures are the ones you were given.
 
 How to work:
 
-- bill, version and first_year are the legislation's, copied exactly.
+- bill and version are the legislation's, copied exactly.
+- The table's periods are the headings of its three columns, from the
+  legislation's first_year: that year, then the five years and the ten
+  years that start with it. For 2027: "2027", "2027-2031", "2027-2036".
 - Each of the table's three rows (direct_spending, revenues,
   spending_subject_to_appropriation) is the sum, period by period, of the
-  amounts of the effects in that row. A row with no effect is zeros. Do the
-  arithmetic carefully, and do not round: an amount under half a million
-  dollars is still written as its estimate.
-- The table's fourth row, the increase or decrease in the deficit, is
-  direct spending less revenues: it is worked out from your rows, so you do
+  amounts of the effects in that row. A row with no effect is zeros: give
+  every amount as a number, never null. Do the arithmetic carefully, and do
+  not round: an amount under half a million dollars is still written as its
+  estimate (0.2, not 0).
+- The table has no row for the increase or decrease in the deficit: you do
   not give it.
 - The basis is one or two plain paragraphs with no markup, written as a
   cost estimate words it ("Using information from the agency, CBO expects

@@ -2,8 +2,9 @@
 
 The agent. Given a bill, its version and its text, one run predicts the At a
 Glance table of the cost estimate CBO would publish for it: direct spending,
-revenues, the deficit and spending subject to appropriation, each over the
-first fiscal year, the first five and the first ten, in millions of dollars.
+revenues and spending subject to appropriation, each over the first fiscal
+year, the first five and the first ten, in millions of dollars. The table's
+row for the deficit is left out.
 
 It is a [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview)
 graph of four subagents, each a deep agent built with
@@ -35,11 +36,12 @@ JSON, the answers of the earlier steps it needs) and its files, of which
    for each provision that changes a row, the amounts over the three periods
    and how they were worked out.
 4. **Communicate results.** The **writer** is sent
-   the legislation and the effects, adds the effects up and answers with an
-   `AtAGlanceTable`: the bill, its version, the first fiscal year, three
-   rows and the basis of the figures.
+   the legislation and the effects, adds the effects up and answers with a
+   `Prediction`: the bill, its version, the table (an `AtAGlanceTable`, of
+   the repo's `at_a_glance/`: the headings of its three columns and three
+   rows) and the basis of the figures.
 
-The writer's table is the run's answer.
+The writer's prediction is the run's answer.
 
 The researcher and the analyst read the parts of `/bill.md` that a
 provision's account leaves unclear. The reader's only
@@ -62,8 +64,7 @@ the agent (`leak_detection/`). Nothing in `agent/` imports either
 package.
 
 An answer reaches a later step as the JSON of what its subagent answered,
-written out in code, so nothing can change on the way. The deficit row is
-worked out in code too (direct spending less revenues). The subagents'
+written out in code, so nothing can change on the way. The subagents'
 arithmetic is not checked.
 
 ## Using it
@@ -98,10 +99,10 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 
 | File | What it holds |
 |---|---|
-| `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware, context)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
+| `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware, context)`, the way in: one run of the graph, returning the writer's `Prediction` |
 | `build_graph.py` | `build_graph(model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware)`, which builds the graph: the four subagents, and which answers each is sent |
-| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt and the form it answers in (`Legislation`, `Effects`, `AtAGlanceTable`, each with its parts; the researcher's is in `models/`), `searcher/`, the researcher's own subagent, and `page_reader/`, the searcher's, with its form (`PageAnswer`); `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
-| `models/` | The graph's state (`EstimateState`), `Research` with its `Finding`, the form the researcher and the searcher both answer in, and, in `markdown/`, what the table's markdown template and the eval's share (`template`, `amount_text`, `ROWS`) |
+| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt and the form it answers in (`Legislation`, `Effects`, `Prediction`, each with its parts; the researcher's is in `models/`, and the prediction's table in the repo's `at_a_glance/`), `searcher/`, the researcher's own subagent, and `page_reader/`, the searcher's, with its form (`PageAnswer`); `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
+| `models/` | The graph's state (`EstimateState`) and `Research` with its `Finding`, the form the researcher and the searcher both answer in |
 
 ## Worth knowing
 

@@ -3,15 +3,17 @@ import argparse
 from langsmith import Client
 from tqdm import tqdm
 
+from build_dataset.authorization_source.authorization_source_of import (
+    authorization_source_of,
+)
 from build_dataset.bill_text.bill_text_of import bill_text_of
 from build_dataset.example.case_example import CASE_EXAMPLE_ADAPTER
 from build_dataset.example.lang_smith_example import lang_smith_example
 from build_dataset.find_cases.bill_status_of import bill_status_of
 from build_dataset.find_cases.bill_url_of import bill_url_of
-from build_dataset.find_cases.headline_of import headline_of
+from build_dataset.find_cases.has_budgetary_effect import has_budgetary_effect
 from build_dataset.find_cases.is_candidate import is_candidate
 from build_dataset.find_cases.read_feed import read_feed
-from build_dataset.headline_source.headline_source_of import headline_source_of
 from build_dataset.read_cbo.read_cbo import read_cbo
 from llm.chat_model import chat_model
 from llm.llm_error import LLMError
@@ -31,12 +33,14 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
     dataset already holds. An estimate becomes a case when govinfo.gov
     publishes the text CBO scored of its bill (`bill_url_of`, which goes by
     govinfo.gov's record of the bill, `bill_status_of`), its page and At a
-    Glance box can be read (`read_cbo`, one Claude call for each estimate
-    tried) and the box has a headline figure that is not zero
-    (`headline_of`). An estimate passed over because that text is not
-    published is tried again by a later run, when it may be. Claude then
-    says whether that figure is a specified authorization
-    (`headline_source_of`, one call more for each case added): such a case
+    Glance table can be read (`read_cbo`, one Claude call for each estimate
+    tried) and one of the table's two figures the agent is scored on is not
+    zero (`has_budgetary_effect`: direct spending over ten years, spending
+    subject to appropriation over five). An estimate passed over because
+    that text is not published is tried again by a later run, when it may
+    be. Where the spending subject to appropriation is not zero, Claude then
+    says whether it is a specified authorization
+    (`authorization_source_of`, one call more for each such case added): such a case
     is added all the same, marked in its metadata, and the experiment leaves
     it out. The
     bill's text is then read (`bill_text_of`) and the case is written to
@@ -55,7 +59,8 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
             one to govinfo.gov fails, or cbo.gov has no list of the Congress.
         anthropic.APIError: If an API call fails.
         langchain_core.exceptions.OutputParserException: If Claude's answer
-            on where a headline figure comes from is not in its form.
+            on where the spending subject to appropriation comes from is
+            not in its form.
         xml.etree.ElementTree.ParseError: If CBO's list or govinfo.gov's
             record of a bill is not XML.
         MarkItDownException: If a bill's text came back as something that
@@ -92,26 +97,37 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
             except LLMError as error:
                 progress.write(f"skipped ({error}): {estimate.title}")
                 continue
-            headline = headline_of(reference.cbo)
-            if headline is None:
+            table = reference.cbo
+            if not has_budgetary_effect(table):
                 progress.write(f"skipped (no budgetary effect): {estimate.title}")
                 continue
-            source = headline_source_of(model, estimate.title, headline, reference.page)
+            appropriated = table.spending_subject_to_appropriation.five
+            match appropriated:
+                case None | 0:
+                    specified_authorization = False
+                case _:
+                    period = table.periods[1]
+                    source = authorization_source_of(model, estimate.title, appropriated, period, reference.page)
+                    specified_authorization = source.specified_authorization
             bill_text = bill_text_of(bill_url)
             example = lang_smith_example(
                 estimate,
                 bill_url,
                 bill_text,
                 reference,
-                headline.millions,
-                source.specified_authorization,
+                specified_authorization,
             )
             example_dict = CASE_EXAMPLE_ADAPTER.dump_python(example)
             client.create_examples(dataset_id=dataset.id, examples=[example_dict])  # pyright: ignore[reportUnknownMemberType]
             saved_ids.add(estimate.example_id)
             progress.update(1)
-            kind = "a specified authorization, left out of the experiment" if source.specified_authorization else "estimated"
-            progress.write(f"added {estimate.case_id}: {headline.millions:,.0f} over {headline.period} ({kind})")
+            kind = "a specified authorization, left out of the experiment" if specified_authorization else "estimated"
+            direct = table.direct_spending.ten
+            progress.write(
+                f"added {estimate.case_id}: direct spending {direct} over {table.periods[2]}, "
+                f"spending subject to appropriation {appropriated} over {table.periods[1]}, "
+                f"in millions of dollars ({kind})"
+            )
 
 
 if __name__ == "__main__":
