@@ -12,6 +12,7 @@ def lang_smith_example(
     bill_text: str,
     reference: Reference,
     cbo_millions: float,
+    specified_authorization: bool,
 ) -> CaseExample:
     """Turn an estimate in CBO's list into the LangSmith example of its case.
 
@@ -22,6 +23,8 @@ def lang_smith_example(
         reference: CBO's estimate, read from its page.
         cbo_millions: CBO's headline figure in millions of dollars: positive
             for a cost, negative for a saving.
+        specified_authorization: Whether that figure is the spending of
+            amounts the law names in dollars (`headline_source_of`).
 
     Returns:
         The example: its id, the bill, the version CBO scored and the
@@ -29,7 +32,8 @@ def lang_smith_example(
         estimate: its address, page and At a Glance box; then
         `CBO_estimate`, the headline figure, and `periods`, the headings of
         the box's three columns), and what else names the case as metadata,
-        with the headline figure again.
+        with the headline figure again and whether it is a specified
+        authorization.
     """
     inputs = Inputs(
         bill=estimate.title,
@@ -49,5 +53,6 @@ def lang_smith_example(
         bill=estimate.title,
         published=estimate.published,
         CBO_estimate=cbo_millions,
+        specified_authorization=specified_authorization,
     )
     return CaseExample(id=estimate.example_id, inputs=inputs, outputs=expected, metadata=metadata)

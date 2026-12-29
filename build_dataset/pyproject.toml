@@ -9,6 +9,7 @@ dependencies = [
     "claude-llm",
     "datasets>=5.2.0",
     "huggingface-hub",
+    "langchain-core>=1.9.2",
     "langsmith>=0.16.2",
     "markitdown[pdf]>=0.1.10",
     "pydantic",

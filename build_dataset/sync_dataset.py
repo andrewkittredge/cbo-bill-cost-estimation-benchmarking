@@ -11,8 +11,11 @@ from build_dataset.find_cases.bill_url_of import bill_url_of
 from build_dataset.find_cases.headline_of import headline_of
 from build_dataset.find_cases.is_candidate import is_candidate
 from build_dataset.find_cases.read_feed import read_feed
+from build_dataset.headline_source.headline_source_of import headline_source_of
 from build_dataset.read_cbo.read_cbo import read_cbo
+from llm.chat_model import chat_model
 from llm.llm_error import LLMError
+from llm.model import MODEL
 
 DATASET = "cbo-cost-estimates-v3"
 DESCRIPTION = """\
@@ -31,7 +34,11 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
     Glance box can be read (`read_cbo`, one Claude call for each estimate
     tried) and the box has a headline figure that is not zero
     (`headline_of`). An estimate passed over because that text is not
-    published is tried again by a later run, when it may be. The
+    published is tried again by a later run, when it may be. Claude then
+    says whether that figure is a specified authorization
+    (`headline_source_of`, one call more for each case added): such a case
+    is added all the same, marked in its metadata, and the experiment leaves
+    it out. The
     bill's text is then read (`bill_text_of`) and the case is written to
     the dataset as an example (`lang_smith_example`), one at a time, so what was
     found is kept if a later call fails. The examples the dataset already
@@ -47,6 +54,8 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
         requests.RequestException: If the request to cbo.gov for its list or
             one to govinfo.gov fails, or cbo.gov has no list of the Congress.
         anthropic.APIError: If an API call fails.
+        langchain_core.exceptions.OutputParserException: If Claude's answer
+            on where a headline figure comes from is not in its form.
         xml.etree.ElementTree.ParseError: If CBO's list or govinfo.gov's
             record of a bill is not XML.
         MarkItDownException: If a bill's text came back as something that
@@ -61,6 +70,7 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
     saved_ids = {example.id for example in saved}
     known_urls = {example.outputs["cbo_url"] for example in saved if example.outputs}
     estimates = read_feed(congress)
+    model = chat_model(MODEL)
     candidates = [estimate for estimate in estimates if is_candidate(estimate, known_urls)]
     with tqdm(total=count, desc="Finding cases", unit="case") as progress:
         for estimate in candidates:
@@ -86,13 +96,22 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
             if headline is None:
                 progress.write(f"skipped (no budgetary effect): {estimate.title}")
                 continue
+            source = headline_source_of(model, estimate.title, headline, reference.page)
             bill_text = bill_text_of(bill_url)
-            example = lang_smith_example(estimate, bill_url, bill_text, reference, headline.millions)
+            example = lang_smith_example(
+                estimate,
+                bill_url,
+                bill_text,
+                reference,
+                headline.millions,
+                source.specified_authorization,
+            )
             example_dict = CASE_EXAMPLE_ADAPTER.dump_python(example)
             client.create_examples(dataset_id=dataset.id, examples=[example_dict])  # pyright: ignore[reportUnknownMemberType]
             saved_ids.add(estimate.example_id)
             progress.update(1)
-            progress.write(f"added {estimate.case_id}: {headline.millions:,.0f} over {headline.period}")
+            kind = "a specified authorization, left out of the experiment" if source.specified_authorization else "estimated"
+            progress.write(f"added {estimate.case_id}: {headline.millions:,.0f} over {headline.period} ({kind})")
 
 
 if __name__ == "__main__":

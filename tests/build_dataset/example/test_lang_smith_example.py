@@ -28,7 +28,7 @@ def sample_reference() -> Reference:
 def sample_example() -> CaseExample:
     """The example of the sample bill's case."""
     reference = sample_reference()
-    return lang_smith_example(ESTIMATE, BILL_URL, "A BILL", reference, 130)
+    return lang_smith_example(ESTIMATE, BILL_URL, "A BILL", reference, 130, False)
 
 
 def sample_example_dict() -> dict[str, Any]:
@@ -55,13 +55,14 @@ def test_the_inputs_are_the_bill_the_version_cbo_scored_and_the_text():
 
 
 def test_the_metadata_names_the_case_and_has_the_headline_figure():
-    """Its id, its bill, the day CBO published the estimate and the figure LangSmith's table shows."""
+    """Its id, its bill, the day CBO published the estimate, the figure LangSmith's table shows and where it comes from."""
     example = sample_example()
     assert example.metadata == Metadata(
         case="hr-1-sample-act",
         bill="H.R. 1, Sample Act",
         published="2026-07-17",
         CBO_estimate=130,
+        specified_authorization=False,
     )
 
 
@@ -89,6 +90,7 @@ def test_the_dict_has_what_langsmith_makes_an_example_from():
         "bill": "H.R. 1, Sample Act",
         "published": "2026-07-17",
         "CBO_estimate": 130,
+        "specified_authorization": False,
     }
 
 

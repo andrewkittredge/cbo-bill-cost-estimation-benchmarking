@@ -46,15 +46,27 @@ every step:
    change in the deficit over ten years or, where that is zero, the spending
    subject to appropriation over five. Most estimates have neither and end
    here.
-7. **`bill_text_of`** reads the bill's text from govinfo.gov, as Markdown.
-8. **`lang_smith_example`** makes the LangSmith example: the bill, its version and
-   its text as inputs; CBO's estimate and the headline figure as outputs.
+7. **`headline_source_of`** says whether that figure is a specified
+   authorization: spending subject to appropriation that is mostly the
+   outlays from amounts the bill, or the law whose authorization it extends,
+   names in dollars. One Claude call, sent CBO's estimate. The case is added
+   either way.
+8. **`bill_text_of`** reads the bill's text from govinfo.gov, as Markdown.
+9. **`lang_smith_example`** makes the LangSmith example: the bill, its version and
+   its text as inputs; CBO's estimate and the headline figure as outputs;
+   whether the figure is a specified authorization in its metadata
+   (`specified_authorization`).
+
+The experiment runs over the cases whose figure CBO estimated. Predicting a
+specified authorization is adding up the amounts the law names, so a case
+marked as one is left out unless it is named (`--case`).
 
 Each estimate added or passed over is listed as the run goes, with why.
 
 ## Limits
 
-- The box's figures are copied by a model, not by hand.
+- The box's figures are copied by a model, not by hand, and a model says
+  which figures are specified authorizations, from CBO's estimate alone.
 - The cases are not a sample of all legislation: bills with no budgetary
   effect are left out.
 - A bill is a case once: a second estimate of it, at a later stage, is

@@ -164,7 +164,12 @@ question; here the formula tree is gone and the agent's answer is the table.
   is not published, the text the committee took up: the bill as introduced, or as the other chamber passed it. An estimate
   of a bill a committee changed is passed over until its report is printed, and a later run tries it again) and a headline figure
   that is not zero in its At a Glance box (`headline_of`: the change in the deficit over ten years or, where that is zero, the
-  spending subject to appropriation over five). Each case is written as it is found (`lang_smith_example`, which answers with a `CaseExample`: its id, `Inputs`, `Expected` and `Metadata`, written as the dict LangSmith takes by `CASE_EXAMPLE_ADAPTER`). Its example's inputs are the `bill` (its number and title), the `version` CBO scored, the
+  spending subject to appropriation over five). Claude then says whether that figure is a specified authorization
+  (`headline_source_of`, in `headline_source/`, which answers with a `HeadlineSource`: one call of `MODEL` (`chat_model`) for each case added, sent
+  the figure and the estimate in CBO's page, not the bill's text; its system prompt `instructions.md` and its message `prompt.md` are beside it): spending subject to
+  appropriation of which more than half is the outlays from amounts named in dollars, by the bill or by the law whose
+  authorization it extends to later years. A change in the deficit is never one. Predicting such a figure is adding the
+  amounts up, not estimating, so the case is added all the same, marked, and the experiment leaves it out. Each case is written as it is found (`lang_smith_example`, which answers with a `CaseExample`: its id, `Inputs`, `Expected` and `Metadata`, written as the dict LangSmith takes by `CASE_EXAMPLE_ADAPTER`). Its example's inputs are the `bill` (its number and title), the `version` CBO scored, the
   `bill_url` and the bill's text (`bill_text`), which `bill_text_of` reads
   from there with one request from this machine (`requests`, then
   `markitdown`; a request govinfo.gov sends on to another page is an error: that is its answer for a text it does not
@@ -179,13 +184,13 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`example/expected.py`): the `Reference` and two keys more, `CBO_estimate`,
   the headline figure, which the evaluator scores the agent against, and `periods`, the box's three column headings. Its
   metadata has the case's id (`case`, the `Estimate`'s `case_id`, made from the bill's number and title, as `hr-2102-sample-act-of-2026`: the example's id, its `example_id`, is derived from it), the `bill`,
-  the day CBO `published` the estimate and `CBO_estimate` again: LangSmith's table of the dataset's examples has a column for
-  each key of an example's metadata, and none for a key of its outputs.
-  Beside `sync_dataset` it has six folders: `hugging_face/`, which publishes the
+  the day CBO `published` the estimate, `CBO_estimate` again and `specified_authorization`, the `HeadlineSource`'s verdict: LangSmith's table of the dataset's examples has a column for
+  each key of an example's metadata, and none for a key of its outputs, and its examples can be listed by a key of their metadata.
+  Beside `sync_dataset` it has seven folders: `hugging_face/`, which publishes the
   LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
   Commands): a row for each example (`hub_row_of`, which answers with a `HubRow`), in the split `test`, under the card `README.md`
   beside it; `find_cases/`, what `sync_dataset` finds the cases with (`read_feed`, `is_candidate`,
-  `bill_status_of`, `bill_url_of`, `headline_of`); `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`;
+  `bill_status_of`, `bill_url_of`, `headline_of`); `headline_source/`, `headline_source_of`; `bill_text/`, `bill_text_of`; `reference/`, the `Reference` with its `CboGlance`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
   case becomes. Its tests are in `tests/build_dataset/`, laid out the same way.
 
@@ -195,7 +200,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   `evaluate`), is a member of the uv workspace, and is imported from the repo root, not
   built or installed. It runs over the LangSmith dataset `build_dataset/` builds: an example's inputs are the
   `bill`, its `version`, the `bill_url` and the bill's text, and its outputs an `Expected` (CBO's estimate, a `Reference`, and
-  the headline figure the evaluator scores the agent against, `CBO_estimate`). `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
+  the headline figure the evaluator scores the agent against, `CBO_estimate`). It runs over the cases whose headline figure CBO
+  estimated: `run_experiment` lists the examples whose metadata has `specified_authorization` false (`ESTIMATED`), and
+  those marked true only when they are named (`--case`). `run_model`, the target, is one run of the agent (`predict_cost_estimate`)
   on the models the experiment was started with (`--model`, and `--searcher-model` for the searcher, by default the same,
   which `run_experiment` binds to it with `partial`, names the experiment after, following the git branch checked out,
   as `<branch>-<model>-searcher-<searcher model>`, and records in its metadata),
@@ -274,7 +281,9 @@ uv run pytest
 # run the CBO eval as a LangSmith experiment (needs LANGSMITH_API_KEY and
 # ANTHROPIC_API_KEY in .env; every case is one run of the agent: its four
 # subagents, then one Claude call that explains how its deficit differs from
-# CBO's). --case <id> runs one case, --limit <n> runs at most n cases
+# CBO's). It runs the cases whose headline figure CBO estimated: one whose
+# figure is a specified authorization (the spending of amounts the law names)
+# is run only when named. --case <id> runs one case, --limit <n> runs at most n cases
 # (the first n as LangSmith lists them), --repetitions <n> repeats each
 # (a repetition is the first run's replies again, from the response cache),
 # --model <id> has the agent use that Claude model (default: MODEL, in
@@ -285,7 +294,8 @@ uv run --env-file .env python -m evaluate
 # add cases to the eval's LangSmith dataset from CBO's newest cost estimates:
 # one request reads CBO's list of them, then one Claude call reads
 # each estimate tried (the estimate in its page, as Markdown, and its At a Glance box),
-# and most are passed over (no budgetary effect). The bill's text of each case
+# and most are passed over (no budgetary effect). One Claude call more for each case
+# added says whether its headline figure is a specified authorization. The bill's text of each case
 # added is read from govinfo.gov. --congress <n> reads that Congress's list
 # (default: 119). The experiment does not sync the dataset itself
 uv run --env-file .env python -m build_dataset.sync_dataset --count 10

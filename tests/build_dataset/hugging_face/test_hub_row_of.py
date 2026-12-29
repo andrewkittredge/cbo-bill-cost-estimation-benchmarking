@@ -23,7 +23,7 @@ def test_row_holds_the_case_the_bill_and_cbos_estimate() -> None:
     """A row has the case's metadata, the inputs and CBO's estimate, its box nested."""
     cbo = sample_cbo()
     reference = Reference(cbo_url=CBO_URL, cbo=cbo, page="# H.R. 1, Sample Act")
-    case_example = lang_smith_example(ESTIMATE, BILL_URL, "A BILL", reference, 130)
+    case_example = lang_smith_example(ESTIMATE, BILL_URL, "A BILL", reference, 130, False)
     wanted = CASE_EXAMPLE_ADAPTER.dump_python(case_example)
     example = Example(dataset_id=wanted["id"], **wanted)
 

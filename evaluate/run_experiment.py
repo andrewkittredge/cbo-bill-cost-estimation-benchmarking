@@ -15,6 +15,13 @@ from evaluate.judges.explain_estimate_difference import (
 from evaluate.run_model.blocked import BLOCKED
 from evaluate.run_model.run_model import run_model
 
+ESTIMATED: dict[str, Any] = {"specified_authorization": False}
+"""The metadata of the cases the experiment runs over when none is named:
+those whose headline figure CBO estimated. Where the figure is the spending
+of amounts the law names in dollars (a specified authorization, as
+`headline_source_of` found when the case was added), predicting it is adding
+them up, which the eval is not of."""
+
 
 def run_experiment(
     case_ids: list[str],
@@ -26,7 +33,9 @@ def run_experiment(
     """Run the eval as one LangSmith experiment.
 
     Over the LangSmith dataset as it stands (`python -m build_dataset.sync_dataset`
-    adds cases to it; this does not): has the agent, on the model
+    adds cases to it; this does not), without the cases whose headline
+    figure is a specified authorization (`ESTIMATED`) unless they are named:
+    has the agent, on the model
     named, prepare a cost
     estimate for each case's bill, and has Claude explain why its figure
     differs from CBO's headline figure (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
@@ -35,9 +44,10 @@ def run_experiment(
     Code ran it (`CLAUDECODE` is set in the shells Claude Code starts).
 
     Args:
-        case_ids: The ids of the cases to run. Empty: every case.
+        case_ids: The ids of the cases to run, a specified authorization
+            or not. Empty: every case whose headline figure CBO estimated.
         limit: The most cases to run, in the order LangSmith lists the
-            dataset's examples. None: all of them.
+            dataset's examples. None: all of those.
         repetitions: How many times to run each case.
         model_name: The id of the Claude model the agent's subagents use.
             The judge's model is `MODEL` whichever this is.
@@ -45,10 +55,16 @@ def run_experiment(
     """
     client = Client()
     example_ids = [uuid.uuid5(NAMESPACE, case_id) for case_id in case_ids]
+    match case_ids:
+        case []:
+            metadata = ESTIMATED
+        case _:
+            metadata = None
     data = client.list_examples(  # pyright: ignore[reportUnknownMemberType]
         dataset_name=DATASET,
         example_ids=example_ids or None,
         limit=limit,
+        metadata=metadata,
     )
     evaluators: list[Callable[..., Any]] = [explain_estimate_difference]
     target = partial(run_model, model_name, searcher_model_name)
