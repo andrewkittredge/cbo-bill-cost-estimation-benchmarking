@@ -1,6 +1,7 @@
 import logging
 from typing import Any
 
+from langchain.agents.middleware import ToolErrorMiddleware
 from langgraph.constants import TAG_NOSTREAM
 from langsmith import get_current_run_tree
 from pydantic import TypeAdapter
@@ -12,6 +13,7 @@ from leak_detection.leak_guard import LeakGuard
 from leak_detection.refuse_blocked_sites import refuse_blocked_sites
 from leak_detection.withhold_leaks import withhold_leaks
 from llm.credentials.shared_client_chat_anthropic import SharedClientChatAnthropic
+from web_fetch.fetch_failure import fetch_failure
 from web_fetch.fetch_page import fetch_page
 
 log = logging.getLogger(__name__)
@@ -27,9 +29,15 @@ MAX_SEARCHES = 4
 """The most searches one searcher may make: every result stays in its context
 and is sent again with each of its later requests."""
 
-FETCH_MIDDLEWARE = [withhold_leaks, refuse_blocked_sites]
+TELL_FETCH_FAILURES = ToolErrorMiddleware(fetch_failure, tools=[fetch_page])
+"""Answers a fetch that raised with why it failed (`fetch_failure`), where the
+run would otherwise end. LangSmith still records the call of the tool as
+failed."""
+
+FETCH_MIDDLEWARE = [withhold_leaks, refuse_blocked_sites, TELL_FETCH_FAILURES]
 """What is done around each fetch of a subagent's, the first outermost: the
-judge reads a page only once it is known not to be of a blocked site."""
+judge reads a page only once it is known not to be of a blocked site, and
+neither of the two sees a fetch raise."""
 
 ANSWER_ADAPTER = TypeAdapter(Answer)
 """Writes an answer as the dict LangSmith records."""
@@ -49,7 +57,8 @@ def run_model(
     pages are blocked for both (see blocked.py, and `refuse_blocked_sites` for the fetches),
     and any other page fetched that Claude Haiku (the judge made here) finds to
     report CBO's estimate of the bill is withheld (see `withhold_leaks`). No judge
-    reads what a search returns.
+    reads what a search returns. A fetch that fails does not end the run: Claude
+    is told why (`TELL_FETCH_FAILURES`).
 
     The run's trace in LangSmith is named after the case, not this function.
     The name is sent when the run ends, so a run still in progress shows as
