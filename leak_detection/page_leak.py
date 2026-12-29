@@ -4,6 +4,7 @@ from typing import Any
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
+from langchain_core.runnables.config import ContextThreadPoolExecutor
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from leak_detection.leak import Leak
@@ -68,6 +69,11 @@ def page_leak(model: BaseChatModel, bill: str, url: str, text: str) -> Leak:
         prompt = PROMPT_TEMPLATE.format(bill=bill, url=url, text=part)
         asked = HumanMessage(prompt)
         requests.append([system, asked])
-    verdicts: list[Leak] = judge.batch(requests)
+    # Not `judge.batch`: in a middleware's hook, which LangChain traces, it hands
+    # each request two of LangSmith's tracers, and the second logs an error
+    # ('No indexed run ID') when the request ends.
+    with ContextThreadPoolExecutor() as executor:
+        answers = executor.map(judge.invoke, requests)
+        verdicts: list[Leak] = list(answers)
     leaks = [verdict for verdict in verdicts if verdict.reports_estimate]
     return leaks[0] if leaks else verdicts[0]
