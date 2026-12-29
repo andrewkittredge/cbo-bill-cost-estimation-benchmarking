@@ -61,12 +61,11 @@ def test_a_redirect_is_told_by_where_the_request_ended(monkeypatch: pytest.Monke
     assert answer.artifact == FetchedPage("https://example.org/moved", "Veterans")
 
 
-def test_a_failed_request_is_reported_to_claude(monkeypatch: pytest.MonkeyPatch):
-    """A site's error is the tool's answer, not an exception, and no page goes with it."""
+def test_a_failed_request_raises(monkeypatch: pytest.MonkeyPatch):
+    """A site's error is raised, not answered: the middleware around the tool tells Claude of it."""
     site = Site(404, URL, [])
-    answer = fetched(monkeypatch, site)
-    assert answer.content.startswith("The fetch failed: 404")
-    assert answer.artifact is None
+    with pytest.raises(requests.HTTPError, match="404"):
+        fetched(monkeypatch, site)
 
 
 def test_a_call_without_a_url_is_answered_with_an_error():

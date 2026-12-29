@@ -804,6 +804,7 @@ dependencies = [
     { name = "build-dataset" },
     { name = "claude-llm" },
     { name = "formula-harness-agent" },
+    { name = "langchain" },
     { name = "langchain-core" },
     { name = "langgraph" },
     { name = "langsmith" },
@@ -819,6 +820,7 @@ requires-dist = [
     { name = "build-dataset", virtual = "build_dataset" },
     { name = "claude-llm", virtual = "llm" },
     { name = "formula-harness-agent", virtual = "agent" },
+    { name = "langchain", specifier = ">=1.5.3" },
     { name = "langchain-core" },
     { name = "langgraph", specifier = ">=1.3.0" },
     { name = "langsmith", specifier = ">=0.16.2" },
@@ -3276,6 +3278,7 @@ name = "web-fetch"
 version = "0.1.0"
 source = { virtual = "web_fetch" }
 dependencies = [
+    { name = "langchain" },
     { name = "langchain-core" },
     { name = "markitdown", extra = ["pdf"] },
     { name = "requests" },
@@ -3284,6 +3287,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "langchain", specifier = ">=1.5.3" },
     { name = "langchain-core" },
     { name = "markitdown", extras = ["pdf"], specifier = ">=0.1.10" },
     { name = "requests", specifier = ">=2.34.2" },

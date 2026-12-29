@@ -69,23 +69,28 @@ arithmetic is not checked.
 ## Using it
 
 ```python
+from langchain.agents.middleware import ToolErrorMiddleware
+
 from agent.predict_cost_estimate import predict_cost_estimate
+from web_fetch.fetch_failure import fetch_failure
 from web_fetch.fetch_page import fetch_page
 
+tell_failures = ToolErrorMiddleware(fetch_failure, tools=[fetch_page])
 bill = "H.R. 3168, National Earthquake Hazards Reduction Program Reauthorization Act of 2026"
 version = "As ordered reported by the House Committee on ... on July 21, 2026"
 search = {"type": "web_search_20260318", "name": "web_search"}
 bill_text = "A BILL To ..."
 glance = predict_cost_estimate(
-    bill, version, bill_text, "claude-opus-5-5", "claude-haiku-5-5", fetch_page, search, [], None
+    bill, version, bill_text, "claude-opus-5-5", "claude-haiku-5-5", fetch_page, search, [tell_failures], None
 )
 print(glance.markdown())
 ```
 
 The last two arguments are the middleware of the subagents that fetch and
-the run's context: none here. To keep CBO's own estimate of the bill from
-the agent, pass the two of `leak_detection/` and a `LeakGuard`, as
-its README shows.
+the run's context, of which there is none here. The one middleware answers a
+fetch that failed with why: `fetch_page` raises, and without it a dead link
+ends the run. To keep CBO's own estimate of the bill from the agent, pass the
+two of `leak_detection/` before it and a `LeakGuard`, as its README shows.
 
 The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 

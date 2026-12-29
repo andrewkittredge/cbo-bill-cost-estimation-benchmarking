@@ -9,18 +9,32 @@ done around it, by middleware (see `leak_detection/`).
 
 ## Using it
 
-`fetch_page` is a LangChain tool as it is (`@tool`), to pass to an agent:
+`fetch_page` is a LangChain tool as it is (`@tool`), to pass to an agent,
+with LangChain's `ToolErrorMiddleware` around it:
 
 ```python
+from langchain.agents.middleware import ToolErrorMiddleware
+
+from web_fetch.fetch_failure import fetch_failure
 from web_fetch.fetch_page import fetch_page
 
-glance = predict_cost_estimate(..., fetch_page, search, [], None)
+tell_failures = ToolErrorMiddleware(fetch_failure, tools=[fetch_page])
+glance = predict_cost_estimate(..., fetch_page, search, [tell_failures], None)
 ```
 
-What Claude is told is the page's text, or why the fetch failed. With the
-text, unseen by Claude, goes a `FetchedPage` (the tool message's `artifact`):
-where the request ended, after any redirect, and the page's title. A fetch
-that failed has none. Middleware around the tool tells a page by it.
+What Claude is told is the page's text. With the text, unseen by Claude,
+goes a `FetchedPage` (the tool message's `artifact`): where the request
+ended, after any redirect, and the page's title. Middleware around the tool
+tells a page by it.
+
+A fetch that fails raises: the request's error (`requests.RequestException`:
+no answer, or a site's 404) or the conversion's (`MarkItDownException`: a PDF
+over markitdown's limits). LangSmith then shows the call of the tool as
+failed, with the traceback. Without the middleware the agent's run ends
+there. With it the call is answered with why the fetch failed
+(`fetch_failure`), in a tool message marked an error, and the run goes on;
+any other error is still raised. It goes last in an agent's middleware, so
+that any other around the tool is handed an answer, not an exception.
 
 ## Files
 
@@ -28,6 +42,7 @@ that failed has none. Middleware around the tool tells a page by it.
 |---|---|
 | `fetch_page.py` | `fetch_page`, the tool, with its description |
 | `fetched_page.py` | `FetchedPage`, what goes with a page's text |
+| `fetch_failure.py` | `fetch_failure`, what Claude is told of a fetch that failed: the `on_error` of a `ToolErrorMiddleware` |
 
 ## Worth knowing
 

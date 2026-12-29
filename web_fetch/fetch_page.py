@@ -1,15 +1,11 @@
-import logging
 import tempfile
 from pathlib import Path
 
-import requests
 from langchain_core.tools import tool
-from markitdown import MarkItDown, MarkItDownException
+from markitdown import MarkItDown
 from requests_cache import NEVER_EXPIRE, CachedSession
 
 from web_fetch.fetched_page import FetchedPage
-
-log = logging.getLogger(__name__)
 
 CONVERTER = MarkItDown(enable_plugins=False)
 """Turns what a request brought (HTML, a PDF, a spreadsheet) into Markdown."""
@@ -45,10 +41,13 @@ argument is read off the function too, with the docstring's account of it."""
 
 
 @tool(description=TOOL_DESCRIPTION, parse_docstring=True, response_format="content_and_artifact")
-def fetch_page(url: str) -> tuple[str, FetchedPage | None]:
-    """Fetch a page and return its text, or say why it can't be read.
+def fetch_page(url: str) -> tuple[str, FetchedPage]:
+    """Fetch a page and return its text.
 
-    A tool, to give an agent as it is. The request is made from this machine.
+    A tool for an agent. The request is made from this machine. A fetch that
+    fails raises: LangSmith then records the call as failed, and the agent's
+    run ends unless middleware around the tool tells Claude of the failure
+    instead (LangChain's `ToolErrorMiddleware`, with `fetch_failure`).
 
     Args:
         url: The page's URL.
@@ -57,19 +56,17 @@ def fetch_page(url: str) -> tuple[str, FetchedPage | None]:
         What Claude is told (the content of the tool's message), and what goes
         with it unseen by Claude (the message's `artifact`): the page's text
         as Markdown, up to MAX_CHARS of it, with where the request ended and
-        the page's title, or why the fetch failed, with None.
+        the page's title.
+
+    Raises:
+        requests.RequestException: If the request fails, or the site answers
+            it with an error.
+        markitdown.MarkItDownException: If what the site answered with cannot
+            be turned into Markdown: a PDF over markitdown's limits, say.
     """
-    try:
-        response = SESSION.get(url, headers=HEADERS, timeout=TIMEOUT)
-        response.raise_for_status()
-    except requests.RequestException as error:
-        log.info("fetch failed: %s: %s", url, error)
-        return f"The fetch failed: {error}", None
-    try:
-        converted = CONVERTER.convert_response(response)
-    except MarkItDownException as error:
-        log.info("fetch failed: %s: %s", url, error)
-        return f"The page could not be read: {error}", None
+    response = SESSION.get(url, headers=HEADERS, timeout=TIMEOUT)
+    response.raise_for_status()
+    converted = CONVERTER.convert_response(response)
     text = converted.text_content[:MAX_CHARS]
     title = converted.title or ""
     fetched = FetchedPage(response.url, title)

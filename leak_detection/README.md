@@ -29,16 +29,24 @@ answer on as it is.
 ## Using it
 
 ```python
+from langchain.agents.middleware import ToolErrorMiddleware
+
 from agent.predict_cost_estimate import predict_cost_estimate
 from leak_detection.leak_guard import LeakGuard
 from leak_detection.refuse_blocked_sites import refuse_blocked_sites
 from leak_detection.withhold_leaks import withhold_leaks
+from web_fetch.fetch_failure import fetch_failure
 from web_fetch.fetch_page import fetch_page
 
 guard = LeakGuard(bill, blocked_domains=["cbo.gov"], judge=judge)
-middleware = [withhold_leaks, refuse_blocked_sites]
+tell_failures = ToolErrorMiddleware(fetch_failure, tools=[fetch_page])
+middleware = [withhold_leaks, refuse_blocked_sites, tell_failures]
 glance = predict_cost_estimate(..., fetch_page, search, middleware, guard)
 ```
+
+The third is not of this package: `fetch_page` raises when a fetch fails, and
+it answers the call with why (see `web_fetch/`). It goes last, inside the two,
+which are then handed an answer and never an exception.
 
 The two functions have no settings of their own. What they go by in a run is
 its `LeakGuard`, which the caller gives the run as its context (LangGraph's

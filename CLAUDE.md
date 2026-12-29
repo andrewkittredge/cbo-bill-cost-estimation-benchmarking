@@ -136,9 +136,12 @@ question; here the formula tree is gone and the agent's answer is the table.
   repo root, not built or installed. Nothing in `agent/` imports it, and it
   imports nothing of the repo's other packages. `fetch_page` is the tool itself
   (LangChain's `@tool`, so its name is the function's and its argument is read off it): it fetches a page from this
-  machine and answers with its text as Markdown, up to 1,500,000 characters of it (`MAX_CHARS`), or with why the fetch
-  failed. With a page's text goes a `FetchedPage` (the tool message's `artifact`, which Claude does not see): where
-  the request ended and the page's title. It knows nothing of bills, blocked sites or judges.
+  machine and answers with its text as Markdown, up to 1,500,000 characters of it (`MAX_CHARS`). With a page's text goes a `FetchedPage` (the tool message's `artifact`, which Claude does not see): where
+  the request ended and the page's title. A fetch that fails raises (the request's error, of `requests`, or the
+  conversion's, of `markitdown`), so LangSmith records the call of the tool as failed. For the run not to end there,
+  its caller puts LangChain's `ToolErrorMiddleware` around the tool with `fetch_failure`, beside it, as its `on_error`:
+  the words Claude is then told, in a tool message marked an error; any other error it leaves to be raised.
+  It knows nothing of bills, blocked sites or judges.
 
 - `leak_detection/`: a top-level package, the middleware the eval puts around that tool, which keeps
   from the subagents the pages that give the answer away. Like `agent/` it has its own `pyproject.toml` (the project
@@ -217,8 +220,10 @@ question; here the formula tree is gone and the agent's answer is the table.
   `fetch_page` tool (in `web_fetch/`), which makes the
   request from this machine (`requests`, through a `requests-cache` session that keeps every page
   in `web-fetch-pages.sqlite` in the machine's temporary folder and never asks for it again, until the file is deleted) and turns the page or PDF into
-  Markdown (`markitdown`). Around it the eval puts the two middleware of `leak_detection/`
-  (`FETCH_MIDDLEWARE`), with a `LeakGuard` as the run's context: `refuse_blocked_sites` refuses the blocked sites (`block_url`) and
+  Markdown (`markitdown`). Around it the eval puts three middleware
+  (`FETCH_MIDDLEWARE`): innermost `TELL_FETCH_FAILURES` (a `ToolErrorMiddleware` with `fetch_failure`), which answers a fetch
+  that failed with why, so a dead link does not end the run though LangSmith shows its fetch as failed, and outside it the two of `leak_detection/`,
+  with a `LeakGuard` as the run's context: `refuse_blocked_sites` refuses the blocked sites (`block_url`) and
   `withhold_leaks` withholds any other page that Claude Haiku (the judge `run_model` makes and puts in the guard) finds to report CBO's estimate
   of the bill (`page_leak`, one call per page fetched, or per part of a long one): an article that
   quotes it, say. A page refused either way is listed in the run's `pages` (the guard's),
