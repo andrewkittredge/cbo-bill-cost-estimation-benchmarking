@@ -1,4 +1,4 @@
-from agent.models.passage import Passage
+from agent.subagents.page_reader.passage import Passage
 from answer_form.answer_form import AnswerForm
 
 

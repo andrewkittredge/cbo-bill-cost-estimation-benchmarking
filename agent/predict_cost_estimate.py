@@ -7,8 +7,8 @@ from langchain_core.tools import BaseTool
 from langsmith import traceable  # pyright: ignore[reportUnknownVariableType]
 
 from agent.build_graph import build_graph
-from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.estimate_state import EstimateState
+from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
 
 log = logging.getLogger(__name__)
 

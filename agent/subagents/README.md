@@ -7,7 +7,7 @@ numbered in the order the graph runs them.
 | Folder | Step in CBO's paper | Name (node and subagent) | Sent | Web | Answer |
 |---|---|---|---|---|---|
 | `step_1_reader/` | Understand the Legislative Language | `reader` | the bill and version | `fetch_page` | `Legislation` |
-| `step_2_researcher/researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `fetch_page`; `web_search` through the `searcher`, which reads pages through the `page_reader` | `Research` |
+| `step_2_researcher/` | Research Potential Effects | `researcher` | the bill and version, the legislation | `fetch_page`; `web_search` through the `searcher`, which reads pages through the `page_reader` | `Research` |
 | `step_3_analyst/` | Analyze and Quantify Effects | `analyst` | the bill and version, the legislation, the research | none | `Effects` |
 | `step_4_writer/` | Communicate Results | `writer` | the bill and version, the legislation, the effects | none | `AtAGlanceTable` |
 
@@ -61,9 +61,17 @@ through its `task` tool and typed the answers of earlier steps into the
 next one's description. The graph replaced it: the order never varied, and
 nothing checked its copies.
 
-**The answer forms.** Each subagent answers in a pydantic model
-(`../models/`), given to it as its response format
-(`ProviderStrategy`), so the next step is sent fields and not prose. The
+**The answer forms.** Each subagent answers in a pydantic model, given to
+it as its response format
+(`ProviderStrategy`), so the next step is sent fields and not prose. A form
+is in its subagent's folder, with its parts: `Legislation`, `Provision` and
+`Row` in `step_1_reader/`, `Effects`
+and `Effect` in `step_3_analyst/`, `AtAGlanceTable`, its template and
+`Windows` in `step_4_writer/`, `PageAnswer` and `Passage` in `page_reader/`.
+The analyst's `Effect` takes its `Row` from the reader's folder and its
+`Windows` from the writer's. `Research` and its `Finding`, which the
+researcher and the searcher both answer in, are in no subagent's folder but
+in `../models/`. The
 description Claude sees of each field is the field's docstring. A
 provision's `row` is a `Row`, or null when it would not change the budget;
 a provision that changes two rows is listed twice.

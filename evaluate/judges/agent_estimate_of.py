@@ -1,5 +1,5 @@
-from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.markdown.rows import ROWS
+from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
 from build_dataset.reference.cbo_glance import CboGlance
 from evaluate.judges.agent_estimate import AgentEstimate
 

@@ -1,5 +1,5 @@
-from agent.models.at_a_glance_table import AtAGlanceTable
-from agent.models.windows import Windows
+from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
+from agent.subagents.step_4_writer.windows import Windows
 
 
 def sample_glance() -> AtAGlanceTable:

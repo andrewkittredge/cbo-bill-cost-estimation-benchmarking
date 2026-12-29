@@ -1,6 +1,6 @@
 import pytest
 
-from agent.models.at_a_glance_table import AtAGlanceTable
+from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
 from tests.sample_glance import sample_glance
 
 

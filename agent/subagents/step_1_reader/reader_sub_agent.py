@@ -9,7 +9,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
 from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
-from agent.models.legislation import Legislation
+from agent.subagents.step_1_reader.legislation import Legislation
 
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 """The file of the subagent's system prompt."""

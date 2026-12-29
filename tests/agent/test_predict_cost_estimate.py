@@ -14,12 +14,12 @@ from langgraph.types import Command
 from pydantic import BaseModel
 
 from agent import build_graph as graph_module
-from agent.models.at_a_glance_table import AtAGlanceTable
-from agent.models.effects import Effects
-from agent.models.legislation import Legislation
-from agent.models.page_answer import PageAnswer
 from agent.models.research import Research
 from agent.predict_cost_estimate import predict_cost_estimate
+from agent.subagents.page_reader.page_answer import PageAnswer
+from agent.subagents.step_1_reader.legislation import Legislation
+from agent.subagents.step_3_analyst.effects import Effects
+from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
 from tests.fake_chat_model import FakeChatModel
 from tests.sample_glance import sample_glance
 

@@ -7,7 +7,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.runnables.config import ContextThreadPoolExecutor
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from agent.models.page_answer import PageAnswer
+from agent.subagents.page_reader.page_answer import PageAnswer
 
 PART_CHARS = 150_000
 """The longest page read whole, and the length of the parts a longer one is

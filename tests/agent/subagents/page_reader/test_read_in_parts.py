@@ -6,9 +6,9 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMe
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.tools import StructuredTool
 
-from agent.models.page_answer import PageAnswer
-from agent.models.passage import Passage
+from agent.subagents.page_reader.page_answer import PageAnswer
 from agent.subagents.page_reader.page_reader_sub_agent import page_reader_sub_agent
+from agent.subagents.page_reader.passage import Passage
 from agent.subagents.page_reader.read_in_parts import PART_CHARS
 from tests.fake_chat_model import FakeChatModel
 

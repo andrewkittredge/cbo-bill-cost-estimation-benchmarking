@@ -6,7 +6,7 @@ from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.language_models import BaseChatModel
 from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
-from agent.models.effects import Effects
+from agent.subagents.step_3_analyst.effects import Effects
 
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")
 """The file of the subagent's system prompt."""

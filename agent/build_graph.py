@@ -18,9 +18,7 @@ from agent.cache.replayable_sqlite_cache import ReplayableSQLiteCache
 from agent.models.estimate_state import EstimateState
 from agent.subagents.run_sub_agent import RunSubAgent
 from agent.subagents.step_1_reader.reader_sub_agent import reader_sub_agent
-from agent.subagents.step_2_researcher.researcher.researcher_sub_agent import (
-    researcher_sub_agent,
-)
+from agent.subagents.step_2_researcher.researcher_sub_agent import researcher_sub_agent
 from agent.subagents.step_3_analyst.analyst_sub_agent import analyst_sub_agent
 from agent.subagents.step_4_writer.writer_sub_agent import writer_sub_agent
 from llm.chat_model import chat_model

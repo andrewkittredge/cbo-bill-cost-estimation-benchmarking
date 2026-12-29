@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 
-from agent.models.at_a_glance_table import AtAGlanceTable
-from agent.models.effects import Effects
-from agent.models.legislation import Legislation
 from agent.models.research import Research
+from agent.subagents.step_1_reader.legislation import Legislation
+from agent.subagents.step_3_analyst.effects import Effects
+from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
 
 
 @dataclass

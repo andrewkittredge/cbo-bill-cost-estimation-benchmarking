@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from agent.models.at_a_glance_table import AtAGlanceTable
 from agent.models.markdown.template import template
+from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
 from build_dataset.reference.cbo_glance import CboGlance
 
 PATH = Path(__file__).with_name("comparison.md.jinja")

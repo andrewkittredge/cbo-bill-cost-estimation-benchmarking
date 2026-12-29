@@ -35,7 +35,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   analyst, sent the legislation and the research, answers with an `Effects`: an `Effect` for
   each provision that changes a row, its amounts and how they were worked
   out. The writer, sent the legislation and the effects, adds them up and answers with an
-  `AtAGlanceTable` (`models/at_a_glance_table.py`):
+  `AtAGlanceTable` (`subagents/step_4_writer/at_a_glance_table.py`):
   the bill, its version, the first fiscal year, three rows (`direct_spending`,
   `revenues`, `spending_subject_to_appropriation`, each a `Windows`: the
   amount in millions of dollars over the first year, the first five and the
@@ -43,8 +43,13 @@ question; here the formula tree is gone and the agent's answer is the table.
   answer. There are no components, figures
   by year or formulas: the arithmetic is Claude's, and nothing in the code
   checks it. Each
-  subagent is a folder under `subagents/` (`step_1_reader/`, `step_2_researcher/researcher/`,
-  `step_3_analyst/`, `step_4_writer/`) with its own `instructions.md`; `subagents/README.md`
+  subagent is a folder under `subagents/` (`step_1_reader/`, `step_2_researcher/`,
+  `step_3_analyst/`, `step_4_writer/`) with its own `instructions.md` and the form it answers in,
+  with that form's parts: `Legislation`, `Provision` and `Row` in the reader's, `Effects` and `Effect` in the analyst's,
+  `AtAGlanceTable` and `Windows` in the writer's, `PageAnswer` and `Passage` in the page reader's. The
+  analyst's `Effect` takes its `Row` from the reader's folder and its `Windows` from the writer's.
+  `Research` and its `Finding`, which the researcher and the searcher both answer in, are in no
+  subagent's folder but in `models/`. `subagents/README.md`
   says how they were built. `build_graph.py` turns off the general-purpose
   subagent a deep agent would otherwise have, so only the researcher can
   hand work on: it hands its web searches to a subagent of its own, the
@@ -79,7 +84,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   fills the Jinja template `at_a_glance_table.md.jinja` beside it: the bill,
   the table, then the basis). `models/markdown/` has what that template and the
   eval's share: `template`, which loads one, its filter `amount_text` and
-  `ROWS`, the table's rows and their labels.
+  `ROWS`, the table's rows and their labels. `models/` has nothing else but the
+  graph's state and `Research` with its `Finding`.
 
   Only `build_graph.py` and `predict_cost_estimate.py` are at the top of `agent/`: the rest
   is in folders.

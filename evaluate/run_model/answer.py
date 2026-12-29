@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from agent.models.at_a_glance_table import AtAGlanceTable
+from agent.subagents.step_4_writer.at_a_glance_table import AtAGlanceTable
 from leak_detection.page import Page
 
 

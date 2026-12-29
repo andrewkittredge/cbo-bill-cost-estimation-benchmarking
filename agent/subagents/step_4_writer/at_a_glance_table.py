@@ -3,7 +3,7 @@ from pathlib import Path
 from pydantic import computed_field
 
 from agent.models.markdown.template import template
-from agent.models.windows import Windows
+from agent.subagents.step_4_writer.windows import Windows
 from answer_form.answer_form import AnswerForm
 
 PATH = Path(__file__).with_name("at_a_glance_table.md.jinja")

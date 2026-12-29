@@ -8,7 +8,7 @@ from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
 
-from agent.models.page_answer import PageAnswer
+from agent.subagents.page_reader.page_answer import PageAnswer
 from agent.subagents.page_reader.read_in_parts import read_in_parts
 
 INSTRUCTIONS_PATH = Path(__file__).with_name("instructions.md")

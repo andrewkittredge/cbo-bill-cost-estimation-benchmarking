@@ -95,8 +95,8 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 |---|---|
 | `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware, context)`, the way in: one run of the graph, returning the writer's `AtAGlanceTable` |
 | `build_graph.py` | `build_graph(model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware)`, which builds the graph: the four subagents, and which answers each is sent |
-| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt, `searcher/`, the researcher's own subagent, and `page_reader/`, the searcher's; `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
-| `models/` | The answer forms (`Legislation`, `Research`, `PageAnswer`, `Effects`, `AtAGlanceTable` and their parts), the graph's state (`EstimateState`) and the table's markdown template |
+| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt and the form it answers in (`Legislation`, `Effects`, `AtAGlanceTable`, each with its parts; the researcher's is in `models/`), `searcher/`, the researcher's own subagent, and `page_reader/`, the searcher's, with its form (`PageAnswer`); `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
+| `models/` | The graph's state (`EstimateState`), `Research` with its `Finding`, the form the researcher and the searcher both answer in, and, in `markdown/`, what the table's markdown template and the eval's share (`template`, `amount_text`, `ROWS`) |
 
 ## Worth knowing
 
