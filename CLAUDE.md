@@ -276,7 +276,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in two
   folders: `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
-  the outputs of a run that failed) and `judges/`, the evaluator and what it uses. LangSmith passes an evaluator dicts; pydantic's `validate_call`
+  the outputs of a run that failed) and `judges/`, whose one folder, `estimate/`, has the evaluator and what it uses. LangSmith passes an evaluator dicts; pydantic's `validate_call`
   on it builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evaluate/`, laid out the same way.
 

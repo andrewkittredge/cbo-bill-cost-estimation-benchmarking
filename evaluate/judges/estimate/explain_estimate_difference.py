@@ -8,12 +8,12 @@ from pydantic import validate_call
 from agent.subagents.step_4_writer.amount_text import amount_text
 from at_a_glance.total_cost import total_cost
 from build_dataset.reference.reference import Reference
-from evaluate.judges.comparison_markdown import (
+from evaluate.judges.estimate.comparison_markdown import (
     comparison_markdown,
 )
-from evaluate.judges.dollars_text import dollars_text
-from evaluate.judges.estimate_error import estimate_error
-from evaluate.judges.explanation import Explanation
+from evaluate.judges.estimate.dollars_text import dollars_text
+from evaluate.judges.estimate.estimate_error import estimate_error
+from evaluate.judges.estimate.explanation import Explanation
 from evaluate.run_model.answer import Answer
 from evaluate.run_model.failed import Failed
 from llm.chat_model import chat_model

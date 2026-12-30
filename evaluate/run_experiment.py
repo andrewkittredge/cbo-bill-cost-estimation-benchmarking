@@ -9,7 +9,7 @@ from langsmith.env import get_git_info
 
 from build_dataset.find_cases.estimate import NAMESPACE
 from build_dataset.sync_dataset import DATASET
-from evaluate.judges.explain_estimate_difference import (
+from evaluate.judges.estimate.explain_estimate_difference import (
     explain_estimate_difference,
 )
 from evaluate.run_model.blocked import BLOCKED

@@ -1,6 +1,6 @@
 import re
 
-from evaluate.judges.comparison_markdown import (
+from evaluate.judges.estimate.comparison_markdown import (
     comparison_markdown,
 )
 from tests.sample_cbo import sample_cbo

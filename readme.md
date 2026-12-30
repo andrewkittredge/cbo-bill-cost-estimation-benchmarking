@@ -49,7 +49,7 @@ model, so it can miss a page that leaks.
 
 The evaluation uses two LLM judges:
 
-1. **[Difference judge](evaluate/judges/README.md)**: explains why the agent's
+1. **[Difference judge](evaluate/judges/estimate/README.md)**: explains why the agent's
    total cost of the bill differs from CBO's, after each run. The total cost is
    direct spending less revenues, plus spending subject to appropriation, all
    three over ten years where CBO estimates all three over ten, otherwise over five. It gives no

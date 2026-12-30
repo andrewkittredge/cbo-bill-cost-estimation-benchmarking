@@ -1,6 +1,6 @@
 import pytest
 
-from evaluate.judges.dollars_text import dollars_text
+from evaluate.judges.estimate.dollars_text import dollars_text
 
 
 @pytest.mark.parametrize(

@@ -78,4 +78,4 @@ run that failed gets none either.
 | `instructions.md` | Its system prompt |
 | `prompt.md` | The message: the agent's table with its basis, the two tables side by side, the two totals and the page of CBO's estimate |
 
-Its tests are in `tests/evaluate/judges/`.
+Its tests are in `tests/evaluate/judges/estimate/`.
