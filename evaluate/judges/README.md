@@ -5,7 +5,7 @@ scored figures differs from CBO's: the row "Direct Spending (Outlays)" of At
 a Glance over ten years (the table's third column), and the row "Spending
 Subject to Appropriation (Outlays)" over five (its second: CBO seldom
 estimates that row over ten). Each is read from CBO's table and from the
-agent's in the same row and column (`figures_of`). It calls a model: one Claude call per run (`chat_model`, on `MODEL`
+agent's in the same row and column. It calls a model: one Claude call per run (`chat_model`, on `MODEL`
 whichever model the agent used), made by an openevals judge (`create_llm_as_judge`). It fetches nothing: the page of CBO's estimate is in the
 example's reference output, read from cbo.gov when the dataset was built
 (`build_dataset/sync_dataset.py`).
@@ -56,8 +56,6 @@ between an amount and none. A run that failed gets none at all.
 | File | What it holds |
 |---|---|
 | `explain_estimate_difference.py` | The evaluator |
-| `figures_of.py` | The two figures, CBO's amount beside the agent's, a `Figure` each |
-| `figure.py` | `Figure`: a row and column, with the two amounts |
 | `figure_feedback.py` | The feedback for one figure |
 | `comparison_markdown.py` | The two At a Glance tables side by side, as markdown |
 | `comparison.md.jinja` | The template it fills |

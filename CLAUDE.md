@@ -250,8 +250,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   There is one evaluator, `explain_estimate_difference`. CBO's estimate is the example's reference
   output, so it fetches nothing. `amount_text` (in `agent/subagents/step_4_writer/`) prints an
   amount under half a million dollars as `*`, as CBO does. `explain_estimate_difference` has Claude explain why each of the
-  agent's two scored figures differs from CBO's (`figures_of`, beside it, reads the two from CBO's table and from the agent's in the same
-  way, a `Figure` each: direct spending over ten years, the third column, and spending subject to appropriation over five, the second, which CBO
+  agent's two scored figures differs from CBO's (it reads the two from CBO's table and from the agent's in the same
+  way: direct spending over ten years, the third column, and spending subject to appropriation over five, the second, which CBO
   seldom estimates over ten; each is headed as CBO's column is): one call of `MODEL`, whichever model the agent used
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
   `Explanation` as its answer form, an explanation of each figure, so it gives no score), sent the agent's table with its basis (the `Answer`'s

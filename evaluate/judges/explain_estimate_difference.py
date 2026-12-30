@@ -12,7 +12,6 @@ from evaluate.judges.comparison_markdown import (
 )
 from evaluate.judges.explanation import Explanation
 from evaluate.judges.figure_feedback import figure_feedback
-from evaluate.judges.figures_of import figures_of
 from evaluate.run_model.answer import Answer
 from evaluate.run_model.failed import Failed
 from llm.chat_model import chat_model
@@ -49,9 +48,10 @@ tool call, which is LangChain's default."""
 def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Reference) -> dict[str, Any]:
     """Have Claude explain why the agent's two scored figures differ from CBO's: an evaluator of the eval.
 
-    The two figures are direct spending over ten years and spending subject
-    to appropriation over five, each read from CBO's table and from the
-    agent's in the same row and column (`figures_of`).
+    The two figures are direct spending under the third column of CBO's
+    table (ten years) and spending subject to appropriation under its second
+    (five years: CBO seldom estimates that row over ten), each read from
+    CBO's table and from the agent's in the same row and column.
 
     One Claude call, of `MODEL` whichever model the agent used, made by an openevals judge (`create_llm_as_judge`),
     which fetches nothing: Claude is sent the agent's table
@@ -99,27 +99,41 @@ def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Ref
         output_schema=Explanation,
         structured_output_kwargs=STRUCTURED_OUTPUT,
     )
-    direct, appropriated = figures_of(cbo, agent)
-    cbo_direct = amount_text(direct.cbo_millions)
-    agent_direct = amount_text(direct.agent_millions)
-    cbo_appropriated = amount_text(appropriated.cbo_millions)
-    agent_appropriated = amount_text(appropriated.agent_millions)
+    direct_period = cbo.periods[2]
+    appropriated_period = cbo.periods[1]
+    cbo_direct = cbo.direct_spending.ten
+    agent_direct = agent.direct_spending.ten
+    cbo_appropriated = cbo.spending_subject_to_appropriation.five
+    agent_appropriated = agent.spending_subject_to_appropriation.five
+    cbo_direct_text = amount_text(cbo_direct)
+    agent_direct_text = amount_text(agent_direct)
+    cbo_appropriated_text = amount_text(cbo_appropriated)
+    agent_appropriated_text = amount_text(agent_appropriated)
     answer: Explanation = judge(
         prediction=outputs.markdown,
         comparison=comparison,
-        direct_period=direct.period,
-        cbo_direct=cbo_direct,
-        agent_direct=agent_direct,
-        appropriated_period=appropriated.period,
-        cbo_appropriated=cbo_appropriated,
-        agent_appropriated=agent_appropriated,
+        direct_period=direct_period,
+        cbo_direct=cbo_direct_text,
+        agent_direct=agent_direct_text,
+        appropriated_period=appropriated_period,
+        cbo_appropriated=cbo_appropriated_text,
+        agent_appropriated=agent_appropriated_text,
         cbo_url=reference_outputs.cbo_url,
         page=reference_outputs.page,
     )
-    direct_feedback = figure_feedback(DIRECT_KEY, direct, comparison, answer.direct_spending)
+    direct_feedback = figure_feedback(
+        DIRECT_KEY,
+        f"Direct Spending (Outlays), {direct_period}",
+        cbo_direct,
+        agent_direct,
+        comparison,
+        answer.direct_spending,
+    )
     appropriated_feedback = figure_feedback(
         APPROPRIATED_KEY,
-        appropriated,
+        f"Spending Subject to Appropriation (Outlays), {appropriated_period}",
+        cbo_appropriated,
+        agent_appropriated,
         comparison,
         answer.spending_subject_to_appropriation,
     )
