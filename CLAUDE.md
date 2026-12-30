@@ -146,7 +146,11 @@ question; here the formula tree is gone and the agent's answer is the table.
   repo root, not built or installed. Nothing in `agent/` imports it, and it
   imports nothing of the repo's other packages. `fetch_page` is the tool itself
   (LangChain's `@tool`, so its name is the function's and its argument is read off it): it fetches a page from this
-  machine and answers with its text as Markdown, up to 1,500,000 characters of it (`MAX_CHARS`). With a page's text goes a `FetchedPage` (the tool message's `artifact`, which Claude does not see): where
+  machine and answers with its text as Markdown, up to 1,500,000 characters of it (`MAX_CHARS`). The fetching and the
+  converting are `page_markdown`'s, beside it, which does them once for a URL: what it answers is kept
+  (`diskcache`'s `memoize`, in the folder `web-fetch-markdown` in the machine's temporary folder), because a long PDF takes
+  minutes to convert, and the tool takes a lock on the URL (`diskcache`'s `Lock`) so that calls for one URL at the same
+  time fetch it once. With a page's text goes a `FetchedPage` (the tool message's `artifact`, which Claude does not see): where
   the request ended and the page's title. A fetch that fails raises (the request's error, of `requests`, or the
   conversion's, of `markitdown`), so LangSmith records the call of the tool as failed. For the run not to end there,
   its caller puts LangChain's `ToolErrorMiddleware` around the tool with `fetch_failure`, beside it, as its `on_error`:
@@ -235,7 +239,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `fetch_page` tool (in `web_fetch/`), which makes the
   request from this machine (`requests`, through a `requests-cache` session that keeps every page
   in `web-fetch-pages.sqlite` in the machine's temporary folder and never asks for it again, until the file is deleted) and turns the page or PDF into
-  Markdown (`markitdown`). Around it the eval puts three middleware
+  Markdown (`markitdown`), which is kept too, in the folder `web-fetch-markdown` beside that file, so a page is converted once. Around it the eval puts three middleware
   (`FETCH_MIDDLEWARE`): innermost `TELL_FETCH_FAILURES` (a `ToolErrorMiddleware` with `fetch_failure`), which answers a fetch
   that failed with why, so a dead link does not end the run though LangSmith shows its fetch as failed, and outside it the two of `leak_detection/`,
   with a `LeakGuard` as the run's context: `refuse_blocked_sites` refuses the blocked sites (`block_url`) and

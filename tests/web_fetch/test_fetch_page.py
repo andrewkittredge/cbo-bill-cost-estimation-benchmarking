@@ -1,5 +1,8 @@
 import io
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import partial
 from typing import Any
 
 import pytest
@@ -8,7 +11,7 @@ from langchain_core.messages import AIMessage, ToolCall, ToolMessage
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 
-from web_fetch import fetch_page as module
+from web_fetch import page_markdown as module
 from web_fetch.fetch_page import fetch_page
 from web_fetch.fetched_page import FetchedPage
 
@@ -66,6 +69,54 @@ def test_a_failed_request_raises(monkeypatch: pytest.MonkeyPatch):
     site = Site(404, URL, [])
     with pytest.raises(requests.HTTPError, match="404"):
         fetched(monkeypatch, site)
+
+
+def test_a_page_fetched_again_is_not_requested_again(monkeypatch: pytest.MonkeyPatch):
+    """The second call is answered with what the first kept: the site is asked once."""
+    site = Site(200, URL, [])
+    first = fetched(monkeypatch, site)
+    second = fetched(monkeypatch, site)
+    assert second.content == first.content
+    assert second.artifact == first.artifact
+    assert site.asked == [URL]
+
+
+def test_what_is_kept_of_a_page_is_plain_text(monkeypatch: pytest.MonkeyPatch):
+    """The title markitdown gives of an HTML page holds the whole parsed page, which is not to be kept with it."""
+    site = Site(200, URL, [])
+    answer = fetched(monkeypatch, site)
+    assert type(answer.content) is str
+    assert type(answer.artifact.title) is str
+
+
+def test_a_failed_request_is_not_kept(monkeypatch: pytest.MonkeyPatch):
+    """A URL a site refused is requested again the next time it is asked for."""
+    down = Site(404, URL, [])
+    with pytest.raises(requests.HTTPError, match="404"):
+        fetched(monkeypatch, down)
+    up = Site(200, URL, [])
+    answer = fetched(monkeypatch, up)
+    assert "54,000 veterans are affected." in answer.content
+    assert up.asked == [URL]
+
+
+def slow_get(site: Site, url: str, **kwargs: Any) -> requests.Response:
+    """Answer a request as `site` does, after a while: long enough for another call to start."""
+    time.sleep(0.3)
+    return site(url, **kwargs)
+
+
+def test_calls_for_one_url_at_the_same_time_fetch_it_once(monkeypatch: pytest.MonkeyPatch):
+    """The second call waits for the first, and is answered with what it kept."""
+    site = Site(200, URL, [])
+    get = partial(slow_get, site)
+    monkeypatch.setattr(module.SESSION, "get", get)
+    call = ToolCall(name="fetch_page", args={"url": URL}, id="call_1", type="tool_call")
+    with ThreadPoolExecutor(2) as pool:
+        first = pool.submit(fetch_page.invoke, call)
+        second = pool.submit(fetch_page.invoke, call)
+    assert first.result().content == second.result().content
+    assert site.asked == [URL]
 
 
 def test_a_call_without_a_url_is_answered_with_an_error():

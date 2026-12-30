@@ -41,6 +41,7 @@ that any other around the tool is handed an answer, not an exception.
 | File | What it holds |
 |---|---|
 | `fetch_page.py` | `fetch_page`, the tool, with its description |
+| `page_markdown.py` | `page_markdown`, which fetches a page and converts it, once, with the two caches |
 | `fetched_page.py` | `FetchedPage`, what goes with a page's text |
 | `fetch_failure.py` | `fetch_failure`, what Claude is told of a fetch that failed: the `on_error` of a `ToolErrorMiddleware` |
 
@@ -49,7 +50,13 @@ that any other around the tool is handed an answer, not an exception.
 - **Cache.** Pages are cached (`requests-cache`): each one a site answered
   with is kept in `web-fetch-pages.sqlite`, in the machine's temporary folder,
   and never requested again, so a run repeated reads the same pages. A failed
-  request is not kept. Delete the file for fresh pages.
+  request is not kept. A page's Markdown is cached too (`diskcache`), in the
+  folder `web-fetch-markdown` beside that file, by its URL: a long PDF takes
+  minutes to convert, and is converted once. Calls for one URL at the same
+  time take turns (`diskcache`'s `Lock`), so the page is fetched by the first
+  and the others are answered with what it kept. Delete the file and the
+  folder for fresh pages; delete the folder alone to convert the same pages
+  again.
 - **Length.** Claude is given at most the first 1,500,000 characters of a
   page (some 600,000 tokens). An agent that is to read such a page in one go
   needs a context window of a million tokens.

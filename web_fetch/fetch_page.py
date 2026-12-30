@@ -1,37 +1,17 @@
-import tempfile
-from pathlib import Path
-
+from diskcache import Lock  # pyright: ignore[reportMissingTypeStubs]
 from langchain_core.tools import tool
-from markitdown import MarkItDown
-from requests_cache import NEVER_EXPIRE, CachedSession
 
 from web_fetch.fetched_page import FetchedPage
-
-CONVERTER = MarkItDown(enable_plugins=False)
-"""Turns what a request brought (HTML, a PDF, a spreadsheet) into Markdown."""
-
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; research-fetch/1.0)"}
-"""Sent with every request: some sites refuse the requests library's own
-User-Agent."""
-
-TIMEOUT = 30
-"""How long a site has to answer, in seconds."""
-
-CACHE_FOLDER = Path(tempfile.gettempdir())
-"""The machine's temporary folder."""
-
-CACHE_PATH = CACHE_FOLDER / "web-fetch-pages.sqlite"
-"""The file that keeps every page a site answered with, so that none is
-requested again: a run repeated reads the same pages, so its requests to Claude
-are the same too, and can be answered from a cache of replies. A failed request
-is not kept. Delete the file for fresh pages."""
-
-SESSION = CachedSession(CACHE_PATH, expire_after=NEVER_EXPIRE)
-"""Makes the requests, and answers one made before from the file
-`CACHE_PATH`."""
+from web_fetch.page_markdown import MARKDOWN, page_markdown
 
 MAX_CHARS = 1_500_000
 """How much of a page Claude gets, in characters: some 600,000 tokens."""
+
+LOCK_SECONDS = 300
+"""How long a URL stays locked if the fetch that locked it never ends, in
+seconds: a run killed while it converts a page leaves the URL locked, and the
+next run would otherwise wait for it for good. A conversion that takes longer
+is only made again by whoever was waiting."""
 
 TOOL_DESCRIPTION = """\
 Fetches the web page or document (HTML, PDF) at a URL and returns its text \
@@ -49,6 +29,10 @@ def fetch_page(url: str) -> tuple[str, FetchedPage]:
     run ends unless middleware around the tool tells Claude of the failure
     instead (LangChain's `ToolErrorMiddleware`, with `fetch_failure`).
 
+    A URL is fetched and converted once (`page_markdown`). Calls for the same
+    URL at the same time, from this process or another, take turns: the first
+    fetches the page, and the others wait and are answered with what it kept.
+
     Args:
         url: The page's URL.
 
@@ -64,10 +48,8 @@ def fetch_page(url: str) -> tuple[str, FetchedPage]:
         markitdown.MarkItDownException: If what the site answered with cannot
             be turned into Markdown: a PDF over markitdown's limits, say.
     """
-    response = SESSION.get(url, headers=HEADERS, timeout=TIMEOUT)
-    response.raise_for_status()
-    converted = CONVERTER.convert_response(response)
-    text = converted.text_content[:MAX_CHARS]
-    title = converted.title or ""
-    fetched = FetchedPage(response.url, title)
+    fetching = Lock(MARKDOWN, url, expire=LOCK_SECONDS)
+    with fetching:
+        markdown, fetched = page_markdown(url)
+    text = markdown[:MAX_CHARS]
     return text, fetched

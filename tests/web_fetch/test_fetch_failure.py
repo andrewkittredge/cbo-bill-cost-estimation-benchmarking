@@ -8,7 +8,7 @@ from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
 from markitdown import MarkItDownException
 
-from web_fetch import fetch_page as module
+from web_fetch import page_markdown as module
 from web_fetch.fetch_failure import fetch_failure
 from web_fetch.fetch_page import fetch_page
 
