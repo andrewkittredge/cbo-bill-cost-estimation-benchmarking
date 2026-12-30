@@ -13,16 +13,16 @@ EXPECTED_ADAPTER = TypeAdapter(Expected)
 def sample_reference() -> dict[str, Any]:
     """CBO's estimate of the sample bill, as the dict LangSmith passes an evaluator.
 
-    Its direct spending over ten years is 130, its spending subject to
-    appropriation over five 659.
+    Its total cost is 724, over five years, since its spending subject to
+    appropriation is not estimated over ten: direct spending of 60, a loss
+    of revenues of 5 and spending subject to appropriation of 659.
     """
     cbo = sample_cbo()
     expected = Expected(
         cbo_url=CBO_URL,
         cbo=cbo,
         page="# H.R. 1, Sample Act",
-        CBO_direct_spending=130,
-        CBO_spending_subject_to_appropriation=659,
+        CBO_total_cost=724,
         periods=cbo.periods,
     )
     return EXPECTED_ADAPTER.dump_python(expected)

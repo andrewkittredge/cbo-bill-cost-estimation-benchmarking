@@ -21,6 +21,6 @@ def test_cbo_s_table_is_beside_the_agent_s():
     heading = "By Fiscal Year, Millions of Dollars | 2027 | 2027-2031 | 2027-2036 |"
     assert f"| CBO: {heading} | Agent: {heading}" in markdown
     assert "| Direct Spending (Outlays) | 8 | 60 | 130 | | Direct Spending (Outlays) | 10 | 50 | 100 |" in markdown
-    assert "| Revenues | not estimated | not estimated | not estimated | | Revenues | * | 1 | 2 |" in markdown
+    assert "| Revenues | 0 | -5 | -11 | | Revenues | * | 1 | 2 |" in markdown
     assert "| 82 | 659 | not estimated | | Spending Subject to Appropriation (Outlays) | 67 | 426 | 460 |" in markdown
 

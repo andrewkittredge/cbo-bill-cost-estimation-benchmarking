@@ -3,6 +3,7 @@ import argparse
 from langsmith import Client
 from tqdm import tqdm
 
+from at_a_glance.total_cost import total_cost
 from build_dataset.authorization_source.authorization_source_of import (
     authorization_source_of,
 )
@@ -11,7 +12,6 @@ from build_dataset.example.case_example import CASE_EXAMPLE_ADAPTER
 from build_dataset.example.lang_smith_example import lang_smith_example
 from build_dataset.find_cases.bill_status_of import bill_status_of
 from build_dataset.find_cases.bill_url_of import bill_url_of
-from build_dataset.find_cases.has_budgetary_effect import has_budgetary_effect
 from build_dataset.find_cases.is_candidate import is_candidate
 from build_dataset.find_cases.read_feed import read_feed
 from build_dataset.read_cbo.read_cbo import read_cbo
@@ -34,9 +34,11 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
     publishes the text CBO scored of its bill (`bill_url_of`, which goes by
     govinfo.gov's record of the bill, `bill_status_of`), its page and At a
     Glance table can be read (`read_cbo`, one Claude call for each estimate
-    tried) and one of the table's two figures the agent is scored on is not
-    zero (`has_budgetary_effect`: direct spending over ten years, spending
-    subject to appropriation over five). An estimate passed over because
+    tried) and the table's figure the agent is scored on is not zero
+    (`total_cost`: direct spending less revenues, plus spending subject to
+    appropriation, all three over the longest period CBO estimates them all
+    over; an estimate CBO gives the three rows together over neither period
+    has no such figure and is passed over too). An estimate passed over because
     that text is not published is tried again by a later run, when it may
     be. Where the spending subject to appropriation is not zero, Claude then
     says whether it is a specified authorization
@@ -98,7 +100,8 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
                 progress.write(f"skipped ({error}): {estimate.title}")
                 continue
             table = reference.cbo
-            if not has_budgetary_effect(table):
+            cbo_total_cost = total_cost(table, table)
+            if not cbo_total_cost:
                 progress.write(f"skipped (no budgetary effect): {estimate.title}")
                 continue
             appropriated = table.spending_subject_to_appropriation.five
@@ -115,6 +118,7 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
                 bill_url,
                 bill_text,
                 reference,
+                cbo_total_cost,
                 specified_authorization,
             )
             example_dict = CASE_EXAMPLE_ADAPTER.dump_python(example)
@@ -122,12 +126,7 @@ def sync_dataset(client: Client, count: int, congress: int) -> None:
             saved_ids.add(estimate.example_id)
             progress.update(1)
             kind = "a specified authorization, left out of the experiment" if specified_authorization else "estimated"
-            direct = table.direct_spending.ten
-            progress.write(
-                f"added {estimate.case_id}: direct spending {direct} over {table.periods[2]}, "
-                f"spending subject to appropriation {appropriated} over {table.periods[1]}, "
-                f"in millions of dollars ({kind})"
-            )
+            progress.write(f"added {estimate.case_id}: a total cost of {cbo_total_cost} million dollars ({kind})")
 
 
 if __name__ == "__main__":

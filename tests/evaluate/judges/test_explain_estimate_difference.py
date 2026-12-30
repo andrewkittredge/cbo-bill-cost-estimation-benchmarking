@@ -12,13 +12,12 @@ from tests.fake_chat_model import FakeChatModel
 from tests.sample_answer import sample_answer
 from tests.sample_reference import CBO_URL, sample_reference
 
-DIRECT = "CBO counted a provision the agent left out."
-APPROPRIATED = "The agent assumed slower spending."
+EXPLANATION = "CBO counted a provision the agent left out."
 
 
 def fake_model(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
-    """Put a fake that answers with the two explanations in place of the chat model."""
-    answer = {"direct_spending": DIRECT, "spending_subject_to_appropriation": APPROPRIATED}
+    """Put a fake that answers with the explanation in place of the chat model."""
+    answer = {"explanation": EXPLANATION}
     call = {"name": "Explanation", "args": answer, "id": "call_1"}
     reply = AIMessage("", tool_calls=[call])
     model = FakeChatModel(responses=[reply], requests=[])
@@ -27,30 +26,26 @@ def fake_model(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
     return model
 
 
-def test_each_figure_gets_its_difference_with_claude_s_explanation(monkeypatch: pytest.MonkeyPatch):
-    """A score is the logarithm of the factor between the agent's amount and CBO's, a comment the two amounts, the two tables, then what Claude answered."""
+def test_the_total_cost_gets_its_difference_with_claude_s_explanation(monkeypatch: pytest.MonkeyPatch):
+    """The score is the logarithm of the factor between the two totals, the comment the two totals, the two tables, then what Claude answered."""
     fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
     feedback = explain_estimate_difference(outputs, reference)
-    [direct, appropriated] = feedback["results"]
-    assert direct["key"] == "direct_spending_difference"
-    expected = math.log10(130 / 100)
-    assert direct["score"] == pytest.approx(expected)
-    comment = direct["comment"]
+    [difference] = feedback["results"]
+    assert difference["key"] == "total_cost_difference"
+    expected = math.log10(724 / 475)
+    assert difference["score"] == pytest.approx(expected)
+    comment = difference["comment"]
     assert comment.startswith(
-        "## Direct Spending (Outlays), 2027-2036: CBO Estimate: \\$130 million | LLM Analyst Estimate: \\$100 million\n\n"
+        "## Total Cost: CBO Estimate: \\$724 million | LLM Analyst Estimate: \\$475 million\n\n"
     )
     assert "| Direct Spending (Outlays) | 8 | 60 | 130 | | Direct Spending (Outlays) | 10 | 50 | 100 |" in comment
-    assert comment.endswith(f"\n\n{DIRECT}")
-    assert appropriated["key"] == "spending_subject_to_appropriation_difference"
-    expected = math.log10(659 / 426)
-    assert appropriated["score"] == pytest.approx(expected)
-    assert appropriated["comment"].endswith(f"\n\n{APPROPRIATED}")
+    assert comment.endswith(f"\n\n{EXPLANATION}")
 
 
 def test_claude_is_sent_both_estimates_in_one_request(monkeypatch: pytest.MonkeyPatch):
-    """The request holds the agent's basis, the two tables, the two figures and CBO's page."""
+    """The request holds the agent's basis, the two tables, the two totals and CBO's page."""
     model = fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
@@ -59,39 +54,48 @@ def test_claude_is_sent_both_estimates_in_one_request(monkeypatch: pytest.Monkey
     prompt = request[-1].text
     assert "Based on historical spending patterns." in prompt
     assert "| Direct Spending (Outlays) | 8 | 60 | 130 | | Direct Spending (Outlays) | 10 | 50 | 100 |" in prompt
-    assert "Direct Spending (Outlays), 2027-2036: CBO 130, the analyst 100" in prompt
-    assert "Spending Subject to Appropriation (Outlays), 2027-2031: CBO 659, the analyst 426" in prompt
+    assert "plus spending subject to appropriation): CBO 724, the analyst 475" in prompt
     assert CBO_URL in prompt
     assert "# H.R. 1, Sample Act" in prompt
 
 
-def test_a_figure_cbo_did_not_estimate_gets_no_feedback(monkeypatch: pytest.MonkeyPatch):
-    """The other figure still gets its own, and Claude is told the figure is not estimated."""
-    model = fake_model(monkeypatch)
-    outputs = sample_answer()
-    reference = sample_reference()
-    reference["cbo"]["direct_spending"]["ten"] = None
-    feedback = explain_estimate_difference(outputs, reference)
-    [appropriated] = feedback["results"]
-    assert appropriated["key"] == "spending_subject_to_appropriation_difference"
-    (request,) = model.requests
-    prompt = request[-1].text
-    assert "Direct Spending (Outlays), 2027-2036: CBO not estimated, the analyst 100" in prompt
-
-
-def test_an_example_made_before_the_two_figures_is_still_read(monkeypatch: pytest.MonkeyPatch):
-    """Its outputs have the headline figure and the deficit's row, and not the two columns: the table is what is read."""
+def test_a_table_cbo_estimates_over_ten_years_is_scored_there(monkeypatch: pytest.MonkeyPatch):
+    """Once CBO gives its spending subject to appropriation over ten years, both totals are of the third column."""
     fake_model(monkeypatch)
     outputs = sample_answer()
     reference = sample_reference()
-    del reference["CBO_direct_spending"]
-    del reference["CBO_spending_subject_to_appropriation"]
+    reference["cbo"]["spending_subject_to_appropriation"]["ten"] = 900
+    feedback = explain_estimate_difference(outputs, reference)
+    [difference] = feedback["results"]
+    cbo_total = 130 + 11 + 900
+    agent_total = 100 - 2 + 460
+    assert difference["score"] == pytest.approx(math.log10(cbo_total / agent_total))
+
+
+def test_a_total_cbo_did_not_estimate_gets_no_feedback(monkeypatch: pytest.MonkeyPatch):
+    """A row CBO estimates over neither period leaves no total, and Claude is not called."""
+    model = fake_model(monkeypatch)
+    outputs = sample_answer()
+    reference = sample_reference()
+    reference["cbo"]["direct_spending"]["five"] = None
+    reference["cbo"]["direct_spending"]["ten"] = None
+    assert explain_estimate_difference(outputs, reference) == {"results": []}
+    assert model.requests == []
+
+
+def test_an_example_made_before_the_total_cost_is_still_read(monkeypatch: pytest.MonkeyPatch):
+    """Its outputs have the figures scored before and the deficit's row, and not the total: the table is what is read."""
+    fake_model(monkeypatch)
+    outputs = sample_answer()
+    reference = sample_reference()
+    del reference["CBO_total_cost"]
     reference["CBO_estimate"] = 130
+    reference["CBO_direct_spending"] = 130
+    reference["CBO_spending_subject_to_appropriation"] = 659
     reference["cbo"]["deficit"] = {"first": 8, "five": 60, "ten": 130}
     feedback = explain_estimate_difference(outputs, reference)
-    [direct, appropriated] = feedback["results"]
-    assert direct["score"] == pytest.approx(math.log10(130 / 100))
-    assert appropriated["score"] == pytest.approx(math.log10(659 / 426))
+    [difference] = feedback["results"]
+    assert difference["score"] == pytest.approx(math.log10(724 / 475))
 
 
 def test_a_failed_run_is_not_explained(monkeypatch: pytest.MonkeyPatch):

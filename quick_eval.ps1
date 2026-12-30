@@ -2,10 +2,11 @@
 # a quick check of a change to the agent. Run it from the repo's root. Needs
 # LANGSMITH_API_KEY and ANTHROPIC_API_KEY in .env.
 #
-# The six are cases CBO scored at $1 billion or more in one of the two figures
-# the agent is scored on, whose bills are short (6,000 to 20,000 characters),
-# and which differ in what they change (CBO's figures, in millions of dollars:
-# direct spending over ten years, spending subject to appropriation over five):
+# The six are cases CBO scored at $1 billion or more in direct spending or in
+# spending subject to appropriation, whose bills are short (6,000 to 20,000
+# characters), and which differ in what they change (CBO's figures, in millions
+# of dollars: direct spending over ten years, spending subject to appropriation
+# over five; the agent is scored on the total cost of one column, with revenues):
 #
 #   hr-2102  military retirement   78,100    3,100   both rows increase
 #   hr-6500  trade                 -1,100        0   direct spending decreases

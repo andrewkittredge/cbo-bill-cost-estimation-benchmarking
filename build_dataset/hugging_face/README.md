@@ -41,11 +41,12 @@ ten. The model may research public data, but must not read CBO's estimate of
 the bill or anything that reports it: block cbo.gov, and pages that quote the
 estimate.
 
-A simple score is the base-10 logarithm of the factor between a predicted
-figure and CBO's (the larger over the smaller), for each of two figures:
-direct spending over the third period, and spending subject to
-appropriation over the second (CBO seldom estimates it over the third). 0.3
-is a factor of two, 1 a factor of ten.
+A simple score is the base-10 logarithm of the factor between the predicted
+total cost and CBO's (the larger over the smaller). The total cost is direct
+spending less revenues, plus spending subject to appropriation, all three
+over one period: the third where CBO estimates all three rows over it,
+otherwise the second (CBO seldom estimates spending subject to
+appropriation over the third). 0.3 is a factor of two, 1 a factor of ten.
 
 ## Columns
 
@@ -68,10 +69,10 @@ and "not estimated" is null.
 
 From CBO's list of its cost estimates for the 119th Congress, newest first,
 an estimate became a case if it is of one bill, has the text CBO scored of its
-bill on govinfo.gov, and one of the two scored figures in its At a Glance box
-is not zero. Most estimates are passed over because the bill has no budgetary
-effect. The earliest cases were chosen by the change in the deficit in place
-of direct spending, so a few of them change revenues alone. Which text CBO scored is worked out from govinfo.gov's record of the
+bill on govinfo.gov, and the total cost in its At a Glance box is not zero.
+Most estimates are passed over because the bill has no budgetary effect. The
+earliest cases were chosen by the change in the deficit or, where that was
+zero, the spending subject to appropriation. Which text CBO scored is worked out from govinfo.gov's record of the
 bill: the steps it took in Congress and the printings of its text.
 
 ## How the columns were made

@@ -129,6 +129,12 @@ question; here the formula tree is gone and the agent's answer is the table.
   estimated). The table's row for the deficit is not kept: nothing is scored on it. Claude fills the model in twice,
   told how by each caller's instructions: the writer with the agent's figures (every amount a number, an amount under
   half a million dollars as its estimate), and `read_cbo` with CBO's (an asterisk is 0, "not estimated" is null).
+  Beside the model is the figure the agent is scored on, `total_cost`: what a table says the bill costs in all, direct
+  spending less revenues (a loss of revenues adds to the cost), plus spending subject to appropriation (`column_cost`, which
+  adds up one column). All three are read under one column, the longest period CBO estimates all three rows over: the third
+  column, ten years, or the second, five, where one of CBO's amounts under the third is None, as its spending subject to
+  appropriation mostly is. So it is given CBO's table with the one it adds up, and the agent's table is added up in the
+  column CBO's is. It is None where a row has no amount there.
 
 - `llm/`: a top-level package, the Claude model and its sign-in, which the
   agent and the eval both use. Like `agent/` it has its own `pyproject.toml`
@@ -185,9 +191,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   `bill_status_of` with one request from this machine. The text is the printing from the stage the estimate's description
   names, dated on or after the day it names, or, where a committee reported the bill without changing it and that printing
   is not published, the text the committee took up: the bill as introduced, or as the other chamber passed it. An estimate
-  of a bill a committee changed is passed over until its report is printed, and a later run tries it again) and, in its At a Glance box, one of the
-  two figures the agent is scored on that is not zero (`has_budgetary_effect`: direct spending over ten years, the box's third column, and
-  spending subject to appropriation over five, its second). Where the second is not zero, Claude then says whether it is a specified authorization
+  of a bill a committee changed is passed over until its report is printed, and a later run tries it again) and, in its At a Glance box, a total cost that is not
+  zero (`total_cost`, of `at_a_glance/`, the figure the agent is scored on; an estimate CBO gives the three rows together over neither
+  period has none and is passed over too). Where the box's spending subject to appropriation over five years, its second column, is not zero, Claude then says whether it is a specified authorization
   (`authorization_source_of`, in `authorization_source/`, which answers with an `AuthorizationSource`: one call of `MODEL` (`chat_model`) for each such case added, sent
   the figure and the estimate in CBO's page, not the bill's text; its system prompt `instructions.md` and its message `prompt.md` are beside it): spending subject to
   appropriation of which more than half is the outlays from amounts named in dollars, by the bill or by the law whose
@@ -204,21 +210,21 @@ question; here the formula tree is gone and the agent's answer is the table.
   whose one tool is the API's web fetch allowed on cbo.gov only (cbo.gov
   refuses a download from a script here): the page is the text the fetch
   returned (`page_text`), cut down to its section "Estimate" (`estimate_section`: the At a Glance box and the estimate's text, without the site's menus and the sections after it), the box is Claude's copy of it. An example's outputs are an `Expected`
-  (`example/expected.py`): the `Reference` and three keys more, which repeat what the box holds for reading in LangSmith
-  and which nothing reads back: `CBO_direct_spending` and `CBO_spending_subject_to_appropriation`,
-  the two figures the agent is scored on, and `periods`, the box's three column headings. Its
+  (`example/expected.py`): the `Reference` and two keys more, which repeat what the box holds for reading in LangSmith
+  and which nothing reads back: `CBO_total_cost`,
+  the figure the agent is scored on, and `periods`, the box's three column headings. Its
   metadata has the case's id (`case`, the `Estimate`'s `case_id`, made from the bill's number and title, as `hr-2102-sample-act-of-2026`: the example's id, its `example_id`, is derived from it), the `bill`,
-  the day CBO `published` the estimate, the two figures again and `specified_authorization`, the `AuthorizationSource`'s verdict (false where the spending subject to appropriation is zero): LangSmith's table of the dataset's examples has a column for
+  the day CBO `published` the estimate, that figure again and `specified_authorization`, the `AuthorizationSource`'s verdict (false where the spending subject to appropriation is zero): LangSmith's table of the dataset's examples has a column for
   each key of an example's metadata, and none for a key of its outputs, and its examples can be listed by a key of their metadata.
-  The examples made before the agent was scored on two figures were chosen by a headline figure (the change in the deficit over
-  ten years or, where that was zero, the spending subject to appropriation over five): they keep the box's row of the deficit and
-  that figure (`CBO_estimate`), which are passed over when an example is read, and lack the two keys that replaced it. Where the
+  The examples made before the agent was scored on the total cost were chosen by a headline figure (the change in the deficit over
+  ten years or, where that was zero, the spending subject to appropriation over five): they keep the box's row of the deficit,
+  that figure (`CBO_estimate`) and two figures scored for a time (`CBO_direct_spending`, `CBO_spending_subject_to_appropriation`), which are passed over when an example is read, and lack `CBO_total_cost`. Where the
   deficit was the headline, no model was asked whether the spending subject to appropriation is a specified authorization.
   Beside `sync_dataset` it has seven folders: `hugging_face/`, which publishes the
   LangSmith dataset as a public one on the Hugging Face Hub (`publish_dataset`, run on its own: see
   Commands): a row for each example (`hub_row_of`, which answers with a `HubRow`), in the split `test`, under the card `README.md`
   beside it; `find_cases/`, what `sync_dataset` finds the cases with (`read_feed`, `is_candidate`,
-  `bill_status_of`, `bill_url_of`, `has_budgetary_effect`); `authorization_source/`, `authorization_source_of`; `bill_text/`, `bill_text_of`; `reference/`, the `Reference`;
+  `bill_status_of`, `bill_url_of`); `authorization_source/`, `authorization_source_of`; `bill_text/`, `bill_text_of`; `reference/`, the `Reference`;
   `read_cbo/`, which reads the page of CBO's estimate; and `example/`, the example each
   case becomes. Its tests are in `tests/build_dataset/`, laid out the same way.
 
@@ -253,21 +259,20 @@ question; here the formula tree is gone and the agent's answer is the table.
   to fetch.
   There is one evaluator, `explain_estimate_difference`. CBO's estimate is the example's reference
   output, so it fetches nothing. `amount_text` (in `agent/subagents/step_4_writer/`) prints an
-  amount under half a million dollars as `*`, as CBO does. `explain_estimate_difference` has Claude explain why each of the
-  agent's two scored figures differs from CBO's (it reads the two from CBO's table and from the agent's in the same
-  way: direct spending over ten years, the third column, and spending subject to appropriation over five, the second, which CBO
-  seldom estimates over ten; each is headed as CBO's column is): one call of `MODEL`, whichever model the agent used
+  amount under half a million dollars as `*`, as CBO does. `explain_estimate_difference` has Claude explain why the
+  agent's total cost of the bill differs from CBO's (`total_cost`, of `at_a_glance/`, which adds up CBO's table and the agent's in the same
+  way: direct spending less revenues, plus spending subject to appropriation, all three over the longest period CBO estimates
+  all three over, ten years or else five): one call of `MODEL`, whichever model the agent used
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
-  `Explanation` as its answer form, an explanation of each figure, so it gives no score), sent the agent's table with its basis (the `Answer`'s
+  `Explanation` as its answer form, the explanation alone, so it gives no score), sent the agent's table with its basis (the `Answer`'s
   `markdown`), the two boxes side by side as markdown (`comparison_markdown`, beside it, which fills the Jinja template
-  `comparison.md.jinja`: CBO's table on the left, the agent's on the right, each under its own column headings, an empty column between them, in one markdown table), the two figures to explain (each with its row, CBO's column and the two amounts) and the page of CBO's estimate
-  (the `Reference`'s `page`). It gives a feedback for each figure (`figure_feedback`, beside it), `direct_spending_difference` and
-  `spending_subject_to_appropriation_difference`, which has the base-10 logarithm of the factor between the
-  agent's amount and CBO's (the larger over the smaller, so never negative: 0.3 where one is twice the other, 1 where
+  `comparison.md.jinja`: CBO's table on the left, the agent's on the right, each under its own column headings, an empty column between them, in one markdown table), the two totals and the page of CBO's estimate
+  (the `Reference`'s `page`). It gives one feedback, `total_cost_difference`, which has the base-10 logarithm of the factor between the
+  agent's total and CBO's (the larger over the smaller, so never negative: 0.3 where one is twice the other, 1 where
   ten times) as its score (`estimate_error`, worked out in code, not
-  by Claude; an amount under half a million dollars counts as half a million, and where one is an increase and
-  the other a decrease the logarithms of the two factors from half a million are added: `signed_log`, beside it), and as its comment, as markdown, a header with the row, the column and the two amounts (`dollars_text`, beside it), the two boxes side by side (the same markdown Claude is sent), then the explanation of that figure. A figure either side did not
-  estimate (None) gets no feedback. Revenues are not scored. Its system prompt
+  by Claude; an amount under half a million dollars counts as half a million, and where one is a cost and
+  the other a saving the logarithms of the two factors from half a million are added: `signed_log`, beside it), and as its comment, as markdown, a header with the two totals (`dollars_text`, beside it), the two boxes side by side (the same markdown Claude is sent), then the explanation. Where either total is
+  missing (None: CBO estimates the three rows together over neither period) the run gets no feedback, and Claude is not called. Its system prompt
   (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in two
   folders: `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
@@ -318,8 +323,8 @@ uv run pytest
 
 # run the CBO eval as a LangSmith experiment (needs LANGSMITH_API_KEY and
 # ANTHROPIC_API_KEY in .env; every case is one run of the agent: its four
-# subagents, then one Claude call that explains how its direct spending and its
-# spending subject to appropriation differ from CBO's). It runs the cases not
+# subagents, then one Claude call that explains how its total cost of the bill
+# differs from CBO's). It runs the cases not
 # marked a specified authorization: one whose spending subject to appropriation
 # is the spending of amounts the law names is run only when named. --case <id> runs one case, --limit <n> runs at most n cases
 # (the first n as LangSmith lists them), --repetitions <n> repeats each

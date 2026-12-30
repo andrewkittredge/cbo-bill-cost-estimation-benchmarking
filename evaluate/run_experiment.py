@@ -37,8 +37,8 @@ def run_experiment(
     subject to appropriation is a specified authorization (`ESTIMATED`) unless they are named:
     has the agent, on the model
     named, prepare a cost
-    estimate for each case's bill, and has Claude explain why its two scored
-    figures differ from CBO's (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
+    estimate for each case's bill, and has Claude explain why its total cost
+    differs from CBO's (`explain_estimate_difference`), the eval's one evaluator. LangSmith prints
     where to see the experiment. Its name is the git branch checked out, then the
     model's id, then `searcher-` and the searcher's model's id, with `claude-run-` before them when Claude
     Code ran it (`CLAUDECODE` is set in the shells Claude Code starts).

@@ -12,12 +12,11 @@ right:
 {comparison}
 </comparison>
 
-The two figures to explain, in millions of dollars:
+The figure to explain, in millions of dollars:
 
-<figures>
-Direct Spending (Outlays), {direct_period}: CBO {cbo_direct}, the analyst {agent_direct}
-Spending Subject to Appropriation (Outlays), {appropriated_period}: CBO {cbo_appropriated}, the analyst {agent_appropriated}
-</figures>
+<figure>
+Total cost (direct spending less revenues, plus spending subject to appropriation): CBO {cbo_total}, the analyst {agent_total}
+</figure>
 
 The page of CBO's estimate, from {cbo_url}:
 

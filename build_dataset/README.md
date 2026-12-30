@@ -42,9 +42,11 @@ every step:
 5. **`read_cbo`** reads CBO's estimate: one Claude call, with the API's web
    fetch (cbo.gov refuses a script from this machine). The estimate's text
    is the fetch's own; the At a Glance box is Claude's copy of it.
-6. **`has_budgetary_effect`** looks for the two figures the agent is scored
-   against: direct spending over ten years and spending subject to
-   appropriation over five. Most estimates have neither and end here.
+6. **`total_cost`** (in the repo's `at_a_glance/`) works out the figure the
+   agent is scored against: direct spending less revenues, plus spending
+   subject to appropriation, all three from one column: ten years where CBO
+   estimates all three rows over ten, otherwise five. Most estimates come
+   to zero and end here.
 7. **`authorization_source_of`** says whether the spending subject to
    appropriation, where it is not zero, is a specified authorization: mostly
    the outlays from amounts the bill, or the law whose authorization it
@@ -52,7 +54,7 @@ every step:
    is added either way.
 8. **`bill_text_of`** reads the bill's text from govinfo.gov, as Markdown.
 9. **`lang_smith_example`** makes the LangSmith example: the bill, its version and
-   its text as inputs; CBO's estimate and the two figures as outputs;
+   its text as inputs; CBO's estimate and that figure as outputs;
    whether the spending subject to appropriation is a specified
    authorization in its metadata (`specified_authorization`).
 
@@ -70,14 +72,16 @@ Each estimate added or passed over is listed as the run goes, with why.
 
 - The box's figures are copied by a model, not by hand, and a model says
   which figures are specified authorizations, from CBO's estimate alone.
-- The examples added before the agent was scored on two figures were chosen
-  by their headline figure (the change in the deficit over ten years or,
-  where that was zero, the spending subject to appropriation over five).
-  They keep the row of the deficit and that figure (`CBO_estimate`), which
-  nothing reads, and lack the two columns `CBO_direct_spending` and
-  `CBO_spending_subject_to_appropriation`. A few change revenues alone. Where
-  the deficit was the headline, no model was asked whether the spending
-  subject to appropriation is a specified authorization.
+- The examples added before the agent was scored on the total cost were
+  chosen by their headline figure (the change in the deficit over ten years
+  or, where that was zero, the spending subject to appropriation over
+  five). They keep the row of the deficit, that figure (`CBO_estimate`) and
+  two figures scored for a time (`CBO_direct_spending` and
+  `CBO_spending_subject_to_appropriation`), which nothing reads, and lack
+  the column `CBO_total_cost`. Where the deficit was the headline, no model
+  was asked whether the spending subject to appropriation is a specified
+  authorization. In one, CBO does not estimate direct spending, so it has
+  no total cost and its runs get no score.
 - The cases are not a sample of all legislation: bills with no budgetary
   effect are left out.
 - A bill is a case once: a second estimate of it, at a later stage, is
