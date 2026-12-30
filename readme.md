@@ -65,6 +65,11 @@ about three, and it has the same direction as CBO's for 96 of them.
 [results.md](results.md) has the full results: how close the agent came, where it goes wrong and
 how far to trust the numbers.
 
+## Similar projects
+
+No other public project was found that predicts CBO's cost estimates.
+[similar_projects.md](similar_projects.md) lists the nearest ones and how each differs.
+
 ## Running it
 
 Dependencies are managed with [uv](https://docs.astral.sh/uv/). The eval needs
