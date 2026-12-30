@@ -271,6 +271,10 @@ question; here the formula tree is gone and the agent's answer is the table.
   on it builds its `Answer` (or `Failed`) and `Reference` from them. Only what starts the experiment (`main`,
   `run_experiment`, `log_progress`) is at the top. The eval's tests are in `tests/evaluate/`, laid out the same way.
 
+- `quick_eval.ps1`: at the repo's root, a PowerShell script that runs the eval (`python -m evaluate`) on Claude Haiku
+  over six cases it names with `--case` (see Commands). No code picks them: the list is in the script, and a case
+  taken out of the dataset must be taken out of it by hand.
+
 - `docs/`: one static page, `output_renderer.html`, LangSmith's custom output rendering for the eval's dataset
   (set by hand on the dataset in LangSmith, as the page's URL: no code here sets it). LangSmith shows it in a frame in
   place of a run's outputs and of an example's reference outputs, and posts it the outputs (`window.postMessage`):
@@ -320,6 +324,12 @@ uv run pytest
 # llm/model.py), --searcher-model <id> has the researcher's searcher use that
 # one (default: --model's); the judge's model stays MODEL
 uv run --env-file .env python -m evaluate
+
+# run the eval over six cases only, on Claude Haiku: a quick check of a change to
+# the agent. The six are named in the script: cases CBO scored at $1 billion or
+# more whose bills are short, and which differ in the rows they change and in
+# which direction. All six run at once, so they take as long as the slowest
+.\quick_eval.ps1
 
 # add cases to the eval's LangSmith dataset from CBO's newest cost estimates:
 # one request reads CBO's list of them, then one Claude call reads

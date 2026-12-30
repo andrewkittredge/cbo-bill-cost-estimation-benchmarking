@@ -72,6 +72,7 @@ Dependencies are managed with [uv](https://docs.astral.sh/uv/). The eval needs
 ```powershell
 uv sync                                         # install dependencies
 uv run --env-file .env python -m evaluate      # run the evaluation
+.\quick_eval.ps1                                # run it over six large, short bills only
 ```
 
 Each run's feedbacks `direct_spending_difference` and `spending_subject_to_appropriation_difference` in LangSmith have the two tables side by side, then the explanation, as their comment.
