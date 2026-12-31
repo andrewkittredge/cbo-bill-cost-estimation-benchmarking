@@ -42,7 +42,7 @@ every step:
 5. **`read_cbo`** reads CBO's estimate: one Claude call, with the API's web
    fetch (cbo.gov refuses a script from this machine). The estimate's text
    is the fetch's own; the At a Glance box is Claude's copy of it.
-6. **`total_cost`** (in the repo's `at_a_glance/`) works out the figure the
+6. **`total_cost`** (in the repo's `common/at_a_glance/`) works out the figure the
    agent is scored against: direct spending less revenues, plus spending
    subject to appropriation, all three from one column: ten years where CBO
    estimates all three rows over ten, otherwise five. Most estimates come
@@ -63,7 +63,7 @@ Predicting one is adding up the amounts the law names, so a case marked as
 one is left out unless it is named (`--case`).
 
 CBO's At a Glance table is kept in an `AtAGlanceTable` (in the repo's
-`at_a_glance/`), the model the agent's own table is in: the headings of its
+`common/at_a_glance/`), the model the agent's own table is in: the headings of its
 three columns and three of its rows. The row of the deficit is not kept.
 
 Each estimate added or passed over is listed as the run goes, with why.

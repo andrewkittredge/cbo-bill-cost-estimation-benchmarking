@@ -1,4 +1,4 @@
-from at_a_glance.total_cost import total_cost
+from common.at_a_glance.total_cost import total_cost
 from tests.sample_cbo import sample_cbo
 from tests.sample_glance import sample_glance
 

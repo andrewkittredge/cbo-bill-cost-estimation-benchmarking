@@ -1,5 +1,5 @@
 from agent.models.finding import Finding
-from answer_form.answer_form import AnswerForm
+from common.answer_form import AnswerForm
 
 
 class Research(AnswerForm):

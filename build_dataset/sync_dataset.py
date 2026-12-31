@@ -3,7 +3,6 @@ import argparse
 from langsmith import Client
 from tqdm import tqdm
 
-from at_a_glance.total_cost import total_cost
 from build_dataset.authorization_source.authorization_source_of import (
     authorization_source_of,
 )
@@ -15,6 +14,7 @@ from build_dataset.find_cases.bill_url_of import bill_url_of
 from build_dataset.find_cases.is_candidate import is_candidate
 from build_dataset.find_cases.read_feed import read_feed
 from build_dataset.read_cbo.read_cbo import read_cbo
+from common.at_a_glance.total_cost import total_cost
 from llm.chat_model import chat_model
 from llm.llm_error import LLMError
 from llm.model import MODEL

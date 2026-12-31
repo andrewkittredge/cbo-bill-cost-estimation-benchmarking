@@ -1,5 +1,5 @@
-from answer_form.answer_form import AnswerForm
-from at_a_glance.at_a_glance_table import AtAGlanceTable
+from common.answer_form import AnswerForm
+from common.at_a_glance.at_a_glance_table import AtAGlanceTable
 
 
 class CboAnswer(AnswerForm):

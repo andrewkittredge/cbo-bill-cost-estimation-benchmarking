@@ -1,7 +1,7 @@
 from pydantic import TypeAdapter
 from pydantic.dataclasses import dataclass
 
-from at_a_glance.at_a_glance_table import AtAGlanceTable
+from common.at_a_glance.at_a_glance_table import AtAGlanceTable
 
 
 @dataclass

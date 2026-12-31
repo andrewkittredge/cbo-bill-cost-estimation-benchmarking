@@ -38,7 +38,7 @@ JSON, the answers of the earlier steps it needs) and its files, of which
 4. **Communicate results.** The **writer** is sent
    the legislation and the effects, adds the effects up and answers with a
    `Prediction`: the bill, its version, the table (an `AtAGlanceTable`, of
-   the repo's `at_a_glance/`: the headings of its three columns and three
+   the repo's `common/at_a_glance/`: the headings of its three columns and three
    rows) and the basis of the figures.
 
 The writer's prediction is the run's answer.
@@ -101,7 +101,7 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
 |---|---|
 | `predict_cost_estimate.py` | `predict_cost_estimate(bill, version, bill_text, model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware, context)`, the way in: one run of the graph, returning the writer's `Prediction` |
 | `build_graph.py` | `build_graph(model_name, searcher_model_name, fetch_tool, search_tool, fetch_middleware)`, which builds the graph: the four subagents, and which answers each is sent |
-| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt and the form it answers in (`Legislation`, `Effects`, `Prediction`, each with its parts; the researcher's is in `models/`, and the prediction's table in the repo's `at_a_glance/`), `searcher/`, the researcher's own subagent, and `page_reader/`, the searcher's, with its form (`PageAnswer`); `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
+| `subagents/` | A folder for each step's subagent (`step_1_reader/`, `step_2_researcher/`, `step_3_analyst/`, `step_4_writer/`), with its system prompt and the form it answers in (`Legislation`, `Effects`, `Prediction`, each with its parts; the researcher's is in `models/`, and the prediction's table in the repo's `common/at_a_glance/`), `searcher/`, the researcher's own subagent, and `page_reader/`, the searcher's, with its form (`PageAnswer`); `RunSubAgent`, the graph's node, which runs one; `prompt.md.jinja`, the message a subagent is sent; and a README on how they were built |
 | `models/` | The graph's state (`EstimateState`) and `Research` with its `Finding`, the form the researcher and the searcher both answer in |
 
 ## Worth knowing

@@ -1,0 +1,14 @@
+[project]
+name = "common"
+version = "0.1.0"
+description = "What the repo's other packages share: the base class of the models Claude answers in, the At a Glance table of a cost estimate, and the loader of the Jinja templates that write markdown."
+requires-python = ">=3.13"
+dependencies = [
+    "jinja2>=3.1.6",
+    "pydantic",
+]
+
+[tool.uv]
+# Not built or installed: the code is imported as `common` from the repo root.
+# Only the dependencies above are installed.
+package = false

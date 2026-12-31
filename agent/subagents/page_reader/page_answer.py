@@ -1,5 +1,5 @@
 from agent.subagents.page_reader.passage import Passage
-from answer_form.answer_form import AnswerForm
+from common.answer_form import AnswerForm
 
 
 class PageAnswer(AnswerForm):

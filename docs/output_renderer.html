@@ -77,7 +77,7 @@
   </head>
   <body>
     <script>
-      // The table's rows: the field of `AtAGlanceTable` (at_a_glance/at_a_glance_table.py) each is
+      // The table's rows: the field of `AtAGlanceTable` (common/at_a_glance/at_a_glance_table.py) each is
       // in, and the label a cost estimate prints for it. The row of the deficit is not drawn.
       const ROWS = {
         direct_spending: "Direct Spending (Outlays)",
@@ -95,7 +95,7 @@
       }
 
       // An amount in millions of dollars as a cost estimate's tables print it. The same as
-      // `amount_text`, in agent/subagents/step_4_writer/amount_text.py.
+      // `amount_text`, in common/at_a_glance/amount_text.py.
       function amountText(amount) {
         if (amount === null) return "not estimated";
         if (amount === 0) return "0";

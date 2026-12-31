@@ -1,4 +1,4 @@
-from agent.subagents.step_4_writer.amount_text import amount_text
+from common.at_a_glance.amount_text import amount_text
 
 
 def test_an_amount_is_written_to_the_nearest_million():

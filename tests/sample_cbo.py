@@ -1,5 +1,5 @@
-from at_a_glance.at_a_glance_table import AtAGlanceTable
-from at_a_glance.windows import Windows
+from common.at_a_glance.at_a_glance_table import AtAGlanceTable
+from common.at_a_glance.windows import Windows
 
 
 def sample_cbo() -> AtAGlanceTable:

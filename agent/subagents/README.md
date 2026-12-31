@@ -69,11 +69,11 @@ is in its subagent's folder, with its parts: `Legislation`, `Provision` and
 and `Effect` in `step_3_analyst/`, `Prediction` and its template in
 `step_4_writer/`, `PageAnswer` and `Passage` in `page_reader/`.
 The prediction's table, an `AtAGlanceTable`, and its rows, a `Windows`
-each, are in the repo's `at_a_glance/`, which the eval's dataset keeps CBO's
+each, are in the repo's `common/at_a_glance/`, which the eval's dataset keeps CBO's
 table in too. The analyst's `Effect` takes its `Row` from the reader's
-folder and its `Windows` from there. `step_4_writer/` also has `template`,
-which loads a Jinja template that writes markdown, and its filter
-`amount_text`: `RunSubAgent` and the eval load theirs with it.
+folder and its `Windows` from there. Beside it in `common/` is `template`,
+which loads a Jinja template that writes markdown: `Prediction`,
+`RunSubAgent` and the eval load theirs with it.
 `Research` and its `Finding`, which the
 researcher and the searcher both answer in, are in no subagent's folder but
 in `../models/`. The

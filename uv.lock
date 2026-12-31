@@ -18,11 +18,10 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "answer-form",
-    "at-a-glance",
     "build-dataset",
     "cbo-budget-estimation-replication",
     "claude-llm",
+    "common",
     "evaluate",
     "formula-harness-agent",
     "leak-detection",
@@ -183,17 +182,6 @@ wheels = [
 ]
 
 [[package]]
-name = "answer-form"
-version = "0.1.0"
-source = { virtual = "answer_form" }
-dependencies = [
-    { name = "pydantic" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "pydantic" }]
-
-[[package]]
 name = "anthropic"
 version = "2.18.0"
 source = { registry = "https://pypi.org/simple" }
@@ -223,21 +211,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026", size = 134521, upload-time = "2026-11-01T11:20:05.59Z" },
-]
-
-[[package]]
-name = "at-a-glance"
-version = "0.1.0"
-source = { virtual = "at_a_glance" }
-dependencies = [
-    { name = "answer-form" },
-    { name = "pydantic" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "answer-form", virtual = "answer_form" },
-    { name = "pydantic" },
 ]
 
 [[package]]
@@ -343,10 +316,9 @@ name = "build-dataset"
 version = "0.1.0"
 source = { virtual = "build_dataset" }
 dependencies = [
-    { name = "answer-form" },
     { name = "anthropic" },
-    { name = "at-a-glance" },
     { name = "claude-llm" },
+    { name = "common" },
     { name = "datasets" },
     { name = "huggingface-hub" },
     { name = "langchain-core" },
@@ -360,10 +332,9 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "answer-form", virtual = "answer_form" },
     { name = "anthropic", specifier = ">=2.13" },
-    { name = "at-a-glance", virtual = "at_a_glance" },
     { name = "claude-llm", virtual = "llm" },
+    { name = "common", virtual = "common" },
     { name = "datasets", specifier = ">=5.2.0" },
     { name = "huggingface-hub" },
     { name = "langchain-core", specifier = ">=1.9.2" },
@@ -393,10 +364,9 @@ name = "cbo-budget-estimation-replication"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "answer-form" },
-    { name = "at-a-glance" },
     { name = "build-dataset" },
     { name = "claude-llm" },
+    { name = "common" },
     { name = "evaluate" },
     { name = "formula-harness-agent" },
     { name = "langchain" },
@@ -417,10 +387,9 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "answer-form", virtual = "answer_form" },
-    { name = "at-a-glance", virtual = "at_a_glance" },
     { name = "build-dataset", virtual = "build_dataset" },
     { name = "claude-llm", virtual = "llm" },
+    { name = "common", virtual = "common" },
     { name = "evaluate", virtual = "evaluate" },
     { name = "formula-harness-agent", virtual = "agent" },
     { name = "langchain", specifier = ">=1.5.2" },
@@ -672,6 +641,21 @@ wheels = [
 ]
 
 [[package]]
+name = "common"
+version = "0.1.0"
+source = { virtual = "common" }
+dependencies = [
+    { name = "jinja2" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "jinja2", specifier = ">=3.1.6" },
+    { name = "pydantic" },
+]
+
+[[package]]
 name = "cryptography"
 version = "51.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -829,10 +813,9 @@ name = "evaluate"
 version = "0.1.0"
 source = { virtual = "evaluate" }
 dependencies = [
-    { name = "answer-form" },
-    { name = "at-a-glance" },
     { name = "build-dataset" },
     { name = "claude-llm" },
+    { name = "common" },
     { name = "formula-harness-agent" },
     { name = "langchain" },
     { name = "langchain-core" },
@@ -846,10 +829,9 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "answer-form", virtual = "answer_form" },
-    { name = "at-a-glance", virtual = "at_a_glance" },
     { name = "build-dataset", virtual = "build_dataset" },
     { name = "claude-llm", virtual = "llm" },
+    { name = "common", virtual = "common" },
     { name = "formula-harness-agent", virtual = "agent" },
     { name = "langchain", specifier = ">=1.5.3" },
     { name = "langchain-core" },
@@ -892,11 +874,9 @@ name = "formula-harness-agent"
 version = "0.1.0"
 source = { virtual = "agent" }
 dependencies = [
-    { name = "answer-form" },
-    { name = "at-a-glance" },
     { name = "claude-llm" },
+    { name = "common" },
     { name = "deepagents" },
-    { name = "jinja2" },
     { name = "langchain" },
     { name = "langchain-community" },
     { name = "langchain-core" },
@@ -908,11 +888,9 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "answer-form", virtual = "answer_form" },
-    { name = "at-a-glance", virtual = "at_a_glance" },
     { name = "claude-llm", virtual = "llm" },
+    { name = "common", virtual = "common" },
     { name = "deepagents", specifier = ">=0.7.46" },
-    { name = "jinja2", specifier = ">=3.1.6" },
     { name = "langchain", specifier = ">=1.5.2" },
     { name = "langchain-community", specifier = ">=0.4.2" },
     { name = "langchain-core" },
@@ -1602,7 +1580,7 @@ name = "leak-detection"
 version = "0.1.0"
 source = { virtual = "leak_detection" }
 dependencies = [
-    { name = "answer-form" },
+    { name = "common" },
     { name = "langchain" },
     { name = "langchain-core" },
     { name = "langchain-text-splitters" },
@@ -1612,7 +1590,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "answer-form", virtual = "answer_form" },
+    { name = "common", virtual = "common" },
     { name = "langchain", specifier = ">=1.5.2" },
     { name = "langchain-core" },
     { name = "langchain-text-splitters", specifier = ">=1.2.0" },

@@ -4,11 +4,9 @@ version = "0.1.0"
 description = "The deep agent that builds a model for a question and researches its variables."
 requires-python = ">=3.13"
 dependencies = [
-    "answer-form",
-    "at-a-glance",
     "claude-llm",
+    "common",
     "deepagents>=0.7.46",
-    "jinja2>=3.1.6",
     "langchain>=1.5.2",
     "langchain-community>=0.4.2",
     "langchain-core",
@@ -24,6 +22,5 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-answer-form = { workspace = true }
-at-a-glance = { workspace = true }
 claude-llm = { workspace = true }
+common = { workspace = true }

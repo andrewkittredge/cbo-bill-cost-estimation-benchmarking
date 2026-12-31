@@ -36,7 +36,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   each provision that changes a row, its amounts and how they were worked
   out. The writer, sent the legislation and the effects, adds them up and answers with a
   `Prediction` (`subagents/step_4_writer/prediction.py`):
-  the bill, its version, the table (`table`, an `AtAGlanceTable`, of `at_a_glance/`: the headings of its
+  the bill, its version, the table (`table`, an `AtAGlanceTable`, of `common/at_a_glance/`: the headings of its
   three columns, `periods`, and three rows, `direct_spending`,
   `revenues`, `spending_subject_to_appropriation`, each a `Windows`: the
   amount in millions of dollars over the first year, the first five and the
@@ -48,7 +48,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `step_3_analyst/`, `step_4_writer/`) with its own `instructions.md` and the form it answers in,
   with that form's parts: `Legislation`, `Provision` and `Row` in the reader's, `Effects` and `Effect` in the analyst's,
   `Prediction` in the writer's, `PageAnswer` and `Passage` in the page reader's. The
-  analyst's `Effect` takes its `Row` from the reader's folder and its `Windows` from `at_a_glance/`.
+  analyst's `Effect` takes its `Row` from the reader's folder and its `Windows` from `common/at_a_glance/`.
   `Research` and its `Finding`, which the researcher and the searcher both answer in, are in no
   subagent's folder but in `models/`. `subagents/README.md`
   says how they were built. `build_graph.py` turns off the general-purpose
@@ -81,9 +81,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   The prediction
   lays itself out as a page of markdown (`Prediction.markdown`, which
   fills the Jinja template `prediction.md.jinja` beside it: the bill,
-  the table, then the basis). Beside them, in `subagents/step_4_writer/`, are `template`, which loads a Jinja
-  template that writes markdown, and its filter `amount_text`: `RunSubAgent` loads its message with
-  `template`, and the eval its comparison. `models/` has nothing but the
+  the table, then the basis). It loads that template with `template`, of `common/`, as `RunSubAgent`
+  loads its message. `models/` has nothing but the
   graph's state and `Research` with its `Finding`.
 
   Only `build_graph.py` and `predict_cost_estimate.py` are at the top of `agent/`: the rest
@@ -112,29 +111,35 @@ question; here the formula tree is gone and the agent's answer is the table.
   `LANGSMITH_TRACING` and `LANGSMITH_API_KEY` are set; with them unset
   nothing is traced.
 
-- `answer_form/`: a top-level package, the base class of every pydantic model Claude answers in, whole answers and
-  their parts alike (`Legislation`, `Windows`, `Leak`): `AnswerForm`, a `BaseModel` that makes a field's docstring its
-  description in the JSON schema Claude is sent (`use_attribute_docstrings`). A new answer form extends it. Like
-  `agent/` it has its own `pyproject.toml` (the project `answer-form`), is a member of the uv workspace, and is
-  imported from the repo root, not built or installed. It imports nothing of the repo's other packages;
-  `agent/`, `at_a_glance/`, `leak_detection/`, `build_dataset/` and `evaluate/` import it.
+- `common/`: a top-level package, what the repo's other packages share. Like `agent/` it has its own `pyproject.toml`
+  (the project `common`), is a member of the uv workspace, and is imported from the repo root, not built or installed.
+  It imports nothing of the repo's other packages; `agent/`, `leak_detection/`, `build_dataset/` and `evaluate/` import
+  it. It has three things:
 
-- `at_a_glance/`: a top-level package, the At a Glance table of a cost estimate, the one model CBO's table and the
-  agent's are both kept in. Like `agent/` it has its own `pyproject.toml` (the project `at-a-glance`), is a member of the
-  uv workspace, and is imported from the repo root, not built or installed. Of the repo's other packages it imports
-  `answer_form/` alone; `agent/`, `build_dataset/` and `evaluate/` import it. `AtAGlanceTable` is the table: `periods`,
-  the headings of its three columns (CBO's as printed, which are not always one, five and ten years: '2026',
-  '2026-2031', '2026-2036'), and three rows, `direct_spending`, `revenues` and `spending_subject_to_appropriation`, each a
-  `Windows` (`first`, `five`, `ten`: the amount under each column in millions of dollars, None where it is not
-  estimated). The table's row for the deficit is not kept: nothing is scored on it. Claude fills the model in twice,
-  told how by each caller's instructions: the writer with the agent's figures (every amount a number, an amount under
-  half a million dollars as its estimate), and `read_cbo` with CBO's (an asterisk is 0, "not estimated" is null).
-  Beside the model is the figure the agent is scored on, `total_cost`: what a table says the bill costs in all, direct
-  spending less revenues (a loss of revenues adds to the cost), plus spending subject to appropriation (`column_cost`, which
-  adds up one column). All three are read under one column, the longest period CBO estimates all three rows over: the third
-  column, ten years, or the second, five, where one of CBO's amounts under the third is None, as its spending subject to
-  appropriation mostly is. So it is given CBO's table with the one it adds up, and the agent's table is added up in the
-  column CBO's is. It is None where a row has no amount there.
+  - `answer_form.py`: the base class of every pydantic model Claude answers in, whole answers and
+    their parts alike (`Legislation`, `Windows`, `Leak`): `AnswerForm`, a `BaseModel` that makes a field's docstring its
+    description in the JSON schema Claude is sent (`use_attribute_docstrings`). A new answer form extends it.
+
+  - `at_a_glance/`: the At a Glance table of a cost estimate, the one model CBO's table and the
+    agent's are both kept in. `AtAGlanceTable` is the table: `periods`,
+    the headings of its three columns (CBO's as printed, which are not always one, five and ten years: '2026',
+    '2026-2031', '2026-2036'), and three rows, `direct_spending`, `revenues` and `spending_subject_to_appropriation`, each a
+    `Windows` (`first`, `five`, `ten`: the amount under each column in millions of dollars, None where it is not
+    estimated). The table's row for the deficit is not kept: nothing is scored on it. Claude fills the model in twice,
+    told how by each caller's instructions: the writer with the agent's figures (every amount a number, an amount under
+    half a million dollars as its estimate), and `read_cbo` with CBO's (an asterisk is 0, "not estimated" is null).
+    Beside the model is the figure the agent is scored on, `total_cost`: what a table says the bill costs in all, direct
+    spending less revenues (a loss of revenues adds to the cost), plus spending subject to appropriation (`column_cost`, which
+    adds up one column). All three are read under one column, the longest period CBO estimates all three rows over: the third
+    column, ten years, or the second, five, where one of CBO's amounts under the third is None, as its spending subject to
+    appropriation mostly is. So it is given CBO's table with the one it adds up, and the agent's table is added up in the
+    column CBO's is. It is None where a row has no amount there. Also there is `amount_text`,
+    which writes an amount as a cost estimate's tables do (an amount under half a million dollars as `*`, None as
+    "not estimated").
+
+  - `template.py`: `template`, which loads a Jinja template that writes markdown, with `amount_text` as its
+    filter `amount`: the writer's `Prediction` loads its page with it, `RunSubAgent` its message and the eval its
+    comparison.
 
 - `llm/`: a top-level package, the Claude model and its sign-in, which the
   agent and the eval both use. Like `agent/` it has its own `pyproject.toml`
@@ -168,7 +173,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `leak-detection`), is a member of the uv workspace, and is imported from the
   repo root, not built or installed. Nothing in `agent/` imports it, and it
   imports nothing of `agent/`; of `web_fetch/` it imports `FetchedPage`, by which it tells a page from any other
-  tool's answer, and of `answer_form/` `AnswerForm`. Two functions, each a tool-call middleware (LangChain's `@wrap_tool_call`):
+  tool's answer, and of `common/` `AnswerForm`. Two functions, each a tool-call middleware (LangChain's `@wrap_tool_call`):
   `refuse_blocked_sites`, which does not run a fetch of a URL on a blocked site (`block_url`) and refuses a page a
   request led to on one, and `withhold_leaks`, which has the page judge (`page_leak`, answering with a `Leak`)
   read all of a page fetched (a long one in parts, one call each, for the same reason) and withholds one that
@@ -180,7 +185,7 @@ question; here the formula tree is gone and the agent's answer is the table.
 - `build_dataset/`: a top-level package, the eval's dataset: its cases, CBO's
   estimates of them, and what builds and publishes it. Like `agent/` it has its own
   `pyproject.toml` (the project `build-dataset`), is a member of the uv workspace, and is
-  imported from the repo root, not built or installed. It imports `llm/`, `answer_form/` and `at_a_glance/`, and nothing of
+  imported from the repo root, not built or installed. It imports `llm/` and `common/`, and nothing of
   `agent/` or `evaluate/`. No file holds the cases: the LangSmith
   dataset `cbo-cost-estimates-v3` does (not `formula-harness-cbo`, which
   is formula-harness's), an example for each. `sync_dataset` (run on its own: see Commands) adds cases to it from
@@ -192,7 +197,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   names, dated on or after the day it names, or, where a committee reported the bill without changing it and that printing
   is not published, the text the committee took up: the bill as introduced, or as the other chamber passed it. An estimate
   of a bill a committee changed is passed over until its report is printed, and a later run tries it again) and, in its At a Glance box, a total cost that is not
-  zero (`total_cost`, of `at_a_glance/`, the figure the agent is scored on; an estimate CBO gives the three rows together over neither
+  zero (`total_cost`, of `common/at_a_glance/`, the figure the agent is scored on; an estimate CBO gives the three rows together over neither
   period has none and is passed over too). Where the box's spending subject to appropriation over five years, its second column, is not zero, Claude then says whether it is a specified authorization
   (`authorization_source_of`, in `authorization_source/`, which answers with an `AuthorizationSource`: one call of `MODEL` (`chat_model`) for each such case added, sent
   the figure and the estimate in CBO's page, not the bill's text; its system prompt `instructions.md` and its message `prompt.md` are beside it): spending subject to
@@ -204,7 +209,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   `markitdown`; a request govinfo.gov sends on to another page is an error: that is its answer for a text it does not
   publish). Its reference output (`Reference`) is
   CBO's estimate: its `cbo_url`, the estimate in its page as Markdown (`page`) and its At a
-  Glance box, `cbo` (an `AtAGlanceTable`, of `at_a_glance/`: the three column headings as printed and
+  Glance box, `cbo` (an `AtAGlanceTable`, of `common/at_a_glance/`: the three column headings as printed and
   three of its rows, a `Windows` each; an asterisk is 0, "not estimated" is null; the row of the deficit is not copied).
   `read_cbo` reads both with one Claude call through the Anthropic client,
   whose one tool is the API's web fetch allowed on cbo.gov only (cbo.gov
@@ -258,9 +263,9 @@ question; here the formula tree is gone and the agent's answer is the table.
   `Prediction` (`glance`, whose `table` is the `AtAGlanceTable`) and the pages the subagents asked
   to fetch.
   There is one evaluator, `explain_estimate_difference`. CBO's estimate is the example's reference
-  output, so it fetches nothing. `amount_text` (in `agent/subagents/step_4_writer/`) prints an
+  output, so it fetches nothing. `amount_text` (in `common/at_a_glance/`) prints an
   amount under half a million dollars as `*`, as CBO does. `explain_estimate_difference` has Claude explain why the
-  agent's total cost of the bill differs from CBO's (`total_cost`, of `at_a_glance/`, which adds up CBO's table and the agent's in the same
+  agent's total cost of the bill differs from CBO's (`total_cost`, of `common/at_a_glance/`, which adds up CBO's table and the agent's in the same
   way: direct spending less revenues, plus spending subject to appropriation, all three over the longest period CBO estimates
   all three over, ten years or else five): one call of `MODEL`, whichever model the agent used
   (`chat_model`), made by an openevals judge (`create_llm_as_judge`, with
@@ -294,7 +299,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   covers it.
 
 - `tests/`: pytest unit tests, in folders named after the packages
-  they cover (`agent/`, `answer_form/`, `at_a_glance/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
+  they cover (`agent/`, `common/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/build_graph.py` sets. The helpers they share sit
@@ -306,12 +311,11 @@ question; here the formula tree is gone and the agent's answer is the table.
 # install / sync dependencies (pyproject.toml + uv.lock)
 uv sync
 
-# add a dependency (one that agent/, answer_form/, at_a_glance/, llm/, web_fetch/, leak_detection/, build_dataset/ or
+# add a dependency (one that agent/, common/, llm/, web_fetch/, leak_detection/, build_dataset/ or
 # evaluate/ imports goes in its own pyproject.toml)
 uv add <package>
 uv add --package formula-harness-agent <package>
-uv add --package answer-form <package>
-uv add --package at-a-glance <package>
+uv add --package common <package>
 uv add --package claude-llm <package>
 uv add --package web-fetch <package>
 uv add --package leak-detection <package>
@@ -357,7 +361,7 @@ uv run --env-file .env python -m build_dataset.hugging_face.publish_dataset --re
 # lint (requires docstrings on public classes and functions)
 uv run ruff check
 
-# type-check agent/, answer_form/, at_a_glance/, llm/, web_fetch/, leak_detection/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
+# type-check agent/, common/, llm/, web_fetch/, leak_detection/, build_dataset/ and evaluate/ (pyright strict mode: any violation fails).
 # After editing Python, fix every error it reports before finishing
 uv run pyright
 ```

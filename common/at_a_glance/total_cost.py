@@ -1,5 +1,5 @@
-from at_a_glance.at_a_glance_table import AtAGlanceTable
-from at_a_glance.column_cost import column_cost
+from common.at_a_glance.at_a_glance_table import AtAGlanceTable
+from common.at_a_glance.column_cost import column_cost
 
 
 def total_cost(table: AtAGlanceTable, cbo: AtAGlanceTable) -> float | None:

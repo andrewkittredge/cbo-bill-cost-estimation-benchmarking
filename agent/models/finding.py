@@ -1,4 +1,4 @@
-from answer_form.answer_form import AnswerForm
+from common.answer_form import AnswerForm
 
 
 class Finding(AnswerForm):

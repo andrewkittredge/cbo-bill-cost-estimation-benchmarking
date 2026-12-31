@@ -1,5 +1,5 @@
-from answer_form.answer_form import AnswerForm
-from at_a_glance.windows import Windows
+from common.answer_form import AnswerForm
+from common.at_a_glance.windows import Windows
 
 
 class AtAGlanceTable(AnswerForm):

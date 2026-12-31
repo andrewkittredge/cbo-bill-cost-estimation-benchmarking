@@ -4,10 +4,9 @@ version = "0.1.0"
 description = "Replicate CBO cost estimates with a deep agent, and evaluate the results."
 requires-python = ">=3.13"
 dependencies = [
-    "answer-form",
-    "at-a-glance",
     "build-dataset",
     "claude-llm",
+    "common",
     "evaluate",
     "formula-harness-agent",
     "leak-detection",
@@ -15,20 +14,19 @@ dependencies = [
     "web-fetch",
 ]
 
-# agent/, answer_form/, at_a_glance/, llm/, web_fetch/, leak_detection/,
-# build_dataset/ and evaluate/ each have their own pyproject.toml, with the
-# dependencies of the deep agent, of the base class of the models Claude
-# answers in, of the At a Glance table, of the chat model, of the fetch tool,
-# of the middleware that keeps leaks from it, of the eval's dataset and of the
-# eval.
+# agent/, common/, llm/, web_fetch/, leak_detection/, build_dataset/ and
+# evaluate/ each have their own pyproject.toml, with the dependencies of the
+# deep agent, of what the packages share (the base class of the models Claude
+# answers in, the At a Glance table, the loader of Jinja templates), of the
+# chat model, of the fetch tool, of the middleware that keeps leaks from it, of
+# the eval's dataset and of the eval.
 [tool.uv.workspace]
-members = ["agent", "answer_form", "at_a_glance", "llm", "web_fetch", "leak_detection", "build_dataset", "evaluate"]
+members = ["agent", "common", "llm", "web_fetch", "leak_detection", "build_dataset", "evaluate"]
 
 [tool.uv.sources]
-answer-form = { workspace = true }
-at-a-glance = { workspace = true }
 build-dataset = { workspace = true }
 claude-llm = { workspace = true }
+common = { workspace = true }
 evaluate = { workspace = true }
 formula-harness-agent = { workspace = true }
 leak-detection = { workspace = true }
@@ -51,11 +49,11 @@ dev = [
 
 [tool.pyright]
 # Strict mode: every rule it turns on is an error, so any violation fails.
-include = ["agent", "answer_form", "at_a_glance", "llm", "web_fetch", "leak_detection", "build_dataset", "evaluate"]
+include = ["agent", "common", "llm", "web_fetch", "leak_detection", "build_dataset", "evaluate"]
 typeCheckingMode = "strict"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# The repo root, so tests import `agent`, `at_a_glance`, `build_dataset`, `evaluate` and the helpers in `tests`.
+# The repo root, so tests import `agent`, `common`, `build_dataset`, `evaluate` and the helpers in `tests`.
 pythonpath = ["."]
 addopts = "--import-mode=importlib"

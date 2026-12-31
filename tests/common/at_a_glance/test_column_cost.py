@@ -1,4 +1,4 @@
-from at_a_glance.column_cost import column_cost
+from common.at_a_glance.column_cost import column_cost
 
 
 def test_revenues_are_taken_from_the_spending():

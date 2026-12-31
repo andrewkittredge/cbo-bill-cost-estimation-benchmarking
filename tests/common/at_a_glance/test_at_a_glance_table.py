@@ -1,4 +1,4 @@
-from at_a_glance.at_a_glance_table import AtAGlanceTable
+from common.at_a_glance.at_a_glance_table import AtAGlanceTable
 from tests.sample_cbo import sample_cbo
 
 

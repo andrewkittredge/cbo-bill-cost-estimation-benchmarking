@@ -2,7 +2,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, Template
 
-from agent.subagents.step_4_writer.amount_text import amount_text
+from common.at_a_glance.amount_text import amount_text
 
 
 def template(path: Path) -> Template:

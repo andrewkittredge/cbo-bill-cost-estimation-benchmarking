@@ -1,4 +1,4 @@
-from agent.subagents.step_4_writer.amount_text import INSIGNIFICANT, amount_text
+from common.at_a_glance.amount_text import INSIGNIFICANT, amount_text
 
 
 def dollars_text(millions: float) -> str:

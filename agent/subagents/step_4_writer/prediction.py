@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from agent.subagents.step_4_writer.template import template
-from answer_form.answer_form import AnswerForm
-from at_a_glance.at_a_glance_table import AtAGlanceTable
+from common.answer_form import AnswerForm
+from common.at_a_glance.at_a_glance_table import AtAGlanceTable
+from common.template import template
 
 PATH = Path(__file__).with_name("prediction.md.jinja")
 """The Jinja template, beside this file, of the prediction's layout as a page."""

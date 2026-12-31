@@ -1,5 +1,5 @@
 from agent.subagents.step_1_reader.row import Row
-from answer_form.answer_form import AnswerForm
+from common.answer_form import AnswerForm
 
 
 class Provision(AnswerForm):

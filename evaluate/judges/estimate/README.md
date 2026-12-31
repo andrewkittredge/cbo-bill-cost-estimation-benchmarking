@@ -2,7 +2,7 @@
 
 The eval's evaluator. It has Claude explain why the agent's total cost of
 the bill differs from CBO's. The total cost (`total_cost`, in the repo's
-`at_a_glance/`) is direct spending less revenues, plus spending subject to
+`common/at_a_glance/`) is direct spending less revenues, plus spending subject to
 appropriation, so a loss of revenues adds to it as an increase in spending
 does. All three rows of At a Glance are read under one column, the longest
 period CBO estimates all three over: ten years (the table's third column),

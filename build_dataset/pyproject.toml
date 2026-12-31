@@ -4,10 +4,9 @@ version = "0.1.0"
 description = "The eval's dataset: its cases, CBO's estimates of them, and what builds and publishes it."
 requires-python = ">=3.13"
 dependencies = [
-    "answer-form",
     "anthropic>=2.13",
-    "at-a-glance",
     "claude-llm",
+    "common",
     "datasets>=5.2.0",
     "huggingface-hub",
     "langchain-core>=1.9.2",
@@ -25,6 +24,5 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-answer-form = { workspace = true }
-at-a-glance = { workspace = true }
 claude-llm = { workspace = true }
+common = { workspace = true }

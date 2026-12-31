@@ -4,10 +4,9 @@ version = "0.1.0"
 description = "The evaluation of the agent's tables against CBO's cost estimates, run as a LangSmith experiment."
 requires-python = ">=3.13"
 dependencies = [
-    "answer-form",
-    "at-a-glance",
     "build-dataset",
     "claude-llm",
+    "common",
     "formula-harness-agent",
     "langchain>=1.5.3",
     "langchain-core",
@@ -25,10 +24,9 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-answer-form = { workspace = true }
-at-a-glance = { workspace = true }
 build-dataset = { workspace = true }
 claude-llm = { workspace = true }
+common = { workspace = true }
 formula-harness-agent = { workspace = true }
 leak-detection = { workspace = true }
 web-fetch = { workspace = true }

@@ -1,5 +1,5 @@
 from agent.subagents.step_3_analyst.effect import Effect
-from answer_form.answer_form import AnswerForm
+from common.answer_form import AnswerForm
 
 
 class Effects(AnswerForm):
