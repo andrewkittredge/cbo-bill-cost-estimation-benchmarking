@@ -71,7 +71,7 @@ and `Effect` in `step_3_analyst/`, `Prediction` and its template in
 The prediction's table, an `AtAGlanceTable`, and its rows, a `Windows`
 each, are in the repo's `common/at_a_glance/`, which the eval's dataset keeps CBO's
 table in too. The analyst's `Effect` takes its `Row` from the reader's
-folder and its `Windows` from there. Beside it in `common/` is `template`,
+folder and its `Windows` from there. Beside it in `common/` is `load_jinja_template`,
 which loads a Jinja template that writes markdown: `Prediction`,
 `RunSubAgent` and the eval load theirs with it.
 `Research` and its `Finding`, which the

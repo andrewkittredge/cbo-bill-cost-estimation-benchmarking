@@ -2,12 +2,12 @@ from pathlib import Path
 
 from common.answer_form import AnswerForm
 from common.at_a_glance.at_a_glance_table import AtAGlanceTable
-from common.template import template
+from common.load_jinja_template import load_jinja_template
 
 PATH = Path(__file__).with_name("prediction.md.jinja")
 """The Jinja template, beside this file, of the prediction's layout as a page."""
 
-TEMPLATE = template(PATH)
+TEMPLATE = load_jinja_template(PATH)
 """The layout of the prediction as a page."""
 
 

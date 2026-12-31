@@ -8,12 +8,12 @@ from langchain_core.messages import HumanMessage
 from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
 from agent.models.estimate_state import EstimateState
-from common.template import template
+from common.load_jinja_template import load_jinja_template
 
 PROMPT_PATH = Path(__file__).with_name("prompt.md.jinja")
 """The Jinja template, beside this file, of the message a subagent is sent."""
 
-PROMPT_TEMPLATE = template(PROMPT_PATH)
+PROMPT_TEMPLATE = load_jinja_template(PROMPT_PATH)
 """The message a subagent is sent: the bill and its version, then each answer
 it is given, as JSON, in tags named for the answer's field."""
 

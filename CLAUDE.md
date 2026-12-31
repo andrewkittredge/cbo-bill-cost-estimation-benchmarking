@@ -81,7 +81,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   The prediction
   lays itself out as a page of markdown (`Prediction.markdown`, which
   fills the Jinja template `prediction.md.jinja` beside it: the bill,
-  the table, then the basis). It loads that template with `template`, of `common/`, as `RunSubAgent`
+  the table, then the basis). It loads that template with `load_jinja_template`, of `common/`, as `RunSubAgent`
   loads its message. `models/` has nothing but the
   graph's state and `Research` with its `Finding`.
 
@@ -137,7 +137,7 @@ question; here the formula tree is gone and the agent's answer is the table.
     which writes an amount as a cost estimate's tables do (an amount under half a million dollars as `*`, None as
     "not estimated").
 
-  - `template.py`: `template`, which loads a Jinja template that writes markdown, with `amount_text` as its
+  - `load_jinja_template.py`: `load_jinja_template`, which loads a Jinja template that writes markdown, with `amount_text` as its
     filter `amount`: the writer's `Prediction` loads its page with it, `RunSubAgent` its message and the eval its
     comparison.
 

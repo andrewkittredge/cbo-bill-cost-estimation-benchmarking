@@ -5,7 +5,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, Template
 from common.at_a_glance.amount_text import amount_text
 
 
-def template(path: Path) -> Template:
+def load_jinja_template(path: Path) -> Template:
     """Load a Jinja template that writes markdown.
 
     Its filter `amount` writes an amount as a cost estimate's tables do.
