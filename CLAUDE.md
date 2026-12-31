@@ -263,7 +263,12 @@ question; here the formula tree is gone and the agent's answer is the table.
   web search returned is not in `pages`, and no judge reads it: only the blocked sites are kept out of it. Its output (`Answer`) is the prediction as markdown, for reading in
   LangSmith (`Prediction.markdown`), the
   `Prediction` (`glance`, whose `table` is the `AtAGlanceTable`) and the pages the subagents asked
-  to fetch.
+  to fetch. With `--no-trace` the experiment is made all the same, with each run's inputs, its `Answer` and the
+  evaluator's feedback, but the steps under a run are not sent to LangSmith, which are most of what an experiment
+  uploads (every request of every subagent, with the pages it read): `run_model` runs the agent with tracing off
+  (LangSmith's `tracing_context`, given `trace`, which `run_experiment` binds to it with the models), and
+  `run_experiment` has the evaluator's call of Claude left untraced too (`disable_evaluator_tracing`). Such an
+  experiment has no token counts or costs, and records in its metadata that it was not traced (`trace`).
   There is one evaluator, `explain_estimate_difference`. CBO's estimate is the example's reference
   output, so it fetches nothing. `amount_text` (in `common/at_a_glance/`) prints an
   amount under half a million dollars as `*`, as CBO does. `explain_estimate_difference` has Claude explain why the
@@ -337,13 +342,17 @@ uv run pytest
 # (a repetition is the first run's replies again, from the response cache),
 # --model <id> has the agent use that Claude model (default: MODEL, in
 # llm/model.py), --searcher-model <id> has the researcher's searcher use that
-# one (default: --model's); the judge's model stays MODEL
+# one (default: --model's); the judge's model stays MODEL. --no-trace sends
+# LangSmith each run's inputs, answer and feedback only, not the steps under
+# it (the subagents' requests, their fetches, the evaluator's call): less to
+# upload, and no token counts or costs in the experiment
 uv run --env-file .env python -m evaluate
 
 # run the eval over six cases only, on Claude Haiku: a quick check of a change to
 # the agent. The six are named in the script: cases CBO scored at $1 billion or
 # more whose bills are short, and which differ in the rows they change and in
-# which direction. All six run at once, so they take as long as the slowest
+# which direction. All six run at once, so they take as long as the slowest.
+# Arguments are passed on to the eval, so --no-trace works here too
 .\quick_eval.ps1
 
 # add cases to the eval's LangSmith dataset from CBO's newest cost estimates:

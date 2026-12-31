@@ -42,7 +42,15 @@ def main() -> None:
         "--searcher-model",
         help="the id of the Claude model the researcher's searcher uses (default: --model's)",
     )
+    parser.add_argument(
+        "--no-trace",
+        dest="trace",
+        action="store_false",
+        help="send LangSmith each run's inputs, answer and feedback only, not the steps under it: less to upload",
+    )
     args = parser.parse_args()
     searcher_model = args.searcher_model or args.model
     log_progress()
-    run_experiment(args.case, args.limit, args.repetitions, args.model, searcher_model)
+    run_experiment(
+        args.case, args.limit, args.repetitions, args.model, searcher_model, args.trace
+    )

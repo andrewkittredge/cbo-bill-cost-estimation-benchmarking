@@ -17,6 +17,9 @@
 #
 # The experiment runs six cases at a time, so these take as long as the slowest
 # of them, not their sum.
+#
+# Arguments are passed on to the eval: `.\quick_eval.ps1 --no-trace` keeps the
+# steps under each run from LangSmith.
 uv run --env-file .env python -m evaluate `
     --model claude-haiku-5-5 `
     --case hr-2102-major-richard-star-act `
@@ -24,4 +27,5 @@ uv run --env-file .env python -m evaluate `
     --case hr-2528-association-health-plans-act `
     --case hr-4371-kayla-hamilton-act `
     --case s-2378-safeguards-act-of-2026 `
-    --case hr-7086-equitable-access-to-school-facilities
+    --case hr-7086-equitable-access-to-school-facilities `
+    @args

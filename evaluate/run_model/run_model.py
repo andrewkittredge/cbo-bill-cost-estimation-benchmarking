@@ -3,7 +3,10 @@ from typing import Any
 
 from langchain.agents.middleware import ToolErrorMiddleware
 from langgraph.constants import TAG_NOSTREAM
-from langsmith import get_current_run_tree
+from langsmith import (
+    get_current_run_tree,
+    tracing_context,  # pyright: ignore[reportUnknownVariableType]
+)
 from pydantic import TypeAdapter
 
 from agent.predict_cost_estimate import predict_cost_estimate
@@ -46,6 +49,7 @@ ANSWER_ADAPTER = TypeAdapter(Answer)
 def run_model(
     model_name: str,
     searcher_model_name: str,
+    trace: bool,
     inputs: dict[str, Any],
     metadata: dict[str, Any],
 ) -> dict[str, Any]:
@@ -62,11 +66,14 @@ def run_model(
 
     The run's trace in LangSmith is named after the case, not this function.
     The name is sent when the run ends, so a run still in progress shows as
-    `run_model`.
+    `run_model`. With `trace` false the trace is this run alone, its inputs and
+    its answer: nothing the agent does under it (its subagents' requests, their
+    fetches, the judge's calls) is sent to LangSmith.
 
     Args:
         model_name: The id of the Claude model the agent's subagents use.
         searcher_model_name: The id of the Claude model the searcher uses.
+        trace: Whether the agent's steps are sent to LangSmith, under this run.
         inputs: The example's inputs: the bill, its version and its text.
         metadata: The example's metadata, of which `case` is the case's id.
 
@@ -105,17 +112,18 @@ def run_model(
         "max_uses": MAX_SEARCHES,
         "blocked_domains": BLOCKED,
     }
-    glance = predict_cost_estimate(
-        bill,
-        version,
-        bill_text,
-        model_name,
-        searcher_model_name,
-        fetch_page,
-        search,
-        FETCH_MIDDLEWARE,
-        guard,
-    )
+    with tracing_context(enabled=trace):
+        glance = predict_cost_estimate(
+            bill,
+            version,
+            bill_text,
+            model_name,
+            searcher_model_name,
+            fetch_page,
+            search,
+            FETCH_MIDDLEWARE,
+            guard,
+        )
     markdown = glance.markdown()
     answer = Answer(markdown=markdown, glance=glance, pages=guard.pages)
     log.info("%s: ended", case_id)
