@@ -75,7 +75,7 @@ def run_model(
 
     Raises:
         ModelRefusalError: If Claude declines to answer a subagent. LangSmith
-            records the run as failed, and the evaluator gives it no feedback.
+            records the run as failed, and the evaluator's feedback has no score.
         StructuredOutputValidationError: If a subagent's answer is not in
             its form: it was cut off, say.
         anthropic.APIError: If an API call fails.

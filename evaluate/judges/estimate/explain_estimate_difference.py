@@ -2,6 +2,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from langsmith.evaluation import EvaluationResult
 from openevals.llm import create_llm_as_judge  # pyright: ignore[reportUnknownVariableType]
 from pydantic import validate_call
 
@@ -33,7 +34,21 @@ PROMPT_TEMPLATE = PROMPT_PATH.read_text(encoding="utf-8")
 
 KEY = "total_cost_difference"
 """The key of the feedback: its score is the difference, its comment the two
-amounts, the two tables side by side, then the explanation."""
+amounts, the two tables side by side, then the explanation. Where there is no
+difference to work out it has no score, and its comment says why."""
+
+RUN_FAILED = "No score: the run failed, so there is no table to set beside CBO's."
+"""The comment of the feedback of a run that failed."""
+
+NO_CBO_TOTAL = """\
+No score: CBO's table has no total cost. It gives no amount for one of the \
+three rows over five years, and for one over ten."""
+"""The comment of the feedback where CBO's table cannot be added up."""
+
+NO_AGENT_TOTAL = """\
+No score: the agent's table has no total cost. It gives no amount for one of \
+the three rows over the period CBO's total is read over."""
+"""The comment of the feedback where the agent's table cannot be added up."""
 
 STRUCTURED_OUTPUT: dict[str, str] = {"method": "json_schema"}
 """How the judge's model is asked for its answer: the API's structured output,
@@ -42,7 +57,10 @@ tool call, which is LangChain's default."""
 
 
 @validate_call
-def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Reference) -> dict[str, Any]:
+def explain_estimate_difference(
+    outputs: Answer | Failed,
+    reference_outputs: Reference,
+) -> EvaluationResult:
     """Have Claude explain why the agent's total cost of the bill differs from CBO's: an evaluator of the eval.
 
     The total cost (`total_cost`) is direct spending less revenues, plus
@@ -74,7 +92,7 @@ def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Ref
         reference_outputs: CBO's estimate.
 
     Returns:
-        The feedback, as LangSmith's {"results": [...]}: one, or none when
+        The feedback. It has no score, and a comment that says why, when
         the run failed or a total is missing (CBO estimates the three rows
         together over neither period, or the agent gave no amount for one),
         since there is no factor between an amount and none. Claude is not
@@ -87,13 +105,15 @@ def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Ref
         ValidationError: If Claude's answer is not an `Explanation`.
     """
     if isinstance(outputs, Failed):
-        return {"results": []}
+        return EvaluationResult(key=KEY, comment=RUN_FAILED)
     cbo = reference_outputs.cbo
     agent = outputs.glance.table
     cbo_total = total_cost(cbo, cbo)
     agent_total = total_cost(agent, cbo)
-    if cbo_total is None or agent_total is None:
-        return {"results": []}
+    if cbo_total is None:
+        return EvaluationResult(key=KEY, comment=NO_CBO_TOTAL)
+    if agent_total is None:
+        return EvaluationResult(key=KEY, comment=NO_AGENT_TOTAL)
     comparison = comparison_markdown(cbo, agent)
     model = chat_model(MODEL)
     judge: Callable[..., Any] = create_llm_as_judge(
@@ -119,5 +139,4 @@ def explain_estimate_difference(outputs: Answer | Failed, reference_outputs: Ref
     agent_dollars = dollars_text(agent_total)
     header = f"## Total Cost: CBO Estimate: {cbo_dollars} | LLM Analyst Estimate: {agent_dollars}"
     comment = f"{header}\n\n{comparison}\n\n{answer.explanation}"
-    difference = {"key": KEY, "score": error, "comment": comment}
-    return {"results": [difference]}
+    return EvaluationResult(key=KEY, score=error, comment=comment)

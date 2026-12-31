@@ -277,8 +277,8 @@ question; here the formula tree is gone and the agent's answer is the table.
   ten times) as its score (`estimate_error`, worked out in code, not
   by Claude; an amount under half a million dollars counts as half a million, and where one is a cost and
   the other a saving the logarithms of the two factors from half a million are added: `signed_log`, beside it), and as its comment, as markdown, a header with the two totals (`dollars_text`, beside it), the two boxes side by side (the same markdown Claude is sent), then the explanation. Where either total is
-  missing (None: CBO estimates the three rows together over neither period) the run gets no feedback, and Claude is not called. Its system prompt
-  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets no feedback from it. The eval's files are in two
+  missing (None: CBO estimates the three rows together over neither period) the feedback has no score and a comment that says why, and Claude is not called. Its system prompt
+  (`instructions.md`) and its message (`prompt.md`) are beside it. A run that failed gets the same: no score, and a comment that says it failed. The eval's files are in two
   folders: `run_model/` (the target, its `Answer`,
   the blocked pages and `Failed`, what an evaluator gets as
   the outputs of a run that failed) and `judges/`, whose one folder, `estimate/`, has the evaluator and what it uses. LangSmith passes an evaluator dicts; pydantic's `validate_call`

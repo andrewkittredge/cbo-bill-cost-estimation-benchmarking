@@ -33,10 +33,10 @@ For now it is the only evaluator the experiment runs (`run_experiment`).
 The judge gives no score of its own, so the numbers are not Claude's: it is given an answer form
 (`Explanation`) that holds the explanation alone.
 
-A run gets no feedback where a total is missing, since there is no factor
+Where a total is missing the feedback has no score, since there is no factor
 between an amount and none: CBO estimates the three rows together over
-neither period, or the agent gave no amount for one. Claude is not called then. A
-run that failed gets none either.
+neither period, or the agent gave no amount for one. Its comment says which, and Claude is not called. A
+run that failed gets the same: no score, and a comment that says it failed.
 
 ## Reading the score
 
