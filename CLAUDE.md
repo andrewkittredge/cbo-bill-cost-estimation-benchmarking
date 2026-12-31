@@ -264,10 +264,10 @@ question; here the formula tree is gone and the agent's answer is the table.
   LangSmith (`Prediction.markdown`), the
   `Prediction` (`glance`, whose `table` is the `AtAGlanceTable`) and the pages the subagents asked
   to fetch. With `--no-trace` the experiment is made all the same, with each run's inputs, its `Answer` and the
-  evaluator's feedback, but the steps under a run are not sent to LangSmith, which are most of what an experiment
+  evaluator's feedback, but the agent's steps under a run are not sent to LangSmith, which are most of what an experiment
   uploads (every request of every subagent, with the pages it read): `run_model` runs the agent with tracing off
-  (LangSmith's `tracing_context`, given `trace`, which `run_experiment` binds to it with the models), and
-  `run_experiment` has the evaluator's call of Claude left untraced too (`disable_evaluator_tracing`). Such an
+  (LangSmith's `tracing_context`, given `trace`, which `run_experiment` binds to it with the models). The evaluator's
+  call of Claude is traced all the same. Such an
   experiment has no token counts or costs, and records in its metadata that it was not traced (`trace`).
   There is one evaluator, `explain_estimate_difference`. CBO's estimate is the example's reference
   output, so it fetches nothing. `amount_text` (in `common/at_a_glance/`) prints an
@@ -343,9 +343,9 @@ uv run pytest
 # --model <id> has the agent use that Claude model (default: MODEL, in
 # llm/model.py), --searcher-model <id> has the researcher's searcher use that
 # one (default: --model's); the judge's model stays MODEL. --no-trace sends
-# LangSmith each run's inputs, answer and feedback only, not the steps under
-# it (the subagents' requests, their fetches, the evaluator's call): less to
-# upload, and no token counts or costs in the experiment
+# LangSmith each run's inputs, answer and feedback, not the agent's steps under
+# it (the subagents' requests, their fetches): less to upload, and no token
+# counts or costs in the experiment. The evaluator's call is traced all the same
 uv run --env-file .env python -m evaluate
 
 # run the eval over six cases only, on Claude Haiku: a quick check of a change to

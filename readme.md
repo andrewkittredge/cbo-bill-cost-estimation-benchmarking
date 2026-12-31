@@ -79,7 +79,7 @@ Dependencies are managed with [uv](https://docs.astral.sh/uv/). The eval needs
 uv sync                                         # install dependencies
 uv run --env-file .env python -m evaluate      # run the evaluation
 .\quick_eval.ps1                                # run it over six large, short bills only
-.\quick_eval.ps1 --no-trace                     # the same, sending LangSmith no step of a run: less to upload
+.\quick_eval.ps1 --no-trace                     # the same, sending LangSmith no step of the agent's: less to upload
 ```
 
 Each run's feedback `total_cost_difference` in LangSmith scores the bill's total cost (direct spending less revenues, plus spending subject to appropriation, all over the longest period CBO estimates all three over) and has the two tables side by side, then the explanation, as its comment.

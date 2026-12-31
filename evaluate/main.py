@@ -46,7 +46,7 @@ def main() -> None:
         "--no-trace",
         dest="trace",
         action="store_false",
-        help="send LangSmith each run's inputs, answer and feedback only, not the steps under it: less to upload",
+        help="send LangSmith each run's inputs, answer and feedback, not the agent's steps under it: less to upload (the evaluator's call is still traced)",
     )
     args = parser.parse_args()
     searcher_model = args.searcher_model or args.model

@@ -45,11 +45,12 @@ def run_experiment(
     Code ran it (`CLAUDECODE` is set in the shells Claude Code starts).
 
     Without `trace` the experiment is still made, with each run's inputs, its
-    answer and the evaluator's feedback, but the steps under a run are not sent
-    to LangSmith: not the agent's (see `run_model`), nor the evaluator's call of
-    Claude. Those are most of what an experiment uploads: every request of
-    every subagent, with the pages it read. Such an experiment has no token
-    counts or costs, and its feedback does not link to an evaluator's run.
+    answer and the evaluator's feedback, but the agent's steps under a run are
+    not sent to LangSmith (see `run_model`). Those are most of what an
+    experiment uploads: every request of every subagent, with the pages it
+    read. Such an experiment has no token counts or costs. The evaluator's call
+    of Claude is traced all the same, so its feedback links to the evaluator's
+    run.
 
     Args:
         case_ids: The ids of the cases to run, a specified authorization
@@ -60,7 +61,7 @@ def run_experiment(
         model_name: The id of the Claude model the agent's subagents use.
             The judge's model is `MODEL` whichever this is.
         searcher_model_name: The id of the Claude model the searcher uses.
-        trace: Whether the steps under each run are sent to LangSmith.
+        trace: Whether the agent's steps under each run are sent to LangSmith.
     """
     client = Client()
     example_ids = [uuid.uuid5(NAMESPACE, case_id) for case_id in case_ids]
@@ -93,5 +94,4 @@ def run_experiment(
         },
         num_repetitions=repetitions,
         max_concurrency=6,
-        disable_evaluator_tracing=not trace,
     )

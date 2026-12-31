@@ -19,7 +19,7 @@
 # of them, not their sum.
 #
 # Arguments are passed on to the eval: `.\quick_eval.ps1 --no-trace` keeps the
-# steps under each run from LangSmith.
+# agent's steps under each run from LangSmith.
 uv run --env-file .env python -m evaluate `
     --model claude-haiku-5-5 `
     --case hr-2102-major-richard-star-act `
