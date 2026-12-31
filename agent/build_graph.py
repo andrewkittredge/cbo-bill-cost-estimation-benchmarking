@@ -1,6 +1,4 @@
-import tempfile
 from collections.abc import Sequence
-from pathlib import Path
 from typing import Any
 
 from deepagents import (
@@ -14,13 +12,13 @@ from langchain_core.tools import BaseTool
 from langgraph.graph import START, StateGraph  # pyright: ignore[reportMissingTypeStubs]
 from langgraph.graph.state import CompiledStateGraph  # pyright: ignore[reportMissingTypeStubs]
 
-from agent.cache.replayable_sqlite_cache import ReplayableSQLiteCache
 from agent.models.estimate_state import EstimateState
 from agent.subagents.run_sub_agent import RunSubAgent
 from agent.subagents.step_1_reader.reader_sub_agent import reader_sub_agent
 from agent.subagents.step_2_researcher.researcher_sub_agent import researcher_sub_agent
 from agent.subagents.step_3_analyst.analyst_sub_agent import analyst_sub_agent
 from agent.subagents.step_4_writer.writer_sub_agent import writer_sub_agent
+from llm.cache.response_cache import response_cache
 from llm.chat_model import chat_model
 
 no_general_purpose = GeneralPurposeSubagentProfile(enabled=False)
@@ -36,19 +34,9 @@ general-purpose subagent."""
 
 register_harness_profile("anthropic", profile)
 
-CACHE_FOLDER = Path(tempfile.gettempdir())
-"""The machine's temporary folder."""
-
-CACHE_PATH = CACHE_FOLDER / "formula-harness-responses.db"
-"""The file Claude's replies are kept in: a request the same as an earlier one
-(model, settings, tools and messages) is answered from it and never sent.
-Delete the file for fresh answers."""
-
-cache = ReplayableSQLiteCache(str(CACHE_PATH))
-"""LangChain's global cache, on the file `CACHE_PATH`: every chat model of the
-process uses it."""
-
-set_llm_cache(cache)
+# Every chat model of the process answers a request the same as an earlier one
+# from the file of Claude's replies, and does not send it.
+set_llm_cache(response_cache)
 
 
 def build_graph(

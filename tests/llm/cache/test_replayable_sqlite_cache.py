@@ -11,7 +11,7 @@ from langchain_core.messages.ai import UsageMetadata
 from langchain_core.outputs import Generation
 from sqlalchemy.exc import IntegrityError
 
-from agent.cache.replayable_sqlite_cache import ReplayableSQLiteCache
+from llm.cache.replayable_sqlite_cache import ReplayableSQLiteCache
 
 
 def kept_by_another_thread(*args: Any) -> None:

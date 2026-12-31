@@ -114,8 +114,9 @@ The CBO eval (`evaluate/run_model/run_model.py`) is its one caller.
   600,000 tokens, so that model needs a context window of a million.
 - **Response cache.** Importing `build_graph.py` makes
   `formula-harness-responses.db`, in the machine's temporary folder,
-  LangChain's global cache: a request the same as an earlier one is answered
-  from the file and not sent. Delete the file for fresh answers.
+  LangChain's global cache (`response_cache`, from the repo's `llm/cache/`):
+  a request the same as an earlier one is answered from the file and not
+  sent. Delete the file for fresh answers.
 - **No limits.** Nothing limits a subagent's API requests or the pages it
   fetches: its run is bounded only by LangGraph's limit on steps.
 - **Failures.** If a subagent fails, the run fails, and the steps after it

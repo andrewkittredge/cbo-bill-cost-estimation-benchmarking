@@ -100,7 +100,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   prompt, earlier turns) at a fraction of the input price.
   Apart from that, `agent/build_graph.py`, when imported, makes the file
   `formula-harness-responses.db` in the machine's temporary folder LangChain's
-  global cache (`set_llm_cache`, a `ReplayableSQLiteCache`, in `cache/`: a `SQLiteCache` that
+  global cache (`set_llm_cache`, given `response_cache`, of `llm/cache/`: a `ReplayableSQLiteCache`, a `SQLiteCache` that
   ignores the zero cost LangChain marks a cached reply with, which would make the next request miss): every reply of every chat
   model in the process is kept in it, and a request the same as an earlier
   one is answered from the file and not sent: the same reply every time,
@@ -147,9 +147,11 @@ question; here the formula tree is gone and the agent's answer is the table.
   imported from the repo root, not built or installed. It imports nothing of
   `agent/`. `chat_model` is the chat model of the Claude model it is given, `model.py` names
   the eval's own (`MODEL`: its judge's, the one that reads CBO's estimates and the
-  agent's unless `--model` names another; with it `BETAS`, `FALLBACKS`), `LLMError` is what a failed call raises, and
+  agent's unless `--model` names another; with it `BETAS`, `FALLBACKS`), `LLMError` is what a failed call raises,
   `credentials/` has the signed-in SDK client (`client`) and
-  `SharedClientChatAnthropic`, a `ChatAnthropic` on it.
+  `SharedClientChatAnthropic`, a `ChatAnthropic` on it, and `cache/` has the cache of Claude's replies
+  (`response_cache`, a `ReplayableSQLiteCache`, beside it, on a file in the machine's temporary folder), which it
+  builds when imported but does not turn on: `agent/build_graph.py` does.
 
 - `web_fetch/`: a top-level package, the web fetch tool the eval gives the
   subagents. Like `agent/` it has its own `pyproject.toml` (the project
@@ -299,7 +301,7 @@ question; here the formula tree is gone and the agent's answer is the table.
   covers it.
 
 - `tests/`: pytest unit tests, in folders named after the packages
-  they cover (`agent/`, `common/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
+  they cover (`agent/`, `common/`, `llm/`, `web_fetch/`, `leak_detection/`, `build_dataset/` and `evaluate/`), one file per function
   tested. Nothing in them leaves the machine: `FakeChatModel` stands in for
   the chat model, and the `no_response_cache` fixture (`conftest.py`) turns
   off the response cache `agent/build_graph.py` sets. The helpers they share sit
